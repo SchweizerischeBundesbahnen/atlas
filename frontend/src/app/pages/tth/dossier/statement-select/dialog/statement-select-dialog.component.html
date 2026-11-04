@@ -18,9 +18,9 @@
     (tableChanged)="getAdditionalStatements($event)"
     (tableInitialized)="getAdditionalStatements($event)"
     [tableColumns]="tableColumns"
-    [tableData]="statements"
-    [totalCount]="totalCount$"
-    [tableFilterConfig]="tableFilterConfig"
+    [tableData]="statements()"
+    [totalCount]="totalCount()"
+    [tableFilterConfig]="tableFilterConfig()"
     data-cy="tthTable"
   />
   <mat-dialog-actions class="justify-content-end flex-nowrap">

@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, model } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { TimetableHearingStatementV2 } from '../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { TableComponent } from '../../../../core/components/table/table.component';
@@ -13,9 +12,8 @@ import { StatementTableHandler } from '../../util/statement-table-handler';
 
 @Component({
   selector: 'atlas-statement-select',
-  imports: [FormsModule, ReactiveFormsModule, TableComponent, TranslatePipe],
+  imports: [TableComponent, TranslatePipe],
   templateUrl: './statement-select.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class StatementSelectComponent extends StatementTableHandler {
   readonly selectedStatements = model.required<number[]>();
@@ -25,7 +23,7 @@ export class StatementSelectComponent extends StatementTableHandler {
   private readonly timetableHearingStatementInternalService = inject(TimetableHearingStatementInternalService);
   private readonly router = inject(Router);
 
-  defaultTableColumns: TableColumn<TimetableHearingStatementV2>[] = [
+  readonly defaultTableColumns: TableColumn<TimetableHearingStatementV2>[] = [
     ...this.defaultStatementColumns,
     {
       headerTitle: '',
@@ -42,23 +40,27 @@ export class StatementSelectComponent extends StatementTableHandler {
       },
     },
   ];
-  statements: TimetableHearingStatementV2[] = [];
 
-  get tableColumns(): TableColumn<TimetableHearingStatementV2>[] {
+  readonly statements = signal<TimetableHearingStatementV2[]>([]);
+
+  readonly tableColumns = computed<TableColumn<TimetableHearingStatementV2>[]>(() => {
     if (this.showRemoveOption()) {
       return this.defaultTableColumns;
     }
     return this.defaultTableColumns.slice(0, -1);
-  }
+  });
 
   constructor() {
     super();
+    // The selected statement ids are the only reload trigger. loadStatementsToTable() runs
+    // untracked so that writing `statements` can never re-enter this effect.
     effect(() => {
-      this.loadStatementsToTable();
+      this.selectedStatements();
+      untracked(() => this.loadStatementsToTable());
     });
   }
 
-  removeStatement(statement: TimetableHearingStatementV2) {
+  removeStatement(statement: TimetableHearingStatementV2): void {
     const updatedStatementIds = this.selectedStatements().filter((id) => id !== statement.id);
     this.selectedStatements.set(updatedStatementIds);
   }
@@ -75,15 +77,16 @@ export class StatementSelectComponent extends StatementTableHandler {
       .then();
   }
 
-  loadStatementsToTable() {
-    if (this.selectedStatements().length === 0) {
-      this.statements = [];
-    } else {
-      forkJoin(
-        this.selectedStatements().map((id) => this.timetableHearingStatementInternalService.getStatement(id))
-      ).subscribe((statements) => {
-        this.statements = statements;
-      });
+  loadStatementsToTable(): void {
+    const selectedStatementIds = this.selectedStatements();
+    if (selectedStatementIds.length === 0) {
+      this.statements.set([]);
+      return;
     }
+    forkJoin(
+      selectedStatementIds.map((id) => this.timetableHearingStatementInternalService.getStatement(id))
+    ).subscribe((statements) => {
+      this.statements.set(statements);
+    });
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
@@ -44,7 +44,6 @@ import { OpenBoDossierInMailService } from './open-bo-dossier-in-mail.service';
   ],
   providers: [OpenBoDossierInMailService, TranslatePipe],
   templateUrl: './bo-dossier-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./bo-dossier-detail.component.scss'],
 })
 export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
@@ -60,7 +59,7 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
 
   private _selectedStatements!: number[];
   private _cantonQuestion!: string;
-  private _isDossierStatusBoCheck = false;
+  readonly isDossierStatusBoCheck = signal(false);
 
   get selectedStatements(): number[] {
     return this._selectedStatements;
@@ -79,14 +78,6 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
     this._cantonQuestion = value;
   }
 
-  get isDossierStatusBoCheck(): boolean {
-    return this._isDossierStatusBoCheck;
-  }
-
-  set isDossierStatusBoCheck(value: boolean) {
-    this._isDossierStatusBoCheck = value;
-  }
-
   ngOnInit() {
     this.initDossierForm();
     if (this.currentDossier) {
@@ -96,11 +87,11 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
       this.dossierForm.disable();
       if (this.currentDossier.dossierStatus !== 'DOSSIER_BO_CHECK') {
         this.form.disable();
-        this.isDossierStatusBoCheck = false;
+        this.isDossierStatusBoCheck.set(false);
         this.form.controls.answerToCanton.setValue(tthDossierQuestion.answerToCanton!);
       } else {
         this.form.enable();
-        this.isDossierStatusBoCheck = true;
+        this.isDossierStatusBoCheck.set(true);
       }
     }
   }
@@ -130,7 +121,7 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
         this.notificationService.success('TTH.DOSSIER.NOTIFICATION.SENT_TO_CANTON');
         this.form.disable();
         this.form.markAsPristine();
-        this.isDossierStatusBoCheck = false;
+        this.isDossierStatusBoCheck.set(false);
       });
     }
   }

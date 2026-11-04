@@ -34,17 +34,17 @@ describe('StatementText', () => {
   });
 
   it('should not show original text if anonymous text is present', () => {
-    expect(component.hasAnonymousText).toBe(true);
-    expect(component.showOriginalText).toBe(false);
+    expect(component.hasAnonymousText()).toBe(true);
+    expect(component.showOriginalText()).toBe(false);
   });
 
   it('should toggle showing of original text', () => {
-    expect(component.showOriginalText).toBe(false);
+    expect(component.showOriginalText()).toBe(false);
 
     component.toggleOriginalText();
-    expect(component.showOriginalText).toBe(true);
+    expect(component.showOriginalText()).toBe(true);
 
     component.toggleOriginalText();
-    expect(component.showOriginalText).toBe(false);
+    expect(component.showOriginalText()).toBe(false);
   });
 });

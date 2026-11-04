@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Pages } from '../../pages';
 import { PermissionService } from '../../../core/auth/permission/permission.service';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 describe('OverviewTabComponent', () => {
   let component: OverviewTabComponent;
@@ -31,6 +32,7 @@ describe('OverviewTabComponent', () => {
     TestBed.configureTestingModule({
       imports: [OverviewTabComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: Router, useValue: routerSpy },
         { provide: PermissionService, useValue: permissionServiceSpy },
         {
@@ -83,5 +85,25 @@ describe('OverviewTabComponent', () => {
       link: Pages.TTH_DOSSIERS.path,
       title: 'TTH.TAB.DOSSIERS',
     });
+  });
+
+  it('should expose the shared hearing status signals for the tab navigation', () => {
+    fixture = TestBed.createComponent(OverviewTabComponent);
+    component = fixture.componentInstance;
+    const shareDataService = TestBed.inject(OverviewToTabShareDataService);
+
+    expect(shareDataService.isHearingYearPlanned()).toBe(false);
+
+    shareDataService.setHearingStatus(HearingStatus.Planned);
+
+    expect(shareDataService.isHearingYearPlanned()).toBe(true);
+  });
+
+  it('should propagate the routed canton to the shared service', () => {
+    fixture = TestBed.createComponent(OverviewTabComponent);
+    component = fixture.componentInstance;
+    const shareDataService = TestBed.inject(OverviewToTabShareDataService);
+
+    expect(shareDataService.cantonShort()).toBe('ch');
   });
 });

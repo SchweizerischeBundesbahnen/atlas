@@ -134,14 +134,14 @@ describe('NewTimetableHearingYearDialogComponent', () => {
 
   it('should get year options and default year selection', () => {
     newTimetableHearingYearDialogComponent.initOverviewOfferedYears();
-    expect(newTimetableHearingYearDialogComponent.YEAR_OPTIONS).toEqual([
+    expect(newTimetableHearingYearDialogComponent.YEAR_OPTIONS()).toEqual([
       currentYear + 4,
       currentYear + 5,
       currentYear + 6,
       currentYear + 7,
       currentYear + 8,
     ]);
-    expect(newTimetableHearingYearDialogComponent.defaultYearSelection).toEqual(currentYear + 4);
+    expect(newTimetableHearingYearDialogComponent.defaultYearSelection()).toEqual(currentYear + 4);
   });
 
   it('should get active year', () => {

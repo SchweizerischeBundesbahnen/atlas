@@ -128,7 +128,7 @@ describe('BoDossierDetail', () => {
     expect(notificationService.success).toHaveBeenCalledTimes(1);
     expect(notificationService.success).toHaveBeenCalledWith('TTH.DOSSIER.NOTIFICATION.SENT_TO_CANTON');
     expect(component.form.disabled).toBe(true);
-    expect(component.isDossierStatusBoCheck).toBe(false);
+    expect(component.isDossierStatusBoCheck()).toBe(false);
   });
 
   it('should open mailto on openInMail()', () => {

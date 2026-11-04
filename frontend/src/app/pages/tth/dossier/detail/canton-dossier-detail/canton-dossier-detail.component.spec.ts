@@ -82,7 +82,7 @@ describe('DossierDetailComponent', () => {
     });
 
     it('should load new mode', () => {
-      expect(component.swissCanton).toBe(SwissCanton.Bern);
+      expect(component.swissCanton()).toBe(SwissCanton.Bern);
       expect(component.timetableHearingYear).toBe(2023);
 
       expect(component.isNew).toBe(true);
@@ -124,7 +124,7 @@ describe('DossierDetailComponent', () => {
       expect(component).toBeTruthy();
       expect(component.isNew).toBe(false);
 
-      expect(component.currentDossier).toBeDefined();
+      expect(component.currentDossier()).toBeDefined();
       expect(component.isEditable).toBe(true);
       expect(component.isSendableToBo).toBe(true);
     });

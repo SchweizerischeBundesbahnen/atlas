@@ -139,13 +139,13 @@
                   />
                 </div>
               }
-              @if (this.cantonShort && form.disabled && isSendableToBo) {
+              @if (this.cantonShort() && form.disabled && isSendableToBo) {
                 <div class="mt-3">
                   <atlas-button
                     (buttonClicked)="sendToBo()"
                     buttonDataCy="send-to-bo"
                     buttonText="TTH.DOSSIER.SEND_TO_BO"
-                    [canton]="cantonShort!"
+                    [canton]="cantonShort()!"
                     applicationType="TIMETABLE_HEARING"
                     buttonStyleClass="atlas-primary-btn"
                     buttonType="cantonWritePermission"
@@ -185,7 +185,7 @@
         @if (!isNew) {
           <div class="mt-5">
             <span class="font-bold-lg pe-1">{{ 'TTH.DOSSIER.STATUS' | translate }}:</span>
-            <span>{{ 'TTH.DOSSIER.DOSSIER_STATUS.' + currentDossier?.dossierStatus | translate }}</span>
+            <span>{{ 'TTH.DOSSIER.DOSSIER_STATUS.' + currentDossier()?.dossierStatus | translate }}</span>
             @if (form.enabled) {
               <div class="mt-3">
                 <atlas-select
@@ -216,10 +216,10 @@
         buttonType="whiteFooterNonEdit"
         wrapperStyleClass="me-3"
       />
-      @if (form.disabled && cantonShort && isEditable) {
+      @if (form.disabled && cantonShort() && isEditable) {
         <atlas-button
           (buttonClicked)="toggleEdit()"
-          [canton]="cantonShort"
+          [canton]="cantonShort()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="edit"
           buttonStyleClass="atlas-primary-btn"
@@ -245,11 +245,11 @@
         buttonText="COMMON.SAVE"
         buttonType="whiteFooterEdit"
       />
-      @if (this.cantonShort && form.disabled && currentDossier) {
-        @if (cancelableStates.includes(currentDossier.dossierStatus!)) {
+      @if (this.cantonShort() && form.disabled && currentDossier()) {
+        @if (cancelableStates.includes(currentDossier()!.dossierStatus!)) {
           <atlas-button
             (buttonClicked)="completeDossier('CANCELED')"
-            [canton]="cantonShort"
+            [canton]="cantonShort()"
             applicationType="TIMETABLE_HEARING"
             buttonDataCy="cancel-dossier"
             buttonStyleClass="atlas-primary-btn"
@@ -258,10 +258,10 @@
             wrapperStyleClass="me-3"
           />
         }
-        @if (dissolvableStates.includes(currentDossier.dossierStatus!)) {
+        @if (dissolvableStates.includes(currentDossier()!.dossierStatus!)) {
           <atlas-button
             (buttonClicked)="completeDossier('DISSOLVED')"
-            [canton]="cantonShort"
+            [canton]="cantonShort()"
             applicationType="TIMETABLE_HEARING"
             buttonDataCy="dissolve-dossier"
             buttonStyleClass="atlas-primary-btn"

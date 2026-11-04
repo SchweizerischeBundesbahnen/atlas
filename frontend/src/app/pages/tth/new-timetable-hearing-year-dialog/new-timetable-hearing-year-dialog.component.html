@@ -27,8 +27,8 @@
       [valueExtractor]="identity"
       dataCy="timetableYear"
       [control]="form.controls.timetableYear"
-      [value]="defaultYearSelection"
-      [options]="YEAR_OPTIONS"
+      [value]="defaultYearSelection()"
+      [options]="YEAR_OPTIONS()"
     />
 
     <div class="pb-3 mb-3">
@@ -54,7 +54,7 @@
       </button>
       <button
         (click)="createNewTimetableHearingYear()"
-        [disabled]="!saveEnabled"
+        [disabled]="!saveEnabled()"
         class="atlas-primary-btn primary-color-btn"
         data-cy="dialog-confirm-button"
       >

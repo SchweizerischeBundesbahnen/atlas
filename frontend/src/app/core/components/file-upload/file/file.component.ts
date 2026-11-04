@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, ContentChild, input, output, TemplateRef } from '@angular/core';
-import { FileSizePipe } from '../file-size/file-size.pipe';
+import { Component, contentChild, input, output, TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
-type FileEvent =
+import { FileSizePipe } from '../file-size/file-size.pipe';
+
+export type FileEvent =
   | File
   | {
       name: string;
@@ -12,7 +13,6 @@ type FileEvent =
 @Component({
   selector: 'atlas-file',
   templateUrl: './file.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file.component.scss'],
   imports: [FileSizePipe, NgTemplateOutlet],
 })
@@ -24,8 +24,7 @@ export class FileComponent {
   readonly fileDeleted = output<FileEvent>();
   readonly downloadFile = output<FileEvent>();
 
-  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-  @ContentChild('checkBox') checkBox!: TemplateRef<any>;
+  readonly checkBox = contentChild<TemplateRef<unknown>>('checkBox');
 
   onDelete() {
     this.fileDeleted.emit(this.file());

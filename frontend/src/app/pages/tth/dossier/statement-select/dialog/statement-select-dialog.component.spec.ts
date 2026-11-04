@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { SwissCanton, TimetableHearingStatementV2 } from '../../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { FormatPipe } from '../../../../../core/components/table/pipe/format.pipe';
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, provideZonelessChangeDetection } from '@angular/core';
 import { StatementSelectComponent } from '../statement-select.component';
 import { StatementSelectData } from '../../statement-select-data';
 
@@ -63,6 +63,7 @@ describe('StatementSelectDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, StatementSelectDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: DialogService, useValue: dialogServiceSpy },
         { provide: MatDialogRef, useValue: dialogRefSpy },
         {
@@ -92,7 +93,7 @@ describe('StatementSelectDialogComponent', () => {
   });
 
   it('should confirm dialog', () => {
-    expect(component.selectedStatements).toEqual([1000]);
+    expect(component.selectedStatements()).toEqual([1000]);
     component.confirm();
     expect(dialogRefSpy.close).toHaveBeenCalledWith([1000]);
   });
@@ -108,5 +109,34 @@ describe('StatementSelectDialogComponent', () => {
     component.addStatement(statement);
     component.confirm();
     expect(dialogRefSpy.close).toHaveBeenCalledWith([1000, 456]);
+  });
+
+  it('should ignore statements without an id', () => {
+    component.addStatement({ ...statement, id: undefined });
+
+    expect(component.selectedStatements()).toEqual([1000]);
+  });
+
+  it('should report an added statement as already selected', () => {
+    expect(component.selectedIncludes(statement)).toBe(false);
+
+    component.addStatement(statement);
+
+    expect(component.selectedIncludes(statement)).toBe(true);
+  });
+
+  it('should keep the dialog data array untouched when adding a statement', () => {
+    component.addStatement(statement);
+
+    expect(dialogData.selectedStatements).toEqual([1000]);
+  });
+
+  it('should publish loaded statements and total count as signals', () => {
+    timetableHearingStatementInternalService.getStatements.mockReturnValue(of({ objects: [statement], totalCount: 1 }));
+
+    component.getAdditionalStatements({ page: 0, size: 10 });
+
+    expect(component.statements()).toEqual([statement]);
+    expect(component.totalCount()).toEqual(1);
   });
 });

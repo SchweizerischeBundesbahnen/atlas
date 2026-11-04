@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, OnInit } from '@angular/core';
+import { Component, input, OnInit, signal } from '@angular/core';
 import { AtlasButtonComponent } from '../../../../core/components/button/atlas-button.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { CommentComponent } from '../../../../core/form-components/comment/comment.component';
@@ -18,15 +18,14 @@ import { AtlasSpacerComponent } from '../../../../core/components/spacer/atlas-s
     AtlasSpacerComponent,
   ],
   templateUrl: './statement-text.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [TranslatePipe],
 })
 export class StatementTextComponent implements OnInit {
   readonly form = input.required<FormGroup<StatementDetailFormGroup>>();
   readonly isNew = input.required<boolean>();
 
-  showOriginalText = false;
-  hasAnonymousText = false;
+  readonly showOriginalText = signal(false);
+  readonly hasAnonymousText = signal(false);
 
   ngOnInit(): void {
     this.initForm(this.form());
@@ -37,11 +36,11 @@ export class StatementTextComponent implements OnInit {
   }
 
   initForm(formGroup: FormGroup<StatementDetailFormGroup>) {
-    this.hasAnonymousText = !!formGroup.controls.anonymousStatement.value;
-    this.showOriginalText = !formGroup.controls.anonymousStatement.value;
+    this.hasAnonymousText.set(!!formGroup.controls.anonymousStatement.value);
+    this.showOriginalText.set(!formGroup.controls.anonymousStatement.value);
   }
 
   toggleOriginalText() {
-    this.showOriginalText = !this.showOriginalText;
+    this.showOriginalText.update((shown) => !shown);
   }
 }

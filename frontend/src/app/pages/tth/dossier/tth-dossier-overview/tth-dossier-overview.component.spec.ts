@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TthDossierOverviewComponent } from './tth-dossier-overview.component';
 import { DossierInternalService } from '../../../../api/service/tth/dossier-internal.service';
 import { TableService } from '../../../../core/components/table/table.service';
@@ -50,6 +51,7 @@ describe('TthDossierOverviewComponent', () => {
   function createTestBed() {
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         TthDossierOverviewComponent,
         OverviewToTabShareDataService,
         { provide: DossierInternalService, useValue: dossierService },
@@ -156,7 +158,7 @@ describe('TthDossierOverviewComponent', () => {
       component.loadData();
 
       expect(component.hearingStatus()).toBe(HearingStatus.Active);
-      expect(component.tableColumns).toBeDefined();
+      expect(component.tableColumns()).toBeDefined();
       expect(tableService.initializeFilterConfig).toHaveBeenCalled();
     });
 
@@ -169,7 +171,7 @@ describe('TthDossierOverviewComponent', () => {
       component.loadData();
 
       expect(component.hearingStatus()).toBe(HearingStatus.Archived);
-      expect(component.tableColumns).toBeDefined();
+      expect(component.tableColumns()).toBeDefined();
     });
   });
 
@@ -189,7 +191,7 @@ describe('TthDossierOverviewComponent', () => {
         10,
         expect.any(Array)
       );
-      expect(component.totalCount).toBe(0);
+      expect(component.totalCount()).toBe(0);
     });
 
     it('should call getOverview with correct parameters if bo', () => {
@@ -211,7 +213,7 @@ describe('TthDossierOverviewComponent', () => {
         10,
         expect.any(Array)
       );
-      expect(component.totalCount).toBe(0);
+      expect(component.totalCount()).toBe(0);
     });
 
     it('should update tthDossiers and totalCount on success', () => {
@@ -229,8 +231,8 @@ describe('TthDossierOverviewComponent', () => {
 
       component.getOverview({ page: 0, size: 10, sort: 'topic,asc' });
 
-      expect(component.tthDossiers).toEqual(mockDossiers);
-      expect(component.totalCount).toBe(1);
+      expect(component.tthDossiers()).toEqual(mockDossiers);
+      expect(component.totalCount()).toBe(1);
     });
 
     it('should handle error gracefully', () => {
@@ -240,10 +242,50 @@ describe('TthDossierOverviewComponent', () => {
 
       return new Promise<void>((resolve) => {
         setTimeout(() => {
-          expect(component.tthDossiers).toEqual([]);
+          expect(component.tthDossiers()).toEqual([]);
           resolve();
         }, 100);
       });
+    });
+  });
+
+  describe('reload effect', () => {
+    it('should reload exactly once when the canton changes', () => {
+      dossierService.getOverview.mockReturnValue(of({ objects: [], totalCount: 0 }));
+      TestBed.tick();
+      dossierService.getOverview.mockClear();
+
+      overviewToTabService.setCantonShort('BE');
+      TestBed.tick();
+
+      expect(dossierService.getOverview).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reload exactly once when the timetable year changes', () => {
+      dossierService.getOverview.mockReturnValue(of({ objects: [], totalCount: 0 }));
+      TestBed.tick();
+      dossierService.getOverview.mockClear();
+
+      overviewToTabService.setTimetableHearingYear({
+        timetableYear: 2025,
+        hearingFrom: new Date(),
+        hearingTo: new Date(),
+      });
+      TestBed.tick();
+
+      expect(dossierService.getOverview).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not reload while the hearing year is still loading', () => {
+      dossierService.getOverview.mockReturnValue(of({ objects: [], totalCount: 0 }));
+      TestBed.tick();
+      dossierService.getOverview.mockClear();
+
+      overviewToTabService.setTimetableHearingYearLoading(true);
+      overviewToTabService.setCantonShort('BE');
+      TestBed.tick();
+
+      expect(dossierService.getOverview).not.toHaveBeenCalled();
     });
   });
 

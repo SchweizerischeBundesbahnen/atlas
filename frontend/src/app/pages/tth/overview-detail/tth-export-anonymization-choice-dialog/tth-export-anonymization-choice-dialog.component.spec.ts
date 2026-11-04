@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 import { TthExportAnonymizationChoiceDialogComponent } from './tth-export-anonymization-choice-dialog.component';
 import { AppTestingModule } from '../../../../app.testing.module';
@@ -26,6 +27,7 @@ describe('TthExportAnonymizationChoiceDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [TthExportAnonymizationChoiceDialogComponent, AppTestingModule, BaseChangeDialogComponent, FormModule],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: {} },
         { provide: DialogService, useValue: dialogServiceSpy },
@@ -53,7 +55,7 @@ describe('TthExportAnonymizationChoiceDialogComponent', () => {
   });
 
   it('should close dialog with isAnonymized = true', () => {
-    component.isAnonymizedExport = true;
+    component.isAnonymizedExport.set(true);
 
     component.confirm();
 
@@ -62,7 +64,7 @@ describe('TthExportAnonymizationChoiceDialogComponent', () => {
   });
 
   it('should close dialog with isAnonymized = false', () => {
-    component.isAnonymizedExport = false;
+    component.isAnonymizedExport.set(false);
 
     component.confirm();
 
@@ -70,5 +72,19 @@ describe('TthExportAnonymizationChoiceDialogComponent', () => {
     expect(dialogRefSpy.close).toHaveBeenCalledWith({
       isAnonymized: false,
     });
+  });
+
+  it('should render the responsibility hint only for the non-anonymized choice', async () => {
+    expect(fixture.nativeElement.querySelector('li')).toBeNull();
+
+    component.isAnonymizedExport.set(false);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('li')).not.toBeNull();
+
+    component.isAnonymizedExport.set(true);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('li')).toBeNull();
   });
 });

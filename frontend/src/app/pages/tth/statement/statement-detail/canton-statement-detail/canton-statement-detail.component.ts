@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, ViewChild } from '@angular/core';
 import {
   ApplicationRole,
   ApplicationType,
@@ -54,7 +54,6 @@ import { Pages } from '../../../../pages';
 @Component({
   selector: 'atlas-statement-detail',
   templateUrl: './canton-statement-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./canton-statement-detail.component.scss'],
   imports: [
     ScrollToTopDirective,
@@ -107,6 +106,7 @@ export class CantonStatementDetailComponent
   private readonly openStatementInMailService = inject(OpenStatementInMailService);
   private readonly statementShareService = inject(StatementShareService);
   private readonly tableService = inject(TableService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   get isHearingStatusArchived() {
     return TthUtils.isHearingStatusArchived(this.hearingStatus);
@@ -151,6 +151,7 @@ export class CantonStatementDetailComponent
     this.initYearOptions();
     this.initCantonOptions();
     this.initStatusOptions();
+    this.changeDetectorRef.markForCheck();
   }
 
   cantonSelectionChanged() {
@@ -165,6 +166,7 @@ export class CantonStatementDetailComponent
           this.navigateToStatementDetail(hearingStatement);
         } else {
           this.form.controls.cantonTransferComment.setValue(this.statement?.cantonTransferComment);
+          this.changeDetectorRef.markForCheck();
         }
       });
   }
@@ -214,6 +216,7 @@ export class CantonStatementDetailComponent
           .pipe(takeUntil(this.ngUnsubscribe))
           .subscribe((response) => {
             this.uploadedFiles.push(new File([response], documents![i].fileName));
+            this.changeDetectorRef.markForCheck();
           });
       }
     }
@@ -235,6 +238,7 @@ export class CantonStatementDetailComponent
         if (this.isNew) {
           this.form.controls.timetableYear.setValue(this.YEAR_OPTIONS[0]);
         }
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -330,6 +334,7 @@ export class CantonStatementDetailComponent
     return () => {
       this.loadingSpinnerService.loading.next(false);
       this.form.enable();
+      this.changeDetectorRef.markForCheck();
       return EMPTY;
     };
   }
@@ -406,6 +411,7 @@ export class CantonStatementDetailComponent
         .getResponsibleTransportCompanies(newTtfn.ttfnid!, this.form.value.timetableYear! - 1)
         .subscribe((result) => {
           this.form.controls.responsibleTransportCompanies.setValue(result);
+          this.changeDetectorRef.markForCheck();
         });
     }
   }

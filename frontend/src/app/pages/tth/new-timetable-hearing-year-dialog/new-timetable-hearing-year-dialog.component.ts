@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { NewTimetableHearingYearDialogData } from './model/new-timetable-hearing-year-dialog.data';
 import { HearingStatus, TimetableHearingYear } from '../../../api';
@@ -24,7 +24,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   selector: 'atlas-tthdialog',
   templateUrl: './new-timetable-hearing-year-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     MatDialogClose,
@@ -54,9 +53,9 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
       NewHearingYearValidator.fromAndToOneYearBefore('timetableYear', 'hearingFrom', 'hearingTo'),
     ]
   );
-  YEAR_OPTIONS: number[] = [];
-  defaultYearSelection = this.YEAR_OPTIONS[0];
-  saveEnabled = true;
+  readonly YEAR_OPTIONS = signal<number[]>([]);
+  readonly defaultYearSelection = signal<number | undefined>(undefined);
+  readonly saveEnabled = signal(true);
 
   private readonly ngUnsubscribe = new Subject<void>();
 
@@ -82,14 +81,15 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
         if (sortedTimetableHearingYears) {
           const activeYear = this.getActiveYear(sortedTimetableHearingYears);
           const plannedAndArchivedYears = this.getAllPlanedAndArchivedYears(sortedTimetableHearingYears);
-          this.YEAR_OPTIONS = this.calculateProposedYears(activeYear, plannedAndArchivedYears);
-          this.defaultYearSelection = this.YEAR_OPTIONS[0];
+          const proposedYears = this.calculateProposedYears(activeYear, plannedAndArchivedYears);
+          this.YEAR_OPTIONS.set(proposedYears);
+          this.defaultYearSelection.set(proposedYears[0]);
         }
       });
   }
 
   createNewTimetableHearingYear() {
-    this.saveEnabled = false;
+    this.saveEnabled.set(false);
     ValidationService.validateForm(this.form);
     if (this.form.valid) {
       const { timetableYear, hearingFrom, hearingTo } = this.form.value;
@@ -106,10 +106,10 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
             this.notificationService.success('TTH.NEW_YEAR.DIALOG.NOTIFICATION_SUCCESS');
             this.dialogRef.close(true);
           },
-          error: () => (this.saveEnabled = true),
+          error: () => this.saveEnabled.set(true),
         });
     } else {
-      this.saveEnabled = true;
+      this.saveEnabled.set(true);
     }
   }
 

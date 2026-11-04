@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DetailFormComponent } from '../../../../../core/leave-guard/leave-dirty-form-guard.service';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -68,7 +68,6 @@ export const DOSSIER_EDITABLE_STATES = [
   ],
   providers: [OpenCantonDossierInMailService, TranslatePipe],
   templateUrl: './canton-dossier-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./canton-dossier-detail.component.scss'],
 })
 export class CantonDossierDetailComponent implements DetailFormComponent, DetailWithCancelEdit, OnInit {
@@ -82,6 +81,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   private readonly timetableHearingStatementInternalService = inject(TimetableHearingStatementInternalService);
   private readonly dialogService = inject(DialogService);
   private readonly openDossierInMailService = inject(OpenCantonDossierInMailService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   readonly editableStates = DOSSIER_EDITABLE_STATES;
   readonly cancelableStates = [DossierStatus.Added];
@@ -89,33 +89,32 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   readonly formStatusOptions: DossierStatus[] = [DossierStatus.Accepted, DossierStatus.Rejected, DossierStatus.Moved];
 
   form!: FormGroup<DossierDetailFormGroup>;
-  currentDossier?: TthDossier;
+  readonly currentDossier = signal<TthDossier | undefined>(undefined);
   isNew = false;
-  swissCanton?: SwissCanton;
+  readonly swissCanton = signal<SwissCanton | undefined>(undefined);
 
-  get cantonShort() {
-    return Cantons.fromSwissCanton(this.swissCanton)?.short;
-  }
+  readonly cantonShort = computed(() => Cantons.fromSwissCanton(this.swissCanton())?.short);
   timetableHearingYear!: number;
 
-  private _selectedStatements!: number[];
+  private readonly _selectedStatements = signal<number[]>([]);
 
   get selectedStatements(): number[] {
-    return this._selectedStatements;
+    return this._selectedStatements();
   }
 
   set selectedStatements(value: number[]) {
-    this._selectedStatements = value;
+    this._selectedStatements.set(value);
     this.form.controls.statementIds.setValue(value);
     this.form.controls.statementIds.markAsDirty();
   }
 
   ngOnInit() {
-    this.currentDossier = this.activatedRoute.snapshot.data.dossier;
-    this.form = DossierFormGroupBuilder.buildFormGroup(this.currentDossier);
-    if (this.currentDossier) {
+    const dossier: TthDossier | undefined = this.activatedRoute.snapshot.data.dossier;
+    this.currentDossier.set(dossier);
+    this.form = DossierFormGroupBuilder.buildFormGroup(dossier);
+    if (dossier) {
       this.isNew = false;
-      this.selectedStatements = this.currentDossier.statementIds;
+      this.selectedStatements = dossier.statementIds;
       this.form.controls.statementIds.markAsPristine();
       this.form.disable();
     } else {
@@ -124,19 +123,21 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       this.selectedStatements = toNumberArrayStrict(this.activatedRoute.snapshot.queryParams?.statementIds);
     }
 
+    this.changeDetectorRef.markForCheck();
     this.loadCantonAndYear();
   }
 
   private loadCantonAndYear() {
     this.timetableHearingStatementInternalService.getStatement(this.selectedStatements[0]).subscribe((statement) => {
-      this.swissCanton = statement.swissCanton;
-      this.form.controls.swissCanton.setValue(this.swissCanton);
+      this.swissCanton.set(statement.swissCanton);
+      this.form.controls.swissCanton.setValue(statement.swissCanton);
       this.timetableHearingYear = statement.timetableYear!;
     });
   }
 
   get isEditable(): boolean {
-    return !!this.currentDossier && this.editableStates.includes(this.currentDossier.dossierStatus!);
+    const dossier = this.currentDossier();
+    return !!dossier && this.editableStates.includes(dossier.dossierStatus!);
   }
 
   toggleEdit() {
@@ -207,6 +208,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   private handleError() {
     return () => {
       this.form.enable();
+      this.changeDetectorRef.markForCheck();
       return EMPTY;
     };
   }
@@ -218,7 +220,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       cancelText: 'COMMON.CANCEL',
       confirmText: 'COMMON.APPLY',
       selectedStatements: this.selectedStatements,
-      swissCanton: this.swissCanton!,
+      swissCanton: this.swissCanton()!,
       timetableHearingYear: this.timetableHearingYear,
     };
 
@@ -234,7 +236,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
 
   get isSendableToBo(): boolean {
     return (
-      this.currentDossier?.dossierStatus === DossierStatus.Added &&
+      this.currentDossier()?.dossierStatus === DossierStatus.Added &&
       !!this.form.controls.boContactMail.value &&
       !!this.form.controls.boDeadlineToAnswer.value &&
       !!this.form.controls.question.value
@@ -268,9 +270,9 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   }
 
   private doSendToBo() {
-    this.dossierInternalService.sendDossierToBo(this.currentDossier!.id!).subscribe(() => {
+    this.dossierInternalService.sendDossierToBo(this.currentDossier()!.id!).subscribe(() => {
       this.notificationService.success('TTH.DOSSIER.NOTIFICATION.SENT_TO_BO');
-      this.goToDossier(this.currentDossier!.id!);
+      this.goToDossier(this.currentDossier()!.id!);
     });
   }
 
@@ -284,9 +286,9 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       })
       .subscribe((confirmed) => {
         if (confirmed) {
-          this.dossierInternalService.completeDossier(this.currentDossier!.id!, status).subscribe(() => {
+          this.dossierInternalService.completeDossier(this.currentDossier()!.id!, status).subscribe(() => {
             this.notificationService.success('TTH.DOSSIER.NOTIFICATION.EDIT_SUCCESS');
-            this.goToDossier(this.currentDossier!.id!);
+            this.goToDossier(this.currentDossier()!.id!);
           });
         }
       });
@@ -294,7 +296,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
 
   openInternalFeedbackMail() {
     this.openDossierInMailService.openDossierInMailClient({
-      topic: this.currentDossier!.topic,
+      topic: this.currentDossier()!.topic,
       statementIds: this.selectedStatements,
       question: this.form.controls.question.value,
       answer: this.form.controls.answerToCanton.value,

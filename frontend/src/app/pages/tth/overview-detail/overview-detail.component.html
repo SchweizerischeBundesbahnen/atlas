@@ -1,30 +1,30 @@
 <div class="d-flex justify-content-end">
   <div class="d-flex">
-    @if (showDownloadCsvButton && isTimetableHearingYearFound()) {
+    @if (showDownloadCsvButton() && isTimetableHearingYearFound()) {
       <div class="d-flex">
         <atlas-spacer height="15px" />
         <atlas-button
           (buttonClicked)="openTthExportAnonymizationChoiceDialog()"
           [canton]="cantonShort()"
-          [disabled]="isCheckBoxModeActive"
+          [disabled]="isCheckBoxModeActive()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="download-csv"
           buttonText="TTH.BUTTON.DOWNLOAD_CSV"
           buttonType="cantonWritePermission"
         >
           <ng-template #rightIcon>
-            <atlas-download-icon [readonly]="!isCheckBoxModeActive" class="ps-2" />
+            <atlas-download-icon [readonly]="!isCheckBoxModeActive()" class="ps-2" />
           </ng-template>
         </atlas-button>
       </div>
     }
 
-    @if (showManageTimetableHearingButton && isTimetableHearingYearFound()) {
+    @if (showManageTimetableHearingButton() && isTimetableHearingYearFound()) {
       <div class="d-flex left-position ms-3">
         <atlas-spacer height="15px" />
         <atlas-button
           (buttonClicked)="manageTimetableHearing()"
-          [disabled]="isCheckBoxModeActive"
+          [disabled]="isCheckBoxModeActive()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="manageTimetableHearing"
           buttonText="TTH.BUTTON.MANAGE_TIMETABLE_HEARING"
@@ -34,13 +34,13 @@
       </div>
     }
 
-    @if (showAddNewStatementButton && isTimetableHearingYearFound() && timetableYear().statementCreatableInternal) {
+    @if (showAddNewStatementButton() && isTimetableHearingYearFound() && timetableYear().statementCreatableInternal) {
       <div class="d-flex left-position ms-3">
         <atlas-spacer height="15px" />
         <atlas-button
           (buttonClicked)="addNewStatement()"
           [canton]="cantonShort()"
-          [disabled]="isCheckBoxModeActive"
+          [disabled]="isCheckBoxModeActive()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="addNewStatement"
           buttonText="TTH.BUTTON.ADD_NEW_STATEMENT"
@@ -50,7 +50,7 @@
       </div>
     }
 
-    @if (showStartTimetableHearingButton && isTimetableHearingYearFound()) {
+    @if (showStartTimetableHearingButton() && isTimetableHearingYearFound()) {
       <div class="d-flex ms-3">
         <atlas-spacer height="15px" />
         <atlas-button
@@ -64,7 +64,7 @@
       </div>
     }
 
-    @if (showAddNewTimetableHearingButton && isHearingYearPlanned()) {
+    @if (showAddNewTimetableHearingButton() && isHearingYearPlanned()) {
       <div class="d-flex left-position ms-3">
         <atlas-spacer height="15px" />
         <atlas-button
@@ -81,18 +81,18 @@
   </div>
 </div>
 
-@if (isTimetableHearingYearFound() && isTableColumnsInitialized) {
+@if (isTimetableHearingYearFound() && isTableColumnsInitialized()) {
   <atlas-table
     (changeDropdownEvent)="changeSelectedStatus($event)"
     (checkedBoxEvent)="checkedBoxEvent($event)"
     (editElementEvent)="editStatement($event)"
     (tableChanged)="getOverview($event)"
-    [checkBoxModeEnabled]="isCheckBoxModeActive"
-    [checkBoxSelection]="selectedCheckBox"
-    [tableColumns]="tableColumns"
+    [checkBoxModeEnabled]="isCheckBoxModeActive()"
+    [checkBoxSelection]="selectedCheckBox()"
+    [tableColumns]="tableColumns()"
     [tableData]="timeTableHearingStatements()"
     [totalCount]="totalCount()"
-    [tableFilterConfig]="tableFilterConfig"
+    [tableFilterConfig]="tableFilterConfig()"
     data-cy="tthTable"
   >
     <ng-template #customCell let-row let-column="column">
@@ -129,7 +129,7 @@
             }
           </div>
 
-          @if (showHearingDetail) {
+          @if (showHearingDetail()) {
             <div>
               <span
                 >{{ timetableYear().hearingFrom | displayDate }}
@@ -143,16 +143,16 @@
         @if (
           isCollectingActionEnabled &&
           isHearingYearActive() &&
-          !statusChangeCollectingActionsEnabled &&
-          !cantonDeliveryCollectingActionsEnabled
+          !statusChangeCollectingActionsEnabled() &&
+          !cantonDeliveryCollectingActionsEnabled()
         ) {
           <div class="d-flex flex-column col-2 left-position">
-            @if (showCollectingActionButton) {
+            @if (showCollectingActionButton()) {
               <atlas-select
                 [valueExtractor]="identity"
                 (selectChanged)="collectingActions($event.value[0])"
                 [additionalLabelspace]="0"
-                [disabled]="totalCount() === 0 || !this.timetableYear().statementEditable!"
+                [disabled]="totalCount() === 0 || !timetableYear().statementEditable"
                 [options]="COLLECTING_ACTION_DROPDOWN_OPTIONS"
                 dataCy="collect-action-type"
                 optionTranslateLabelPrefix="TTH.DROPDOWN.COLLECTING_ACTION.OPTION."
@@ -172,7 +172,7 @@
           </div>
         }
 
-        @if (statusChangeCollectingActionsEnabled || cantonDeliveryCollectingActionsEnabled) {
+        @if (statusChangeCollectingActionsEnabled() || cantonDeliveryCollectingActionsEnabled()) {
           <div class="d-flex flex-row col-5 left-position">
             <div class="d-flex flex-column col-6">
               <atlas-button
@@ -188,13 +188,13 @@
               </atlas-button>
             </div>
 
-            @if (statusChangeCollectingActionsEnabled) {
+            @if (statusChangeCollectingActionsEnabled()) {
               <div class="d-flex flex-column col-6 mt-2">
                 <atlas-select
                   [valueExtractor]="identity"
                   (selectChanged)="collectingStatusChangeAction($event.value[0])"
                   [additionalLabelspace]="0"
-                  [disabled]="selectedItems.length === 0"
+                  [disabled]="selectedItems().length === 0"
                   [options]="STATUS_OPTIONS"
                   dataCy="collect-status-change-action-type"
                   optionTranslateLabelPrefix="TTH.STATEMENT_STATUS."
@@ -203,13 +203,13 @@
               </div>
             }
 
-            @if (cantonDeliveryCollectingActionsEnabled) {
+            @if (cantonDeliveryCollectingActionsEnabled()) {
               <div class="d-flex flex-column col-6 mt-2">
                 <atlas-select
                   [valueExtractor]="identity"
                   (selectChanged)="collectingCantonDeliveryAction($event.value[0])"
                   [additionalLabelspace]="0"
-                  [disabled]="selectedItems.length === 0"
+                  [disabled]="selectedItems().length === 0"
                   [options]="CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS"
                   optionTranslateLabelPrefix="TTH.CANTON."
                   placeHolderLabel="TTH.DROPDOWN.COLLECTING_STATUS_CANTON_DELIVERY_CHANGE_ACTION.PLACEHOLDER"

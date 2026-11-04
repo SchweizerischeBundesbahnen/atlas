@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ApplicationType,
@@ -52,7 +52,6 @@ import { StatementTableHandler } from '../util/statement-table-handler';
   selector: 'atlas-timetable-hearing-overview-detail',
   templateUrl: './overview-detail.component.html',
   styleUrls: ['./overview-detail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SelectComponent,
     AtlasSpacerComponent,
@@ -80,35 +79,35 @@ export class OverviewDetailComponent extends StatementTableHandler {
   private readonly matDialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
-  timeTableHearingStatements = signal<TimetableHearingStatementV2[]>([]);
-  totalCount = signal(0);
-  tableColumns: TableColumn<TimetableHearingStatementV2>[] = [];
+  readonly timeTableHearingStatements = signal<TimetableHearingStatementV2[]>([]);
+  readonly totalCount = signal(0);
+  readonly tableColumns = signal<TableColumn<TimetableHearingStatementV2>[]>([]);
 
-  CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS = Cantons.cantons.map((value) => value.short);
+  readonly CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS = Cantons.cantons.map((value) => value.short);
 
-  STATUS_OPTIONS = Object.values(StatementStatus);
+  readonly STATUS_OPTIONS = Object.values(StatementStatus);
 
-  COLLECTING_ACTION_DROPDOWN_OPTIONS = ['STATUS_CHANGE', 'CANTON_DELIVERY'];
+  readonly COLLECTING_ACTION_DROPDOWN_OPTIONS = ['STATUS_CHANGE', 'CANTON_DELIVERY'];
 
-  showDownloadCsvButton = false;
-  showManageTimetableHearingButton = false;
-  showAddNewStatementButton = false;
-  showAddNewTimetableHearingButton = false;
-  showStartTimetableHearingButton = false;
-  showHearingDetail = false;
+  readonly showDownloadCsvButton = signal(false);
+  readonly showManageTimetableHearingButton = signal(false);
+  readonly showAddNewStatementButton = signal(false);
+  readonly showAddNewTimetableHearingButton = signal(false);
+  readonly showStartTimetableHearingButton = signal(false);
+  readonly showHearingDetail = signal(false);
 
-  showCollectingActionButton = true;
-  statusChangeCollectingActionsEnabled = false;
-  cantonDeliveryCollectingActionsEnabled = false;
+  readonly showCollectingActionButton = signal(true);
+  readonly statusChangeCollectingActionsEnabled = signal(false);
+  readonly cantonDeliveryCollectingActionsEnabled = signal(false);
 
-  isTableColumnsInitialized = false;
+  readonly isTableColumnsInitialized = signal(false);
 
-  selectedItems: TimetableHearingStatementV2[] = [];
+  readonly selectedItems = signal<TimetableHearingStatementV2[]>([]);
   sorting = 'statementStatus,asc';
-  selectedCheckBox = new SelectionModel<TimetableHearingStatementV2>(true, []);
-  isCheckBoxModeActive = false;
+  readonly selectedCheckBox = signal(new SelectionModel<TimetableHearingStatementV2>(true, []));
+  readonly isCheckBoxModeActive = signal(false);
 
-  tableFilterConfig!: TableFilter<unknown>[][];
+  readonly tableFilterConfig = signal<TableFilter<unknown>[][]>([]);
 
   readonly cantonShort = this.overviewToTabService.cantonShort;
   readonly timetableYear = this.overviewToTabService.timetableYear;
@@ -122,9 +121,18 @@ export class OverviewDetailComponent extends StatementTableHandler {
 
   constructor() {
     super();
+    // Reload triggers are declared explicitly: only the shared hearing context (loading flag,
+    // hearing status, canton and timetable year) may re-run a load. loadData() runs untracked
+    // because it reads *and* writes component state signals - tracking those would make the
+    // effect re-enter itself and reload the list twice per user action.
     effect(() => {
-      if (!this.isYearLoading()) {
-        this.loadData();
+      const isYearLoading = this.isYearLoading();
+      this.hearingStatus();
+      this.cantonShort();
+      this.timetableYear();
+
+      if (!isYearLoading) {
+        untracked(() => this.loadData());
       }
     });
   }
@@ -141,37 +149,38 @@ export class OverviewDetailComponent extends StatementTableHandler {
 
     if (this.isHearingYearActive()) {
       const activeSettings = this.getActiveSettings();
-      this.tableFilterConfig = this.tableService.initializeFilterConfig(activeSettings, Pages.TTH_STATEMENTS);
+      this.tableFilterConfig.set(this.tableService.initializeFilterConfig(activeSettings, Pages.TTH_STATEMENTS));
 
-      this.tableColumns = this.getActiveTableColumns();
+      let activeColumns = this.getActiveTableColumns();
       if (!this.isCollectingActionEnabled) {
-        this.tableColumns = this.tableColumns.filter((value) => value.value !== 'etagVersion');
-        this.disableChangeStatementStatusSelect();
+        activeColumns = activeColumns.filter((value) => value.value !== 'etagVersion');
+        this.disableChangeStatementStatusSelect(activeColumns);
       }
+      this.tableColumns.set(activeColumns);
       this.enableCheckboxViewMode();
-      this.showManageTimetableHearingButton = this.isSwissCanton();
-      this.showAddNewStatementButton = !this.isSwissCanton();
-      this.showDownloadCsvButton = true;
+      this.showManageTimetableHearingButton.set(this.isSwissCanton());
+      this.showAddNewStatementButton.set(!this.isSwissCanton());
+      this.showDownloadCsvButton.set(true);
       this.initOverviewTable();
     }
 
     if (this.isHearingYearPlanned()) {
       this.removeCheckBoxViewMode();
-      this.tableFilterConfig = this.tableService.initializeFilterConfig(settings, Pages.TTH_PLANNED);
+      this.tableFilterConfig.set(this.tableService.initializeFilterConfig(settings, Pages.TTH_PLANNED));
       this.sorting = 'swissCanton,asc';
-      this.tableColumns = this.getPlannedOrArchivedTableColumns();
-      this.showAddNewTimetableHearingButton = true;
-      this.showHearingDetail = true;
+      this.tableColumns.set(this.getPlannedOrArchivedTableColumns());
+      this.showAddNewTimetableHearingButton.set(true);
+      this.showHearingDetail.set(true);
       this.initShowStartTimetableHearingButton();
       this.initOverviewTable();
     }
 
     if (this.isHearingYearArchived()) {
       this.removeCheckBoxViewMode();
-      this.tableFilterConfig = this.tableService.initializeFilterConfig(settings, Pages.TTH_ARCHIVED);
+      this.tableFilterConfig.set(this.tableService.initializeFilterConfig(settings, Pages.TTH_ARCHIVED));
       this.sorting = 'swissCanton,asc';
-      this.tableColumns = this.getPlannedOrArchivedTableColumns();
-      this.showDownloadCsvButton = true;
+      this.tableColumns.set(this.getPlannedOrArchivedTableColumns());
+      this.showDownloadCsvButton.set(true);
       this.initOverviewTable();
     }
   }
@@ -202,9 +211,9 @@ export class OverviewDetailComponent extends StatementTableHandler {
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((container) => {
-        this.timeTableHearingStatements.set(container.objects!);
-        this.totalCount.set(container.totalCount!);
-        this.isTableColumnsInitialized = true;
+        this.timeTableHearingStatements.set(container.objects ?? []);
+        this.totalCount.set(container.totalCount ?? 0);
+        this.isTableColumnsInitialized.set(true);
       });
   }
 
@@ -342,13 +351,13 @@ export class OverviewDetailComponent extends StatementTableHandler {
 
   collectingActions(action: string) {
     if (action === 'STATUS_CHANGE') {
-      this.statusChangeCollectingActionsEnabled = true;
-      this.showCollectingActionButton = false;
+      this.statusChangeCollectingActionsEnabled.set(true);
+      this.showCollectingActionButton.set(false);
       this.loadData();
     }
     if (action === 'CANTON_DELIVERY') {
-      this.cantonDeliveryCollectingActionsEnabled = true;
-      this.showCollectingActionButton = false;
+      this.cantonDeliveryCollectingActionsEnabled.set(true);
+      this.showCollectingActionButton.set(false);
       this.loadData();
     }
   }
@@ -378,13 +387,14 @@ export class OverviewDetailComponent extends StatementTableHandler {
   }
 
   collectingStatusChangeAction(changedStatus: StatementStatus) {
-    if (this.selectedItems.length > 0) {
+    const selectedItems = this.selectedItems();
+    if (selectedItems.length > 0) {
       const dialogData: StatusChangeData = {
         title: 'TTH.DIALOG.STATUS_CHANGE',
         message: 'TTH.DIALOG.MULTIPLE_STATUS_CHANGE_MESSAGE',
         cancelText: 'TTH.DIALOG.BACK',
         confirmText: 'TTH.DIALOG.STATUS_CHANGE',
-        tths: this.selectedItems,
+        tths: selectedItems,
         statementStatus: changedStatus,
         type: 'MULTIPLE',
       };
@@ -393,9 +403,9 @@ export class OverviewDetailComponent extends StatementTableHandler {
         .openDialogDataWithConfirmationResult(dialogData, TthChangeStatusDialogComponent)
         .subscribe((result) => {
           if (result) {
-            this.statusChangeCollectingActionsEnabled = false;
-            this.showCollectingActionButton = true;
-            this.selectedCheckBox = new SelectionModel<TimetableHearingStatementV2>(true, []);
+            this.statusChangeCollectingActionsEnabled.set(false);
+            this.showCollectingActionButton.set(true);
+            this.selectedCheckBox.set(new SelectionModel<TimetableHearingStatementV2>(true, []));
             this.removeCheckBoxViewMode();
             this.loadData();
           }
@@ -404,22 +414,23 @@ export class OverviewDetailComponent extends StatementTableHandler {
   }
 
   collectingCantonDeliveryAction(canton: string) {
-    if (this.selectedItems.length > 0) {
+    const selectedItems = this.selectedItems();
+    if (selectedItems.length > 0) {
       const dialogData: ChangeCantonData = {
         title: 'TTH.STATEMENT.DIALOG.TITLE',
         message: 'TTH.DIALOG.MULTIPLE_STATUS_CHANGE_MESSAGE',
         cancelText: 'TTH.DIALOG.BACK',
         confirmText: 'TTH.DIALOG.CANTON_CHANGE',
-        tths: this.selectedItems,
+        tths: selectedItems,
         swissCanton: Cantons.getSwissCantonEnum(canton),
       };
       this.dialogService
         .openDialogDataWithConfirmationResult(dialogData, TthChangeCantonDialogComponent)
         .subscribe((result) => {
           if (result) {
-            this.cantonDeliveryCollectingActionsEnabled = false;
-            this.showCollectingActionButton = true;
-            this.selectedCheckBox = new SelectionModel<TimetableHearingStatementV2>(true, []);
+            this.cantonDeliveryCollectingActionsEnabled.set(false);
+            this.showCollectingActionButton.set(true);
+            this.selectedCheckBox.set(new SelectionModel<TimetableHearingStatementV2>(true, []));
             this.removeCheckBoxViewMode();
             this.loadData();
           }
@@ -428,52 +439,57 @@ export class OverviewDetailComponent extends StatementTableHandler {
   }
 
   checkedBoxEvent($event: SelectionModel<TimetableHearingStatementV2>) {
-    this.selectedItems = $event.selected;
+    this.selectedItems.set([...$event.selected]);
   }
 
   private removeCheckBoxViewMode() {
-    this.isCheckBoxModeActive = false;
-    this.showCollectingActionButton = true;
-    this.statusChangeCollectingActionsEnabled = false;
-    this.cantonDeliveryCollectingActionsEnabled = false;
-    this.selectedCheckBox = new SelectionModel<TimetableHearingStatementV2>(true, []);
-    this.selectedItems = [];
+    this.isCheckBoxModeActive.set(false);
+    this.showCollectingActionButton.set(true);
+    this.statusChangeCollectingActionsEnabled.set(false);
+    this.cantonDeliveryCollectingActionsEnabled.set(false);
+    this.selectedCheckBox.set(new SelectionModel<TimetableHearingStatementV2>(true, []));
+    this.selectedItems.set([]);
     this.tableService.filterConfig?.enableFilters();
   }
 
   private enableCheckboxViewMode() {
-    this.isCheckBoxModeActive =
-      this.statusChangeCollectingActionsEnabled || this.cantonDeliveryCollectingActionsEnabled;
-    if (this.isCheckBoxModeActive) {
-      this.tableColumns = this.getActiveTableColumns();
-      this.tableColumns.unshift({
-        headerTitle: '',
-        disabled: true,
-        value: 'id',
-        columnDef: 'select',
-        checkbox: {
-          changeSelectionCallback: this.collectingStatusChangeAction,
-        },
-      });
-      this.tableColumns.forEach((value) => (value.disabled = true));
-      this.disableChangeStatementStatusSelect();
-      this.disableMenuButton();
-      this.tableService.filterConfig?.disableFilters();
-    } else {
+    const isCheckBoxModeActive =
+      this.statusChangeCollectingActionsEnabled() || this.cantonDeliveryCollectingActionsEnabled();
+    this.isCheckBoxModeActive.set(isCheckBoxModeActive);
+    if (!isCheckBoxModeActive) {
       this.removeCheckBoxViewMode();
+      return;
     }
+
+    const checkboxColumns = this.getActiveTableColumns();
+    checkboxColumns.unshift({
+      headerTitle: '',
+      disabled: true,
+      value: 'id',
+      columnDef: 'select',
+      checkbox: {
+        changeSelectionCallback: this.collectingStatusChangeAction,
+      },
+    });
+    checkboxColumns.forEach((value) => (value.disabled = true));
+    this.disableChangeStatementStatusSelect(checkboxColumns);
+    this.disableMenuButton(checkboxColumns);
+    this.tableColumns.set(checkboxColumns);
+    this.tableService.filterConfig?.disableFilters();
   }
 
-  private disableChangeStatementStatusSelect() {
-    const statementStatusTableColumn = this.tableColumns.filter((value) => value.value === 'statementStatus')[0];
-    if (statementStatusTableColumn.dropdown) {
+  private disableChangeStatementStatusSelect(columns: TableColumn<TimetableHearingStatementV2>[]) {
+    const statementStatusTableColumn = columns.find((value) => value.value === 'statementStatus');
+    if (statementStatusTableColumn?.dropdown) {
       statementStatusTableColumn.dropdown.disabled = true;
     }
   }
 
-  private disableMenuButton() {
-    const duplicateButtonAction = this.tableColumns.filter((value) => value.value === 'etagVersion')[0];
-    duplicateButtonAction.disabled = true;
+  private disableMenuButton(columns: TableColumn<TimetableHearingStatementV2>[]) {
+    const duplicateButtonAction = columns.find((value) => value.value === 'etagVersion');
+    if (duplicateButtonAction) {
+      duplicateButtonAction.disabled = true;
+    }
   }
 
   private initOverviewTable() {
@@ -569,13 +585,13 @@ export class OverviewDetailComponent extends StatementTableHandler {
   }
 
   private initShowStartTimetableHearingButton() {
-    this.showStartTimetableHearingButton = true;
+    this.showStartTimetableHearingButton.set(true);
     this.timetableHearingYearsService
       .getHearingYears([HearingStatus.Active])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((timetableHearingYears) => {
         if (timetableHearingYears.length > 0) {
-          this.showStartTimetableHearingButton = false;
+          this.showStartTimetableHearingButton.set(false);
         }
       });
   }
