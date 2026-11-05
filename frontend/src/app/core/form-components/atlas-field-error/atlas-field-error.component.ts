@@ -1,41 +1,43 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
-import { AbstractControl, ValidationErrors } from '@angular/forms';
-import { ValidationService } from '../../validation/validation.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { AbstractControl } from '@angular/forms';
+import { EMPTY, merge } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map } from 'rxjs/operators';
-import { EMPTY, merge, Observable, of, startWith } from 'rxjs';
-import { ValidationError } from '../../validation/validation-error';
-import { AsyncPipe } from '@angular/common';
+
+import { ValidationService } from '../../validation/validation.service';
 
 @Component({
   selector: 'atlas-field-error',
   templateUrl: './atlas-field-error.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./atlas-field-error.component.scss'],
-  imports: [TranslatePipe, AsyncPipe],
+  imports: [TranslatePipe],
 })
 export class AtlasFieldErrorComponent {
   readonly control = input.required<AbstractControl | null>();
 
-  protected errors$: Observable<ValidationError[]> = of();
-
-  constructor() {
-    effect(() => {
-      const ctrl = this.control();
-      if (!ctrl) {
-        this.errors$ = of([]);
-        return;
-      }
-      this.errors$ = merge(ctrl.valueChanges, ctrl.parent?.statusChanges ?? EMPTY).pipe(
-        startWith(this.getErrors(ctrl.errors)),
-        map(() => this.getErrors(ctrl.errors))
-      );
-    });
-  }
-
   private readonly validationService = inject(ValidationService);
 
-  private getErrors(ctrlErrors?: ValidationErrors | null) {
-    return this.validationService.getValidation(ctrlErrors ?? null);
-  }
+  /**
+   * AbstractControl mutates touched/dirty/errors in place. Mirroring its event stream into a
+   * signal is what makes those mutations visible to change detection, including through OnPush
+   * ancestors that are never marked dirty themselves.
+   */
+  private readonly controlEvents = toSignal(
+    toObservable(this.control).pipe(
+      switchMap((control) => (control ? merge(control.events, control.parent?.statusChanges ?? EMPTY) : EMPTY))
+    )
+  );
+
+  protected readonly showErrors = computed(() => {
+    this.controlEvents();
+    const control = this.control();
+    return !!control && (control.dirty || control.touched);
+  });
+
+  protected readonly errors = computed(() => {
+    this.controlEvents();
+    return this.validationService.getValidation(this.control()?.errors ?? null);
+  });
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import {
   ApplicationRole,
   ApplicationType,
@@ -96,6 +96,13 @@ export class CantonStatementDetailComponent
   isDuplicating = false;
   isInitializingComponent = true;
 
+  /**
+   * Reactive mirror of {@link form}.enabled. FormGroup.enable()/disable() mutate the control in
+   * place without notifying anyone, so OnPush children cannot observe the edit state. They read
+   * this signal instead.
+   */
+  readonly editMode = signal(false);
+
   private readonly ngUnsubscribe = new Subject<void>();
 
   private readonly loadingSpinnerService = inject(LoadingSpinnerService);
@@ -111,6 +118,7 @@ export class CantonStatementDetailComponent
   get isHearingStatusArchived() {
     return TthUtils.isHearingStatusArchived(this.hearingStatus);
   }
+
 
   get cantonShort() {
     return Cantons.fromSwissCanton(this.form.value.swissCanton!)!.short;
@@ -178,7 +186,7 @@ export class CantonStatementDetailComponent
       ValidationService.validateForm(this.form);
       if (this.form.valid) {
         const hearingStatement = this.form.value as TimetableHearingStatementV2;
-        this.form.disable();
+        this.setFormEnabled(false);
         if (this.isNew) {
           this.createStatement(hearingStatement);
         } else {
@@ -193,8 +201,17 @@ export class CantonStatementDetailComponent
       this.showConfirmationDialog();
     } else if (!this.isHearingStatusArchived) {
       // No event emit to have tu select component show actual data
-      this.form.enable({ emitEvent: false });
+      this.setFormEnabled(true, { emitEvent: false });
     }
+  }
+
+  private setFormEnabled(enabled: boolean, options?: { emitEvent?: boolean }) {
+    if (enabled) {
+      this.form.enable(options);
+    } else {
+      this.form.disable(options);
+    }
+    this.editMode.set(this.form.enabled);
   }
 
   removeDocument(fileName: string) {
@@ -275,6 +292,7 @@ export class CantonStatementDetailComponent
     if (!this.isNew || this.isHearingStatusArchived) {
       this.form.disable();
     }
+    this.editMode.set(this.form.enabled);
     this.statementText?.resetForm(this.form);
   }
 
@@ -333,7 +351,7 @@ export class CantonStatementDetailComponent
   private handleError() {
     return () => {
       this.loadingSpinnerService.loading.next(false);
-      this.form.enable();
+      this.setFormEnabled(true);
       this.changeDetectorRef.markForCheck();
       return EMPTY;
     };
@@ -345,7 +363,7 @@ export class CantonStatementDetailComponent
         if (this.isNew) {
           this.backToOverview();
         } else {
-          this.form.disable();
+          this.setFormEnabled(false);
           this.ngOnInit();
         }
       }

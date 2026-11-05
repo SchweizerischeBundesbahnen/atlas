@@ -53,7 +53,7 @@
 <div class="mb-4">
   <atlas-text-list
     [formGroup]="form()"
-    [formGroupEnabled]="form().enabled"
+    [formGroupEnabled]="editMode()"
     [itemValidator]="emailValidator"
     fieldLabel="TTH.STATEMENT.E_MAIL"
     [required]="true"
@@ -68,6 +68,6 @@
     ]"
     controlName="statementSender.emails"
   >
-    <atlas-clipboard [value]="emails" [showMe]="form().disabled" class="ps-2 pt-2" />
+    <atlas-clipboard [value]="emails" [showMe]="!editMode()" class="ps-2 pt-2" />
   </atlas-text-list>
 </div>

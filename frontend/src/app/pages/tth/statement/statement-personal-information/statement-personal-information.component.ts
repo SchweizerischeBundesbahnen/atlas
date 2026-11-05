@@ -18,6 +18,11 @@ import { AtlasSpacerComponent } from '../../../../core/components/spacer/atlas-s
 export class StatementPersonalInformationComponent {
   readonly form = input.required<FormGroup<StatementDetailFormGroup>>();
   readonly statement = input<TimetableHearingStatementV2>();
+  /**
+   * Reactive edit state. FormGroup.enable()/disable() mutate in place without emitting, so
+   * form().enabled must not be read in the template of this OnPush component.
+   */
+  readonly editMode = input(false);
   readonly emailValidator = [AtlasCharsetsValidator.email, AtlasFieldLengthValidator.length_100];
 
   get emails(): string {
