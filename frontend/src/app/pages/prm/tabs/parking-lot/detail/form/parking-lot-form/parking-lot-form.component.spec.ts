@@ -34,7 +34,7 @@ describe('ParkingLotFormComponent', () => {
 
     fixture = TestBed.createComponent(ParkingLotFormComponent);
     component = fixture.componentInstance;
-    component.form = ParkingLotFormGroupBuilder.buildFormGroup();
+    fixture.componentRef.setInput('form', ParkingLotFormGroupBuilder.buildFormGroup());
     fixture.detectChanges();
   });
 

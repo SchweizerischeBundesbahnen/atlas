@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ParkingLotFormGroup } from '../parking-lot-form-group';
 import { BooleanOptionalAttributeType } from '../../../../../../../api';
@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class ParkingLotFormComponent {
-  @Input() form!: FormGroup<ParkingLotFormGroup>;
+  readonly form = input<FormGroup<ParkingLotFormGroup>>(undefined!);
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);
