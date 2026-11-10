@@ -1,4 +1,4 @@
-import { Component, inject, Input, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NgClass } from '@angular/common';
 import { FieldExample } from '../atlas-text-field/field-example';
@@ -17,11 +17,11 @@ export class AtlasLabelFieldComponent {
   readonly required = input(false);
   readonly fieldLabel = input.required<string>();
 
-  @Input() infoIconTitle?: string;
+  readonly infoIconTitle = input<string>();
 
-  @Input() infoIconLink?: string;
+  readonly infoIconLink = input<string>();
 
-  @Input() fieldExamples!: Array<FieldExample>;
+  readonly fieldExamples = input<Array<FieldExample>>(undefined!);
 
   translate(fieldExample: FieldExample): string {
     if (fieldExample.label && !fieldExample.arg) {

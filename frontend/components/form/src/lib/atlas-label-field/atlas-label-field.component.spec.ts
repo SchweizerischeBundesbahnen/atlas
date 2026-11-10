@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { inputBinding } from '@angular/core';
 import { translateServiceProvider } from '../../testing.mocks';
 import { AtlasLabelFieldComponent } from './atlas-label-field.component';
 import { FieldExample } from '../atlas-text-field/field-example';
@@ -15,11 +14,33 @@ describe('AtlasLabelFieldComponent', () => {
       providers: [translateServiceProvider],
     });
 
-    const fieldLabelInputName: keyof AtlasLabelFieldComponent = 'fieldLabel';
-    fixture = TestBed.createComponent(AtlasLabelFieldComponent, {
-      bindings: [inputBinding(fieldLabelInputName, () => 'test label')],
-    });
+    fixture = TestBed.createComponent(AtlasLabelFieldComponent);
+    fixture.componentRef.setInput('fieldLabel', 'test label');
     component = fixture.componentInstance;
+  });
+
+  it('should render a label without optional examples or info', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent.trim()).toBe('test label');
+    expect(fixture.debugElement.query(By.css('.font-regular-sm'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('atlas-info-icon'))).toBeNull();
+  });
+
+  it('should update the info icon when its title and link change', () => {
+    fixture.componentRef.setInput('infoIconTitle', 'Info');
+    fixture.detectChanges();
+    expect(fixture.debugElement.queryAll(By.css('atlas-info-icon'))).toHaveLength(1);
+    expect(fixture.debugElement.query(By.css('[atlasInfoLink]'))).toBeNull();
+
+    fixture.componentRef.setInput('infoIconLink', 'https://example.com');
+    fixture.detectChanges();
+    expect(fixture.debugElement.queryAll(By.css('atlas-info-icon'))).toHaveLength(1);
+    expect(fixture.debugElement.query(By.css('[atlasInfoLink]'))).not.toBeNull();
+
+    fixture.componentRef.setInput('infoIconTitle', undefined);
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.css('atlas-info-icon'))).toBeNull();
   });
 
   it('should translate without arg', () => {
@@ -54,7 +75,7 @@ describe('AtlasLabelFieldComponent', () => {
       translate: true,
       numberOfChars: 2,
     };
-    component.fieldExamples = [fieldExample];
+    fixture.componentRef.setInput('fieldExamples', [fieldExample]);
     fixture.detectChanges();
     const element = fixture.debugElement.query(By.css('.font-regular-sm'));
     expect(element.nativeElement.textContent).toEqual('hallo');
