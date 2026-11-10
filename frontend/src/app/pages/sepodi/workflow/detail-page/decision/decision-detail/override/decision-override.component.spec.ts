@@ -51,8 +51,8 @@ describe('DecisionOverrideComponent', () => {
     fixture = TestBed.createComponent(DecisionOverrideComponent);
     component = fixture.componentInstance;
 
-    component.workflowId = 12;
-    component.examinantId = 12331;
+    fixture.componentRef.setInput('workflowId', 12);
+    fixture.componentRef.setInput('examinantId', 12331);
     fixture.detectChanges();
   });
 
@@ -69,8 +69,8 @@ describe('DecisionOverrideComponent', () => {
     component.saveOverride();
 
     expect(stopPointWorkflowService.overrideVoteWorkflow).toHaveBeenCalledWith(
-      component.workflowId,
-      component.examinantId,
+      component.workflowId(),
+      component.examinantId(),
       {
         firstName: 'Markus',
         lastName: 'Giger',
