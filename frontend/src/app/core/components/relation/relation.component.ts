@@ -57,7 +57,7 @@ export class RelationComponent<RECORD_TYPE> {
     }
   }
 
-  @Input() titleTranslationKey = '';
+  readonly titleTranslationKey = input('');
   readonly relationEditable = input(true);
   readonly editable = input(false);
   readonly tableColumns = input.required<TableColumn<RECORD_TYPE>[]>();
