@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, inject, output, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { StatusChangeData } from '../tth-change-status-dialog/model/status-change-data';
@@ -15,26 +15,26 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class BaseChangeDialogComponent {
-  @Input() formGroup!: FormGroup;
+  readonly formGroup = input<FormGroup>(undefined!);
 
-  @Input() controlName!: string;
+  readonly controlName = input<string>(undefined!);
   readonly maxChars = input.required<string>();
   readonly changeEvent = output();
 
-  @Input() dialogRef!: MatDialogRef<BaseChangeDialogComponent, boolean>;
+  readonly dialogRef = input<MatDialogRef<BaseChangeDialogComponent, boolean>>(undefined!);
 
   public data: StatusChangeData = inject(MAT_DIALOG_DATA);
   private readonly dialogService = inject(DialogService);
 
   closeDialog() {
-    if (this.formGroup.dirty) {
+    if (this.formGroup().dirty) {
       this.dialogService.confirmLeave().subscribe((confirm) => {
         if (confirm) {
-          this.dialogRef.close(false);
+          this.dialogRef().close(false);
         }
       });
     } else {
-      this.dialogRef.close(false);
+      this.dialogRef().close(false);
     }
   }
 }
