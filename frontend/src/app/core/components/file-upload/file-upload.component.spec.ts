@@ -32,11 +32,11 @@ describe('FileUploadComponent', () => {
     fixture = TestBed.createComponent(FileUploadComponent);
     component = fixture.componentInstance;
 
-    component.acceptedFileExtension = '.pdf';
-    component.acceptedFileType = ['application/pdf'];
-    component.maxFileCount = 1;
-    component.maxFileSize = 10;
-    component.alreadySavedFileNames = ['savedFile.pdf'];
+    fixture.componentRef.setInput('acceptedFileExtension', '.pdf');
+    fixture.componentRef.setInput('acceptedFileType', ['application/pdf']);
+    fixture.componentRef.setInput('maxFileCount', 1);
+    fixture.componentRef.setInput('maxFileSize', 10);
+    fixture.componentRef.setInput('alreadySavedFileNames', ['savedFile.pdf']);
   });
 
   it('should create', () => {
@@ -73,7 +73,7 @@ describe('FileUploadComponent', () => {
   });
 
   it('should add file validating file duplication upload', () => {
-    component.maxFileCount = 2;
+    fixture.componentRef.setInput('maxFileCount', 2);
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 1));
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 1));
 
@@ -106,14 +106,14 @@ describe('FileUploadComponent', () => {
   });
 
   it('should display the download button when isDownloadButtonVisible is true', () => {
-    component.isDownloadButtonVisible = true;
+    fixture.componentRef.setInput('isDownloadButtonVisible', true);
     fixture.detectChanges();
     const downloadButton = fixture.nativeElement.querySelector('[buttonDataCy="download-csv"]');
     expect(downloadButton).toBeTruthy();
   });
 
   it('should not display the download button when isDownloadButtonVisible is false', () => {
-    component.isDownloadButtonVisible = false;
+    fixture.componentRef.setInput('isDownloadButtonVisible', false);
     fixture.detectChanges();
     const downloadButton = fixture.nativeElement.querySelector('[buttonDataCy="download-csv"]');
     expect(downloadButton).toBeNull();

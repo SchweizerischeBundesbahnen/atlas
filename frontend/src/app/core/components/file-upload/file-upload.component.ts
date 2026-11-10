@@ -27,20 +27,20 @@ import { FileSizePipe } from './file-size/file-size.pipe';
   providers: [TranslatePipe],
 })
 export class FileUploadComponent {
-  @Input() acceptedFileExtension!: string;
+  readonly acceptedFileExtension = input<string>(undefined!);
 
-  @Input() acceptedFileType!: string[];
+  readonly acceptedFileType = input<string[]>(undefined!);
 
-  @Input() maxFileSize!: number;
+  readonly maxFileSize = input<number>(undefined!);
 
-  @Input() maxFileCount!: number;
+  readonly maxFileCount = input<number>(undefined!);
 
   @Input() uploadedFiles: File[] = [];
 
-  @Input() alreadySavedFileNames: string[] = [];
+  readonly alreadySavedFileNames = input<string[]>([]);
   readonly uploadedFilesChange = output<File[]>();
 
-  @Input() isDownloadButtonVisible: boolean = false;
+  readonly isDownloadButtonVisible = input<boolean>(false);
   readonly isDownloadButtonDisabled = input<boolean>(false);
 
   readonly downloadExcelClick = output<void>();
@@ -84,15 +84,15 @@ export class FileUploadComponent {
   }
 
   private validateFile(file: File) {
-    if (!this.acceptedFileType.includes(file.type)) {
+    if (!this.acceptedFileType().includes(file.type)) {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.TYPE');
       return false;
     }
-    if (this.combinedFileSize + file.size > this.maxFileSize) {
+    if (this.combinedFileSize + file.size > this.maxFileSize()) {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.FILE_SIZE');
       return false;
     }
-    if (this.uploadedFiles.length >= this.maxFileCount) {
+    if (this.uploadedFiles.length >= this.maxFileCount()) {
       if (this.fileCountErrorAlreadyAdded()) {
         return false;
       }
@@ -103,7 +103,7 @@ export class FileUploadComponent {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_ADDED');
       return false;
     }
-    if (this.alreadySavedFileNames.filter((i) => i === file.name).length > 0) {
+    if (this.alreadySavedFileNames().filter((i) => i === file.name).length > 0) {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_SAVED');
       return false;
     }
@@ -118,7 +118,7 @@ export class FileUploadComponent {
     this.errorFiles.push({
       errorMessage: errorMessage,
       file: file,
-      maxFileCount: this.maxFileCount,
+      maxFileCount: this.maxFileCount(),
     });
   }
 
