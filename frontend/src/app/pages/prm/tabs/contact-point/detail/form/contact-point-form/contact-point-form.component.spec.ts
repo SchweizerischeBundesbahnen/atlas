@@ -34,7 +34,7 @@ describe('ContactPointFormComponent', () => {
 
     fixture = TestBed.createComponent(ContactPointFormComponent);
     component = fixture.componentInstance;
-    component.form = ContactPointFormGroupBuilder.buildFormGroup();
+    fixture.componentRef.setInput('form', ContactPointFormGroupBuilder.buildFormGroup());
     fixture.detectChanges();
   });
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ContactPointFormGroup } from '../contact-point-form-group';
 import { ContactPointType, StandardAttributeType } from '../../../../../../../api';
@@ -23,7 +23,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   ],
 })
 export class ContactPointFormComponent {
-  @Input() form!: FormGroup<ContactPointFormGroup>;
+  readonly form = input<FormGroup<ContactPointFormGroup>>(undefined!);
   readonly isNew = input(false);
 
   standardAttributeType = Object.values(StandardAttributeType);
