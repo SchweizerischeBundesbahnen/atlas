@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DecisionFormGroup } from './decision-form-group';
 import { JudgementType } from '../../../../../../api';
@@ -30,18 +30,18 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class DecisionFormComponent {
   protected readonly JudgementType = JudgementType;
 
-  @Input() form!: FormGroup<DecisionFormGroup>;
+  readonly form = input<FormGroup<DecisionFormGroup>>(undefined!);
 
-  @Input() hasOverride = false;
+  readonly hasOverride = input(false);
 
-  @Input() hasDecisionTypeVotedExpired = false;
+  readonly hasDecisionTypeVotedExpired = input(false);
   readonly showJudgement = input(true);
 
   get warningChipMessage(): string | undefined {
-    if (this.hasOverride) {
+    if (this.hasOverride()) {
       return 'SEPODI.SERVICE_POINTS.WORKFLOW.OVERRIDE_HAPPENED_INFO';
     }
-    if (this.hasDecisionTypeVotedExpired) {
+    if (this.hasDecisionTypeVotedExpired()) {
       return 'SEPODI.SERVICE_POINTS.WORKFLOW.VOTED_EXPIRATION';
     }
     return undefined;

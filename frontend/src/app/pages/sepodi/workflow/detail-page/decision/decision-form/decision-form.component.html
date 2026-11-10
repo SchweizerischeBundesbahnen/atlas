@@ -1,4 +1,4 @@
-<form [formGroup]="form">
+<form [formGroup]="form()">
   @if (warningChipMessage) {
     <mat-chip-listbox>
       <mat-chip>
@@ -13,17 +13,17 @@
   }
 
   <div class="d-flex justify-content-between mt-2">
-    <div class="col-5" [title]="form.controls.firstName.value ?? ''">
+    <div class="col-5" [title]="form().controls.firstName.value ?? ''">
       <atlas-text-field
-        [formGroup]="form"
+        [formGroup]="form()"
         [required]="true"
         controlName="firstName"
         fieldLabel="WORKFLOW.PERSON.FIRSTNAME"
       />
     </div>
-    <div class="col-5" [title]="form.controls.lastName.value ?? ''">
+    <div class="col-5" [title]="form().controls.lastName.value ?? ''">
       <atlas-text-field
-        [formGroup]="form"
+        [formGroup]="form()"
         [required]="true"
         controlName="lastName"
         fieldLabel="WORKFLOW.PERSON.LASTNAME"
@@ -31,17 +31,17 @@
     </div>
   </div>
   <div class="d-flex justify-content-between mb-3">
-    <div class="col-5" [title]="form.controls.organisation.value ?? ''">
+    <div class="col-5" [title]="form().controls.organisation.value ?? ''">
       <atlas-text-field
-        [formGroup]="form"
+        [formGroup]="form()"
         [required]="true"
         controlName="organisation"
         fieldLabel="WORKFLOW.PERSON.ORGANISATION"
       />
     </div>
-    <div class="col-5" [title]="form.controls.personFunction.value ?? ''">
+    <div class="col-5" [title]="form().controls.personFunction.value ?? ''">
       <atlas-text-field
-        [formGroup]="form"
+        [formGroup]="form()"
         [required]="true"
         controlName="personFunction"
         fieldLabel="WORKFLOW.PERSON.FUNCTION"
@@ -58,12 +58,12 @@
       <mat-radio-button [value]="JudgementType.No">
         {{ 'WORKFLOW.DECISION.DECLINE' | translate }}
       </mat-radio-button>
-      <atlas-field-error [control]="form.get('judgement')" />
+      <atlas-field-error [control]="form().get('judgement')" />
     </mat-radio-group>
   }
 
   <atlas-comment
-    [formGroup]="form"
+    [formGroup]="form()"
     [label]="'SEPODI.SERVICE_POINTS.WORKFLOW.COMMENT' | translate"
     controlName="motivation"
   />
