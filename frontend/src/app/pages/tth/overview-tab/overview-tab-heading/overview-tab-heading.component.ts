@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { HearingStatus, TimetableHearingYear } from '../../../../api';
 import { DisplayDatePipe } from '../../../../core/pipe/display-date.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,11 +15,11 @@ import { OverviewToTabShareDataService } from '../service/overview-to-tab-share-
 export class OverviewTabHeadingComponent {
   private readonly overviewToTabShareDataService = inject(OverviewToTabShareDataService);
 
-  @Input() cantonShort!: string;
+  readonly cantonShort = input<string>(undefined!);
 
-  @Input() foundTimetableHearingYear!: TimetableHearingYear;
+  readonly foundTimetableHearingYear = input<TimetableHearingYear>(undefined!);
 
-  @Input() hearingStatus!: HearingStatus;
+  readonly hearingStatus = input<HearingStatus>(undefined!);
   readonly isTimetableHearingYearFound = input.required<boolean>();
   readonly isPlannedTimetableHearingYearFound = input.required<boolean>();
 
