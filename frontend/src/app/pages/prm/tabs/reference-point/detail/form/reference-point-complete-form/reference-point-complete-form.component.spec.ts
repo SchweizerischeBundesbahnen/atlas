@@ -34,7 +34,7 @@ describe('ReferencePointCompleteFormComponent', () => {
 
     fixture = TestBed.createComponent(ReferencePointCompleteFormComponent);
     component = fixture.componentInstance;
-    component.form = ReferencePointFormGroupBuilder.buildCompleteFormGroup();
+    fixture.componentRef.setInput('form', ReferencePointFormGroupBuilder.buildCompleteFormGroup());
     fixture.detectChanges();
   });
 

@@ -9,7 +9,7 @@
         },
       ]"
       [required]="true"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="designation"
       fieldLabel="PRM.REFERENCE_POINTS.DESIGNATION"
     />
@@ -19,7 +19,7 @@
   <h2 class="font-bold-2xl color-gray-900">
     {{ 'FORM.KEY_DATA' | translate }}
   </h2>
-  <atlas-form-date-range [formGroup]="form" />
+  <atlas-form-date-range [formGroup]="form()" />
 </div>
 <h2 class="font-bold-2xl color-gray-900 mt-3">
   {{ 'FORM.SUPPLEMENTARY_INFORMATION' | translate }}
@@ -28,7 +28,7 @@
   <div class="d-flex flex-column col-6">
     <atlas-select
       [required]="true"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="referencePointType"
       dataCy="referencePointType"
       label="PRM.REFERENCE_POINTS.TYPE"
@@ -37,18 +37,18 @@
       [additionalLabelspace]="0"
     />
   </div>
-  <div class="d-flex flex-column col-6 pt-4 ps-5" [formGroup]="form">
+  <div class="d-flex flex-column col-6 pt-4 ps-5" [formGroup]="form()">
     <mat-checkbox formControlName="mainReferencePoint" data-cy="mainReferencePoint">
       {{ 'PRM.REFERENCE_POINTS.MAIN_REFERENCE_POINT' | translate }}
       <atlas-info-icon infoTitle="{{ 'PRM.REFERENCE_POINTS.MAIN_REFERENCE_POINT_INFO' | translate }}" />
     </mat-checkbox>
-    <atlas-field-error [control]="form.get('mainReferencePoint')" />
+    <atlas-field-error [control]="form().get('mainReferencePoint')" />
   </div>
 </div>
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.REFERENCE_POINTS.ADDITIONAL_INFORMATION"
       controlName="additionalInformation"
       maxChars="2000"
