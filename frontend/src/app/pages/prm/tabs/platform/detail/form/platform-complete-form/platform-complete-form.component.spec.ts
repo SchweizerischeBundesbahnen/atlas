@@ -34,7 +34,7 @@ describe('PlatformCompleteFormComponent', () => {
 
     fixture = TestBed.createComponent(PlatformCompleteFormComponent);
     component = fixture.componentInstance;
-    component.form = PlatformFormGroupBuilder.buildCompleteFormGroup();
+    fixture.componentRef.setInput('form', PlatformFormGroupBuilder.buildCompleteFormGroup());
     fixture.detectChanges();
   });
 

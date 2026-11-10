@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { CompletePlatformFormGroup } from '../platform-form-group';
 import {
@@ -20,7 +20,7 @@ import { LevelAccessWheelchairAttributeType } from '../../../../../../../api/mod
   imports: [CommentComponent, ReactiveFormsModule, TextFieldComponent, SelectComponent, TranslatePipe],
 })
 export class PlatformCompleteFormComponent {
-  @Input() form!: FormGroup<CompletePlatformFormGroup>;
+  readonly form = input<FormGroup<CompletePlatformFormGroup>>(undefined!);
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);
