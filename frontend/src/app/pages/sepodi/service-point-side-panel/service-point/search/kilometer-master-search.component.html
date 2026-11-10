@@ -2,8 +2,8 @@
   (changeTrigger)="spSelectionChanged.emit($event)"
   (searchTrigger)="searchServicePoint($event)"
   [bindValueInp]="valueExtraction()"
-  [controlName]="controlName"
-  [formGroup]="formGroup"
+  [controlName]="controlName()"
+  [formGroup]="formGroup()"
   [items$]="servicePointSearchResult$"
   [disabled]="disabled()"
 >

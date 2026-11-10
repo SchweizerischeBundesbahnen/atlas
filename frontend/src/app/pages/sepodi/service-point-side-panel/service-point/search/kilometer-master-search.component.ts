@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  Input,
   OnChanges,
   OnDestroy,
   OnInit,
@@ -32,10 +31,10 @@ export class KilometerMasterSearchComponent implements OnInit, OnDestroy, OnChan
 
   readonly valueExtraction = input('number');
 
-  @Input() controlName!: string;
+  readonly controlName = input<string>(undefined!);
   readonly formModus = input(true);
 
-  @Input() formGroup!: FormGroup;
+  readonly formGroup = input<FormGroup>(undefined!);
   readonly disabled = input(false);
 
   readonly selectedServicePointChanged = output();
@@ -58,7 +57,7 @@ export class KilometerMasterSearchComponent implements OnInit, OnDestroy, OnChan
   }
 
   init() {
-    const spControl = this.formGroup.get(this.controlName)!;
+    const spControl = this.formGroup().get(this.controlName())!;
     this.formSubscription = spControl.valueChanges.subscribe((change) => {
       this.selectedServicePointChanged.emit(change);
       this.searchServicePoint(change);

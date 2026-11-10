@@ -37,10 +37,13 @@ describe('KilometerMasterSearchComponent', () => {
 
     fixture = TestBed.createComponent(KilometerMasterSearchComponent);
     component = fixture.componentInstance;
-    component.formGroup = new FormGroup({
-      testControl: new FormControl(null),
-    });
-    component.controlName = 'testControl';
+    fixture.componentRef.setInput(
+      'formGroup',
+      new FormGroup({
+        testControl: new FormControl(null),
+      })
+    );
+    fixture.componentRef.setInput('controlName', 'testControl');
     fixture.detectChanges();
   });
 
