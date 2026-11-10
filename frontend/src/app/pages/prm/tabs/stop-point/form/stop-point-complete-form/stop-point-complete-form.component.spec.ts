@@ -40,7 +40,7 @@ describe('StopPointCompleteFormComponent', () => {
     });
 
     fixture = TestBed.createComponent(StopPointCompleteFormComponent);
-    fixture.componentInstance.form = StopPointFormGroupBuilder.buildEmptyWithReducedValidationFormGroup();
+    fixture.componentRef.setInput('form', StopPointFormGroupBuilder.buildEmptyWithReducedValidationFormGroup());
     fixture.detectChanges();
   });
 

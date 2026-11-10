@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
 import { StopPointDetailFormGroup, StopPointFormGroupBuilder } from '../stop-point-detail-form-group';
 import { BooleanOptionalAttributeType, MeanOfTransport, StandardAttributeType } from '../../../../../../api';
 import { TranslationSortingService } from '../../../../../../core/translation/translation-sorting.service';
@@ -32,7 +32,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe, TranslationSortingService],
 })
 export class StopPointCompleteFormComponent implements OnInit {
-  @Input() form!: FormGroup<StopPointDetailFormGroup>;
+  readonly form = input<FormGroup<StopPointDetailFormGroup>>(undefined!);
   readonly selectedMeansOfTransport = input<MeanOfTransport[]>();
   readonly isNew = input(false);
   standardAttributeTypes: string[] = [];
@@ -47,19 +47,19 @@ export class StopPointCompleteFormComponent implements OnInit {
       this.initForm();
     }
     this.meansOfTransportToShow = this.prmVariantInfoService.getPrmMeansOfTransportToShow(
-      this.form.controls.meansOfTransport.value!
+      this.form().controls.meansOfTransport.value!
     );
     this.setSortedOperatingPointTypes();
   }
 
   private initForm() {
     this.populateCompleteForm();
-    StopPointFormGroupBuilder.addCompleteRecordingValidation(this.form);
+    StopPointFormGroupBuilder.addCompleteRecordingValidation(this.form());
   }
 
   private populateCompleteForm() {
-    this.form.controls.meansOfTransport.setValue(this.selectedMeansOfTransport());
-    StopPointFormGroupBuilder.populateDropdownsForCompleteWithDefaultValue(this.form);
+    this.form().controls.meansOfTransport.setValue(this.selectedMeansOfTransport());
+    StopPointFormGroupBuilder.populateDropdownsForCompleteWithDefaultValue(this.form());
   }
 
   private readonly setSortedOperatingPointTypes = (): void => {
@@ -73,23 +73,23 @@ export class StopPointCompleteFormComponent implements OnInit {
     const isNew = this.isNew();
     if (isNew) {
       if (selectedAssistanceRequestFulfilled === BooleanOptionalAttributeType.Yes) {
-        this.form.controls.assistanceService.setValue(StandardAttributeType.NotApplicable);
-        this.form.controls.assistanceAvailability.setValue(StandardAttributeType.NotApplicable);
+        this.form().controls.assistanceService.setValue(StandardAttributeType.NotApplicable);
+        this.form().controls.assistanceAvailability.setValue(StandardAttributeType.NotApplicable);
       }
       if (
         selectedAssistanceRequestFulfilled === BooleanOptionalAttributeType.No ||
         selectedAssistanceRequestFulfilled === BooleanOptionalAttributeType.ToBeCompleted
       ) {
-        this.form.controls.assistanceService.setValue(StandardAttributeType.ToBeCompleted);
-        this.form.controls.assistanceAvailability.setValue(StandardAttributeType.ToBeCompleted);
+        this.form().controls.assistanceService.setValue(StandardAttributeType.ToBeCompleted);
+        this.form().controls.assistanceAvailability.setValue(StandardAttributeType.ToBeCompleted);
       }
     } else if (
       !isNew &&
       (selectedAssistanceRequestFulfilled === BooleanOptionalAttributeType.No ||
         selectedAssistanceRequestFulfilled === BooleanOptionalAttributeType.ToBeCompleted)
     ) {
-      this.form.controls.assistanceService.setValue(StandardAttributeType.ToBeCompleted);
-      this.form.controls.assistanceAvailability.setValue(StandardAttributeType.ToBeCompleted);
+      this.form().controls.assistanceService.setValue(StandardAttributeType.ToBeCompleted);
+      this.form().controls.assistanceAvailability.setValue(StandardAttributeType.ToBeCompleted);
     }
   }
 }

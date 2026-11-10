@@ -1,24 +1,24 @@
 <div class="col-12 d-flex">
   <div class="col-6">
     <atlas-means-of-transport-picker
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="meansOfTransport"
-      [disabled]="isNew() || !form.enabled"
+      [disabled]="isNew() || !form().enabled"
       [showInfo]="true"
       [meansOfTransportToShow]="meansOfTransportToShow"
     />
   </div>
-  <div class="col-6" [formGroup]="form">
+  <div class="col-6" [formGroup]="form()">
     <mat-checkbox formControlName="interoperable" data-cy="interoperable">
       {{ 'PRM.STOP_POINTS.FORM.INTEROPERABLE' | translate }}
     </mat-checkbox>
-    <atlas-field-error [control]="form.get('interoperable')" />
+    <atlas-field-error [control]="form().get('interoperable')" />
   </div>
 </div>
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.STOP_POINTS.FORM.FREE_TEXT"
       info="PRM.STOP_POINTS.FORM.FREE_TEXT_INFO"
       controlName="freeText"
@@ -34,7 +34,7 @@
           arg: { key: 'numberOfChars', value: '500' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="url"
       fieldLabel="PRM.STOP_POINTS.FORM.URL"
     />
@@ -42,7 +42,7 @@
 </div>
 <div class="font-bold-2xl mt-3">{{ 'FORM.KEY_DATA' | translate }}</div>
 <div class="col-6 pb-3">
-  <atlas-form-date-range [formGroup]="form" />
+  <atlas-form-date-range [formGroup]="form()" />
 </div>
 <div class="font-bold-2xl mt-3">
   {{ 'PRM.STOP_POINTS.FORM.ADDRESS_KEY_DATA' | translate }}
@@ -57,7 +57,7 @@
           arg: { key: 'numberOfChars', value: '2000' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="address"
       fieldLabel="PRM.STOP_POINTS.FORM.ADDRESS"
     />
@@ -71,7 +71,7 @@
           arg: { key: 'numberOfChars', value: '50' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="zipCode"
       fieldLabel="PRM.STOP_POINTS.FORM.ZIP"
     />
@@ -85,7 +85,7 @@
           arg: { key: 'numberOfChars', value: '75' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="city"
       fieldLabel="PRM.STOP_POINTS.FORM.CITY"
     />
@@ -97,7 +97,7 @@
 <div class="col-12 d-flex mt-3">
   <atlas-select
     class="col-4 pe-3"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="visualInfo"
     dataCy="visualInfo"
     label="PRM.STOP_POINTS.FORM.VISUAL_INFO"
@@ -108,7 +108,7 @@
   />
   <atlas-select
     class="col-4 ps-3 pe-2"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="dynamicOpticSystem"
     dataCy="dynamicOpticSystem"
     label="PRM.STOP_POINTS.FORM.DYNAMIC_OPTIC_SYSTEM"
@@ -119,7 +119,7 @@
   />
   <atlas-select
     class="col-4 ps-3"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="dynamicAudioSystem"
     dataCy="dynamicAudioSystem"
     label="PRM.STOP_POINTS.FORM.DYNAMIC_AUDIO_SYSTEM"
@@ -132,7 +132,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.STOP_POINTS.FORM.ADDITIONAL_INFORMATION"
       controlName="additionalInformation"
       maxChars="2000"
@@ -145,7 +145,7 @@
 <div class="col-12 d-flex mt-3">
   <atlas-select
     class="col-4 pe-3"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="ticketMachine"
     dataCy="ticketMachine"
     label="PRM.STOP_POINTS.FORM.TICKET_MACHINE"
@@ -155,7 +155,7 @@
   />
   <atlas-select
     class="col-4 ps-3 pe-2"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="wheelchairTicketMachine"
     dataCy="wheelchairTicketMachine"
     label="PRM.STOP_POINTS.FORM.WHEELCHAIR_TICKET_MACHINE"
@@ -166,7 +166,7 @@
   />
   <atlas-select
     class="col-4 ps-3"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="audioTicketMachine"
     dataCy="audioTicketMachine"
     label="PRM.STOP_POINTS.FORM.AUDIO_TICKET_MACHINE"
@@ -179,7 +179,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.STOP_POINTS.FORM.INFO_TICKET_MACHINE"
       controlName="infoTicketMachine"
       maxChars="2000"
@@ -193,7 +193,7 @@
 <div class="col-12 d-flex mt-3">
   <atlas-select
     class="col-4 pe-2"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="assistanceRequestFulfilled"
     dataCy="assistanceRequestFulfilled"
     label="PRM.STOP_POINTS.FORM.ASSISTANCE_REQUEST_FULFILLED"
@@ -206,7 +206,7 @@
   />
   <atlas-select
     class="col-4 ps-3 pe-2"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="assistanceService"
     dataCy="assistanceService"
     label="PRM.STOP_POINTS.FORM.ASSISTANCE_SERVICE"
@@ -217,7 +217,7 @@
   />
   <atlas-select
     class="col-4 ps-3"
-    [formGroup]="form"
+    [formGroup]="form()"
     controlName="assistanceAvailability"
     dataCy="assistanceAvailability"
     label="PRM.STOP_POINTS.FORM.ASSISTANCE_AVAILABILITY"
@@ -230,7 +230,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.STOP_POINTS.FORM.ASSISTANCE_CONDITION"
       info="PRM.STOP_POINTS.FORM.ASSISTANCE_CONDITION_INFO"
       controlName="assistanceCondition"
@@ -242,7 +242,7 @@
   <div class="d-flex flex-column col-6">
     <atlas-select
       class="pe-3"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="alternativeTransport"
       dataCy="alternativeTransport"
       label="PRM.STOP_POINTS.FORM.ALTERNATIVE_TRANSPORT"
@@ -253,7 +253,7 @@
     />
     <atlas-select
       class="pe-3 mt-3"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="shuttleService"
       dataCy="shuttleService"
       label="PRM.STOP_POINTS.FORM.SHUTTLE_SERVICE"
@@ -265,7 +265,7 @@
   </div>
   <div class="d-flex flex-column col-6">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.STOP_POINTS.FORM.ALTERNATIVE_TRANSPORT_CONDITION"
       info="PRM.STOP_POINTS.FORM.ALTERNATIVE_TRANSPORT_CONDITION_INFO"
       controlName="alternativeTransportCondition"
