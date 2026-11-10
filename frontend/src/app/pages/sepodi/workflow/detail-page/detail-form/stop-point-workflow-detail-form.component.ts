@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, OnInit, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import {
   SPECIAL_DECISION_TYPES,
@@ -65,26 +65,27 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
 
   @Input() stopPoint!: ReadServicePointVersion;
 
-  @Input() oldDesignation?: string;
+  readonly oldDesignation = input<string>();
 
-  @Input() form!: FormGroup<StopPointWorkflowDetailFormGroup>;
+  readonly form = input<FormGroup<StopPointWorkflowDetailFormGroup>>(undefined!);
 
-  @Input() currentWorkflow?: ReadStopPointWorkflow;
+  readonly currentWorkflow = input<ReadStopPointWorkflow>();
 
   specialDecision?: StopPointPerson;
 
   ngOnInit() {
-    if (!this.stopPoint && this.currentWorkflow) {
+    const currentWorkflow = this.currentWorkflow();
+    if (!this.stopPoint && currentWorkflow) {
       this.stopPoint = {
-        sloid: this.currentWorkflow.sloid,
-        businessOrganisation: this.currentWorkflow.sboid!,
-        validFrom: this.currentWorkflow.versionValidFrom!,
-        validTo: this.currentWorkflow.versionValidTo!,
-        designationOfficial: this.currentWorkflow.designationOfficial!,
+        sloid: currentWorkflow.sloid,
+        businessOrganisation: currentWorkflow.sboid!,
+        validFrom: currentWorkflow.versionValidFrom!,
+        validTo: currentWorkflow.versionValidTo!,
+        designationOfficial: currentWorkflow.designationOfficial!,
         country: Country.Switzerland,
         status: Status.InReview,
         number: {
-          number: SloidHelper.servicePointSloidToNumber(this.currentWorkflow.sloid),
+          number: SloidHelper.servicePointSloidToNumber(currentWorkflow.sloid),
           checkDigit: 1,
           numberShort: 1,
           uicCountryCode: 85,
@@ -92,25 +93,25 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
       };
     }
 
-    if (!this.currentWorkflow) {
+    if (!currentWorkflow) {
       this.stopPointWorkflowService.getExaminants(this.stopPoint.id!).subscribe({
         next: (defaultExaminants: StopPointPerson[]) => {
           defaultExaminants.forEach((examinant) => {
-            this.form.controls.examinants.push(
+            this.form().controls.examinants.push(
               StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup(examinant)
             );
           });
-          this.form.controls.examinants.push(StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup());
+          this.form().controls.examinants.push(StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup());
         },
         error: (error) => {
           console.error('Error occurred while fetching examinants:', error);
-          this.form.disable();
+          this.form().disable();
         },
       });
     }
 
-    if (this.currentWorkflow) {
-      this.specialDecision = this.currentWorkflow!.examinants?.find((examinant) =>
+    if (currentWorkflow) {
+      this.specialDecision = currentWorkflow.examinants?.find((examinant) =>
         SPECIAL_DECISION_TYPES.includes(examinant.decisionType!)
       );
     }
@@ -147,9 +148,9 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
       message: '',
       cancelText: 'DIALOG.CANCEL',
       confirmText: 'WORKFLOW.BUTTON.SEND',
-      workflowId: this.currentWorkflow!.id!,
-      workflowStatus: this.currentWorkflow!.status!,
-      examinant: this.form.controls.examinants.at(index),
+      workflowId: this.currentWorkflow()!.id!,
+      workflowStatus: this.currentWorkflow()!.status!,
+      examinant: this.form().controls.examinants.at(index),
     } satisfies DecisionDetailDialogData);
   }
 
@@ -159,8 +160,8 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
       message: '',
       cancelText: 'DIALOG.CANCEL',
       confirmText: 'WORKFLOW.BUTTON.SEND',
-      workflowId: this.currentWorkflow!.id!,
-      workflowStatus: this.currentWorkflow!.status!,
+      workflowId: this.currentWorkflow()!.id!,
+      workflowStatus: this.currentWorkflow()!.status!,
       examinant: StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup(this.specialDecision),
     } satisfies DecisionDetailDialogData);
   }

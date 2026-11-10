@@ -71,25 +71,25 @@ describe('StopPointWorkflowDetailFormComponent', () => {
     component = fixture.componentInstance;
 
     component.stopPoint = BERN_WYLEREGG;
-    component.form = StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(workflow);
+    fixture.componentRef.setInput('form', StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(workflow));
     fixture.detectChanges();
     router = TestBed.inject(Router);
   });
 
   it('should create without currentWorkflow', () => {
     expect(component).toBeTruthy();
-    expect(component.currentWorkflow).toBeUndefined();
+    expect(component.currentWorkflow()).toBeUndefined();
 
     expect(stopPointWorkflowService.getExaminants).toHaveBeenCalled();
 
     // Default examinant disabled state
-    expect(component.form.controls.examinants.length).toBe(2);
-    expect(component.form.controls.examinants.at(0).controls.mail.value).toBe('atlas@sbb.ch');
-    expect(component.form.controls.examinants.at(0).enabled).toBe(false);
+    expect(component.form().controls.examinants.length).toBe(2);
+    expect(component.form().controls.examinants.at(0).controls.mail.value).toBe('atlas@sbb.ch');
+    expect(component.form().controls.examinants.at(0).enabled).toBe(false);
 
     // Default empty row enabled
-    expect(component.form.controls.examinants.at(1).controls.mail.value).toBeFalsy();
-    expect(component.form.controls.examinants.at(1).enabled).toBe(true);
+    expect(component.form().controls.examinants.at(1).controls.mail.value).toBeFalsy();
+    expect(component.form().controls.examinants.at(1).enabled).toBe(true);
   });
 
   it('should go to swisstopo', () => {

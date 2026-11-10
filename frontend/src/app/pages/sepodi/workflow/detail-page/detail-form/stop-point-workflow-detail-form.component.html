@@ -1,21 +1,22 @@
-@if (currentWorkflow?.previousWorkflowId) {
+@if (currentWorkflow()?.previousWorkflowId) {
   <div class="mb-2">
     <atlas-link
       label="{{
-        'SEPODI.SERVICE_POINTS.WORKFLOW.PREVIOUS_WORKFLOW' | translate: { number: currentWorkflow!.previousWorkflowId! }
+        'SEPODI.SERVICE_POINTS.WORKFLOW.PREVIOUS_WORKFLOW'
+          | translate: { number: currentWorkflow()!.previousWorkflowId! }
       }}"
-      (linkClicked)="goToWorkflow(currentWorkflow!.previousWorkflowId!)"
+      (linkClicked)="goToWorkflow(currentWorkflow()!.previousWorkflowId!)"
     />
   </div>
 }
-@if (currentWorkflow?.followUpWorkflowId) {
+@if (currentWorkflow()?.followUpWorkflowId) {
   <div class="mb-2">
     <atlas-link
       label="{{
         'SEPODI.SERVICE_POINTS.WORKFLOW.FOLLOW_UP_WORKFLOW'
-          | translate: { number: currentWorkflow!.followUpWorkflowId! }
+          | translate: { number: currentWorkflow()!.followUpWorkflowId! }
       }}"
-      (linkClicked)="goToWorkflow(currentWorkflow!.followUpWorkflowId!)"
+      (linkClicked)="goToWorkflow(currentWorkflow()!.followUpWorkflowId!)"
     />
   </div>
 }
@@ -28,7 +29,7 @@
     <atlas-spacer [divider]="true" height="0" />
   </h1>
 
-  @if (currentWorkflow) {
+  @if (currentWorkflow(); as currentWorkflow) {
     <div class="row mb-3">
       <div class="col" data-cy="workflow-status">
         <div class="font-bold-base">
@@ -56,16 +57,16 @@
       <div class="font-bold-base">
         {{ 'SEPODI.SERVICE_POINTS.WORKFLOW.NEW_DESIGNATION_OFFICIAL' | translate }}
       </div>
-      @if (!currentWorkflow) {
+      @if (!currentWorkflow()) {
         <div>{{ stopPoint.designationOfficial }}</div>
       }
 
-      @if (currentWorkflow) {
-        <atlas-text-field [formGroup]="form" controlName="designationOfficial" />
+      @if (currentWorkflow()) {
+        <atlas-text-field [formGroup]="form()" controlName="designationOfficial" />
       }
     </div>
 
-    @if (oldDesignation) {
+    @if (oldDesignation(); as oldDesignation) {
       <div class="col" data-cy="old-designation-official">
         <div class="font-bold-base">
           {{ 'SEPODI.SERVICE_POINTS.WORKFLOW.OLD_DESIGNATION_OFFICIAL' | translate }}
@@ -88,7 +89,7 @@
     </div>
   </div>
 
-  @if (currentWorkflow) {
+  @if (currentWorkflow()) {
     <div class="row mb-5">
       @if (stopPoint.servicePointGeolocation?.swissLocation?.localityMunicipality?.localityName) {
         <div class="col" data-cy="municipality">
@@ -116,7 +117,7 @@
 
 <div class="d-flex flex-column col-12 mb-5">
   <atlas-comment
-    [formGroup]="form"
+    [formGroup]="form()"
     [required]="true"
     label="SEPODI.SERVICE_POINTS.WORKFLOW.COMMENT"
     subLabel="SEPODI.SERVICE_POINTS.WORKFLOW.COMMENT_SUB_LABEL"
@@ -125,14 +126,14 @@
   />
 </div>
 
-<div [formGroup]="form" class="examinant-section col-12">
+<div [formGroup]="form()" class="examinant-section col-12">
   <div class="d-flex flex-column col-12">
     <div class="font-bold-2xl">
       {{ 'SEPODI.SERVICE_POINTS.WORKFLOW.EXAMINANTS' | translate }}
 
       <atlas-info-icon infoTitle="{{ 'SEPODI.SERVICE_POINTS.WORKFLOW.EXAMINANTS_INFO' | translate }}" />
     </div>
-    @if (form.enabled) {
+    @if (form().enabled) {
       <div class="translated-paragraph">
         {{ 'SEPODI.SERVICE_POINTS.WORKFLOW.EXAMINANTS_SUBTITLE' | translate }}
       </div>
@@ -141,15 +142,15 @@
 
   <atlas-stop-point-workflow-examinants-table
     (openDecision)="openDecision($event)"
-    [form]="form"
-    [currentWorkflowStatus]="currentWorkflow?.status"
+    [form]="form()"
+    [currentWorkflowStatus]="currentWorkflow()?.status"
   />
 </div>
 
 <div class="d-flex mt-5">
   <atlas-text-list
-    [formGroup]="form"
-    [formGroupEnabled]="form.enabled"
+    [formGroup]="form()"
+    [formGroupEnabled]="form().enabled"
     [itemValidator]="emailValidator"
     fieldLabel="SEPODI.SERVICE_POINTS.WORKFLOW.ADDITIONAL_MAIL_RECIPIENTS"
     infoIconTitle="SEPODI.SERVICE_POINTS.WORKFLOW.ADDITIONAL_MAIL_RECIPIENTS_INFO"
