@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { DateRange } from '../../../../core/versioning/date-range';
 import { DateRangeTextComponent } from '../../../../core/versioning/date-range-text/date-range-text.component';
 import { SloidContainerComponent } from '../../../../core/sloid-container/sloid-container.component';
@@ -10,9 +10,11 @@ import { SloidContainerComponent } from '../../../../core/sloid-container/sloid-
   imports: [DateRangeTextComponent, SloidContainerComponent],
 })
 export class PrmDetailPanelComponent {
-  @Input() isNew = false;
+  readonly isNew = input(false);
 
-  @Input() selectedVersion!: { sloid?: string };
+  readonly selectedVersion = input<{
+    sloid?: string;
+  }>(undefined!);
 
-  @Input() maxValidity!: DateRange;
+  readonly maxValidity = input<DateRange>(undefined!);
 }

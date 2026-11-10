@@ -22,19 +22,19 @@ describe('PrmDetailPanelComponent', () => {
   });
 
   it('should init new', () => {
-    component.isNew = true;
+    fixture.componentRef.setInput('isNew', true);
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
   it('should init existing', () => {
-    component.selectedVersion = { sloid: 'ch:1:sloid:352' };
-    component.maxValidity = {
+    fixture.componentRef.setInput('selectedVersion', { sloid: 'ch:1:sloid:352' });
+    fixture.componentRef.setInput('maxValidity', {
       validFrom: new Date('2020-01-01'),
       validTo: new Date('2020-01-01'),
-    };
-    component.isNew = false;
+    });
+    fixture.componentRef.setInput('isNew', false);
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
