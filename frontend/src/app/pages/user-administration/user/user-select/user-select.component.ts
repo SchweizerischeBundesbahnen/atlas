@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, Input, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Field, FormField } from '@angular/forms/signals';
 import { Observable, of, Subject } from 'rxjs';
@@ -33,9 +33,9 @@ export class UserSelectComponent implements OnInit {
   private readonly userService = inject(UserAdministrationService);
   private readonly tthUserService = inject(TthUserAdministrationService);
 
-  @Input() form?: FormGroup;
+  readonly form = input<FormGroup | undefined>(undefined);
 
-  @Input() applicationType?: ApplicationType;
+  readonly applicationType = input<ApplicationType | undefined>(undefined);
 
   readonly field = input<Field<User | null>>();
   readonly searchMode = input<SearchMode>('default');
@@ -51,32 +51,34 @@ export class UserSelectComponent implements OnInit {
   }
 
   ngOnInit() {
-    const initialValue = this.field()?.().value() ?? this.form?.controls[this.controlName()]?.value;
+    const initialValue = this.field()?.().value() ?? this.form()?.controls[this.controlName()]?.value;
     if (typeof initialValue === 'string') {
       this.search(initialValue);
     }
   }
 
   get legacyForm(): FormGroup {
-    if (!this.form) {
+    const form = this.form();
+    if (!form) {
       throw new Error('User select requires a form or signal field');
     }
-    return this.form;
+    return form;
   }
 
   search(searchQuery: string): void {
     if (!searchQuery) {
       return;
     }
+    const applicationType = this.applicationType();
     switch (this.searchMode()) {
       case 'default':
         this.searchResults.set(this.userService.searchUsers(searchQuery));
         break;
       case 'inAtlas':
-        if (!this.applicationType) {
+        if (!applicationType) {
           throw new Error('Application type is required to search Atlas users');
         }
-        this.searchResults.set(this.userService.searchUsersInAtlas(searchQuery, this.applicationType));
+        this.searchResults.set(this.userService.searchUsersInAtlas(searchQuery, applicationType));
         break;
       case 'boDossierAnsweringUsers':
         this.searchResults.set(this.tthUserService.searchBoDossierAnsweringUsers(searchQuery));
