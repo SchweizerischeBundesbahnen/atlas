@@ -9,7 +9,7 @@
         },
       ]"
       [required]="true"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="designation"
       fieldLabel="PRM.TOILETS.DESIGNATION"
     />
@@ -20,7 +20,7 @@
   <h2 class="font-bold-2xl color-gray-900">
     {{ 'FORM.KEY_DATA' | translate }}
   </h2>
-  <atlas-form-date-range [formGroup]="form" />
+  <atlas-form-date-range [formGroup]="form()" />
 </div>
 
 <h2 class="font-bold-2xl color-gray-900 mt-3">
@@ -30,7 +30,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-select
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="wheelchairToilet"
       dataCy="wheelchairToilet"
       label="PRM.TOILETS.WHEELCHAIR_TOILET"
@@ -44,7 +44,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.TOILETS.ADDITIONAL_INFORMATION"
       controlName="additionalInformation"
       maxChars="2000"

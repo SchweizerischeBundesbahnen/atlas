@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StandardAttributeType } from '../../../../../../../api';
 import { ToiletFormGroup } from '../toilet-form-group';
@@ -23,7 +23,7 @@ import { DateRangeComponent } from '../../../../../../../core/form-components/da
   providers: [TranslatePipe],
 })
 export class ToiletFormComponent {
-  @Input() form!: FormGroup<ToiletFormGroup>;
+  readonly form = input<FormGroup<ToiletFormGroup>>(undefined!);
 
   standardAttributeTypes = Object.values(StandardAttributeType);
 }
