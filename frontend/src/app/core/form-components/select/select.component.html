@@ -1,9 +1,9 @@
 <div [formGroup]="formGroup" class="atlas-select">
-  @if (label) {
+  @if (label(); as label) {
     <atlas-label-field [required]="required()" fieldLabel="{{ label }}" infoIconTitle="{{ infoIconTitle() }}" />
   }
-  @if (additionalLabelspace) {
-    <atlas-spacer height="{{ additionalLabelspace + 'px' }}" />
+  @if (additionalLabelspace()) {
+    <atlas-spacer height="{{ additionalLabelspace() + 'px' }}" />
   }
 
   <mat-select
@@ -31,7 +31,7 @@
     @for (option of options(); track option) {
       <mat-option [value]="valueExtractor(option)" (click)="deselectAllCheckboxUnlessAllSelected()">
         <ng-container *ngTemplateOutlet="matOptionPrefix; context: getAsObject(option)" />
-        @if (optionTranslateLabelPrefix) {
+        @if (optionTranslateLabelPrefix(); as optionTranslateLabelPrefix) {
           {{ optionTranslateLabelPrefix + displayExtractor(option) | translate }}
         } @else {
           {{ displayExtractor(option) }}

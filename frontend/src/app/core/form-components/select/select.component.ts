@@ -47,11 +47,11 @@ export interface SelectOptionGroup {
 })
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 export class SelectComponent<TYPE, VALUE = TYPE> implements OnInit, OnChanges {
-  @Input() label: string | undefined;
+  readonly label = input<string>();
   readonly infoIconTitle = input<string>();
   readonly placeHolderLabel = input('FORM.DROPDOWN_PLACEHOLDER');
 
-  @Input() optionTranslateLabelPrefix: string | undefined;
+  readonly optionTranslateLabelPrefix = input<string>();
 
   @Input()
   valueExtractor(option: TYPE): VALUE {
@@ -63,7 +63,7 @@ export class SelectComponent<TYPE, VALUE = TYPE> implements OnInit, OnChanges {
     return option;
   }
 
-  @Input() additionalLabelspace = 30;
+  readonly additionalLabelspace = input(30);
   readonly isSelectAllEnabled = input(false);
   readonly required = input(false);
 
