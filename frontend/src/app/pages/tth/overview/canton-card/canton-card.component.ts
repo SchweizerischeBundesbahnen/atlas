@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Canton } from '../../../../core/cantons/Canton';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NgOptimizedImage } from '@angular/common';
@@ -12,5 +12,5 @@ import { NgOptimizedImage } from '@angular/common';
   providers: [TranslatePipe],
 })
 export class CantonCardComponent {
-  @Input() canton!: Canton;
+  readonly canton = input<Canton>(undefined!);
 }

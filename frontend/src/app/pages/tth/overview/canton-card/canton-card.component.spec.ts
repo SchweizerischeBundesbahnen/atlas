@@ -20,7 +20,7 @@ describe('CantonCardComponent', () => {
 
     fixture = TestBed.createComponent(CantonCardComponent);
     component = fixture.componentInstance;
-    fixture.componentInstance.canton = cantonAG;
+    fixture.componentRef.setInput('canton', cantonAG);
     fixture.detectChanges();
   });
 
