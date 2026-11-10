@@ -1,11 +1,11 @@
 <ng-container [formGroup]="form()">
-  @if (newRecord) {
+  @if (newRecord()) {
     <h2 class="font-bold-2xl mb-4">
       {{ 'LIDI.NEW_LINE_INFORMATION' | translate }}
     </h2>
   }
   <div class="col-12 d-flex">
-    @if (newRecord) {
+    @if (newRecord()) {
       <div class="d-flex flex-column col-3 pe-3 pb-3">
         <atlas-select
           [formGroup]="form()"
@@ -15,13 +15,13 @@
           optionTranslateLabelPrefix="LIDI.LINE.TYPES."
           [options]="TYPE_OPTIONS"
           [required]="true"
-          [disabled]="!newRecord"
+          [disabled]="!newRecord()"
           [additionalLabelspace]="22"
           (selectChanged)="updateMandatoryFields($event.value)"
         />
       </div>
     }
-    @if (isLineConcessionTypeRequired) {
+    @if (isLineConcessionTypeRequired()) {
       <div class="d-flex flex-column col-3 pe-3">
         <atlas-select
           [formGroup]="form()"
@@ -30,7 +30,7 @@
           label="LIDI.LINE_CONCESSION.TYPE"
           optionTranslateLabelPrefix="LIDI.LINE_CONCESSION."
           [options]="LINE_CONCESSION_TYPE_OPTIONS"
-          [required]="isLineConcessionTypeRequired"
+          [required]="isLineConcessionTypeRequired()"
           [additionalLabelspace]="22"
           [isOptional]="false"
         />

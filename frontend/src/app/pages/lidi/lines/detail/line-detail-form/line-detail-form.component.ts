@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LineConcessionType, LineType, MeanOfTransport, OfferCategory } from '../../../../../api';
 import { SelectComponent, SelectOptionGroup } from '../../../../../core/form-components/select/select.component';
@@ -37,10 +37,10 @@ interface OfferCategoryGroup {
 export class LineDetailFormComponent {
   readonly form = input.required<FormGroup>();
 
-  @Input() newRecord = false;
+  readonly newRecord = input(false);
   readonly boSboidRestriction = input<string[]>([]);
 
-  @Input() isLineConcessionTypeRequired = true;
+  readonly isLineConcessionTypeRequired = input(true);
 
   TYPE_OPTIONS = Object.values(LineType);
   LINE_CONCESSION_TYPE_OPTIONS = Object.values(LineConcessionType);
