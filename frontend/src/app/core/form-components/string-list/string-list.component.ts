@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, OnChanges, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
 import { FieldExample } from '@atlas/form';
 import { concat, Observable, of } from 'rxjs';
@@ -36,9 +36,12 @@ export class StringListComponent implements OnChanges {
   /**
    * Prefers the reactive formGroupEnabled input. FormGroup.enabled is a plain property mutated in
    * place, so it cannot trigger change detection in OnPush callers; it only serves as a fallback
-   * for callers that do not bind formGroupEnabled.
+   * for callers that do not bind formGroupEnabled. Deliberately not a computed: the computed would
+   * cache the non-reactive fallback and never notice a later enable()/disable().
    */
-  protected readonly enabled = computed(() => this.formGroupEnabled() ?? this.formGroup()?.enabled ?? false);
+  protected enabled(): boolean {
+    return this.formGroupEnabled() ?? this.formGroup()?.enabled ?? false;
+  }
   readonly fieldLabel = input.required<string>();
   readonly infoIconTitle = input<string>();
   readonly infoIconLink = input<string>();

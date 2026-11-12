@@ -1,6 +1,6 @@
-import { Component, inject, OnInit, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CommentComponent } from '../../../../../../core/form-components/comment/comment.component';
 import { DialogCloseComponent } from '../../../../../../core/components/dialog/close/dialog-close.component';
@@ -8,11 +8,7 @@ import { DialogContentComponent } from '../../../../../../core/components/dialog
 import { MatStep, MatStepper, MatStepperIcon } from '@angular/material/stepper';
 import { TimetableHearingStatementV2 } from '../../../../../../api';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
-import {
-  StatementDataProtectionFormGroup,
-  StatementDataProtectionFormGroupBuilder,
-  StatementDocumentDataProtectionFormGroup,
-} from './statement-data-protection-check-form-group';
+import { StatementDataProtectionFormGroupBuilder } from './statement-data-protection-check-form-group';
 import { AtlasButtonComponent } from '../../../../../../core/components/button/atlas-button.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { FileComponent } from '../../../../../../core/components/file-upload/file/file.component';
@@ -44,7 +40,7 @@ import { NotificationService } from '../../../../../../core/notification/notific
   ],
   providers: [TranslatePipe],
 })
-export class StatementDataProtectionCheckDialogComponent implements OnInit {
+export class StatementDataProtectionCheckDialogComponent {
   readonly statement = inject<TimetableHearingStatementV2>(MAT_DIALOG_DATA);
 
   private readonly dialogRef = inject(MatDialogRef<StatementDataProtectionCheckDialogComponent, boolean>);
@@ -53,16 +49,9 @@ export class StatementDataProtectionCheckDialogComponent implements OnInit {
 
   readonly stepper = viewChild.required<MatStepper>('stepper');
 
-  statementFormGroup!: FormGroup<StatementDataProtectionFormGroup>;
-  documentFormGroup!: FormGroup<StatementDocumentDataProtectionFormGroup>;
-  hasDocuments = false;
-
-  ngOnInit() {
-    this.hasDocuments = (this.statement.documents?.length ?? 0) > 0;
-
-    this.statementFormGroup = StatementDataProtectionFormGroupBuilder.buildStatementGroup(this.statement);
-    this.documentFormGroup = StatementDataProtectionFormGroupBuilder.buildDocumentGroup(this.statement);
-  }
+  readonly hasDocuments = (this.statement.documents?.length ?? 0) > 0;
+  readonly statementFormGroup = StatementDataProtectionFormGroupBuilder.buildStatementGroup(this.statement);
+  readonly documentFormGroup = StatementDataProtectionFormGroupBuilder.buildDocumentGroup(this.statement);
 
   completeTextDataProtection() {
     ValidationService.validateForm(this.statementFormGroup);

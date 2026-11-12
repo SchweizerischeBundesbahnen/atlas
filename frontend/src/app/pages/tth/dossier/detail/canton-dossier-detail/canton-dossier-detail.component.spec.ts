@@ -125,8 +125,8 @@ describe('DossierDetailComponent', () => {
       expect(component.isNew).toBe(false);
 
       expect(component.currentDossier()).toBeDefined();
-      expect(component.isEditable).toBe(true);
-      expect(component.isSendableToBo).toBe(true);
+      expect(component.isEditable()).toBe(true);
+      expect(component.isSendableToBo()).toBe(true);
     });
 
     it('should toggle edit', () => {

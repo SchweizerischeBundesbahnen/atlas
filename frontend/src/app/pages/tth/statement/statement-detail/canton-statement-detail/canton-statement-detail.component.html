@@ -3,18 +3,18 @@
     <atlas-detail-page-content>
       <div class="statement-form">
         <ng-container [formGroup]="form">
-          <atlas-statement-data [form]="form" [statement]="statement!" [isNew]="isNew" />
+          <atlas-statement-data [form]="form" [statement]="statement()!" [isNew]="isNew()" />
 
-          <atlas-statement-text [form]="form" [isNew]="isNew" />
+          <atlas-statement-text [form]="form" [isNew]="isNew()" />
 
-          @if (form.value.documents && form.value.documents.length > 0) {
+          @if (documentControls().length > 0) {
             <div class="mb-3 mt-4">
               <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" />
-              @for (document of form.controls.documents.controls; track document) {
+              @for (document of documentControls(); track document) {
                 <atlas-file
                   (downloadFile)="downloadFile($event.name)"
                   (fileDeleted)="removeDocument($event.name)"
-                  [deleteEnabled]="form.enabled"
+                  [deleteEnabled]="editMode()"
                   [downloadEnabled]="true"
                   [file]="{
                     name: document.getRawValue().fileName!,
@@ -25,15 +25,15 @@
             </div>
           }
 
-          @if (form.enabled) {
+          @if (editMode()) {
             <ng-container>
               <div class="font-regular-sm mb-2">
                 {{ 'TTH.STATEMENT.ATTACHMENT_INFO' | translate }}
               </div>
               <atlas-file-upload
                 [(uploadedFiles)]="uploadedFiles"
-                [alreadySavedFileNames]="alreadySavedDocuments"
-                [maxFileCount]="3 - (form.value.documents?.length ?? 0)"
+                [alreadySavedFileNames]="alreadySavedDocuments()"
+                [maxFileCount]="3 - documentControls().length"
                 [maxFileSize]="20 * 1024 * 1024"
                 acceptedFileExtension=".pdf"
                 [acceptedFileType]="['application/pdf']"
@@ -41,7 +41,7 @@
             </ng-container>
           }
 
-          <atlas-statement-personal-information [form]="form" [statement]="statement!" [editMode]="editMode()" />
+          <atlas-statement-personal-information [form]="form" [statement]="statement()!" [editMode]="editMode()" />
 
           <div class="mt-5">
             <span class="font-bold-xl">
@@ -56,7 +56,7 @@
                 [additionalLabelspace]="0"
                 [displayExtractor]="extractShort"
                 [control]="form.controls.swissCanton"
-                [options]="CANTON_OPTIONS"
+                [options]="CANTON_OPTIONS()"
                 [required]="true"
                 [valueExtractor]="extractEnumCanton"
                 dataCy="swissCanton"
@@ -76,31 +76,31 @@
             </div>
           </div>
 
-          @if (statement?.oldSwissCanton) {
+          @if (statement()?.oldSwissCanton) {
             <div class="mt-4">
               <p>
                 {{
                   'TTH.STATEMENT.STATEMENT_TRANSFER_COUNTRY'
                     | translate
                       : {
-                          oldSwissCanton: statement?.oldSwissCanton! | transformCantonToShorthand | translate,
+                          oldSwissCanton: statement()?.oldSwissCanton! | transformCantonToShorthand | translate,
                         }
                 }}
               </p>
             </div>
           }
-          @if (statement && statement.cantonTransferComment) {
+          @if (statement()?.cantonTransferComment) {
             <div class="d-flex flex-row col-12">
               <div class="d-flex flex-column col-12">
                 <span class="font-bold-lg">
                   {{ 'TTH.STATEMENT.CANTON_TRANSFER_COMMENT' | translate }}
                 </span>
-                <span>{{ statement.cantonTransferComment }}</span>
+                <span>{{ statement()!.cantonTransferComment }}</span>
               </div>
             </div>
           }
 
-          @if (form.disabled) {
+          @if (!editMode()) {
             <div class="pt-5">
               <span class="font-bold-xl">
                 {{ 'TTH.STATEMENT.CLARIFICATION' | translate }}
@@ -148,7 +148,7 @@
                 [valueExtractor]="identity"
                 [additionalLabelspace]="0"
                 [control]="form.controls.timetableYear"
-                [options]="YEAR_OPTIONS"
+                [options]="YEAR_OPTIONS()"
                 [required]="true"
                 dataCy="detailSelectTthYear"
                 label="TTH.SELECT_YEAR"
@@ -178,8 +178,8 @@
           </div>
         </ng-container>
 
-        @if (statement) {
-          <atlas-user-detail-info [record]="statement!" [short]="true" [applicationType]="'TIMETABLE_HEARING'" />
+        @if (statement()) {
+          <atlas-user-detail-info [record]="statement()!" [short]="true" [applicationType]="'TIMETABLE_HEARING'" />
         }
       </div>
     </atlas-detail-page-content>
@@ -187,7 +187,7 @@
     <atlas-detail-footer>
       <atlas-button
         (buttonClicked)="previous()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="previous-item"
         buttonType="whiteFooterNonEdit"
         wrapperStyleClass="me-3"
@@ -196,10 +196,10 @@
           <b class="bi bi-chevron-left"></b>
         </ng-template>
       </atlas-button>
-      @if (statement?.dossierId) {
+      @if (statement()?.dossierId) {
         <atlas-button
           (buttonClicked)="goToDossier()"
-          [footerEdit]="form.enabled"
+          [footerEdit]="editMode()"
           buttonDataCy="back-to-dossier"
           buttonText="TTH.STATEMENT.GO_TO_DOSSIER"
           buttonType="whiteFooterNonEdit"
@@ -208,17 +208,17 @@
       }
       <atlas-button
         (buttonClicked)="backToOverview()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="back-to-overview"
         buttonText="COMMON.BACK_TO_OVERVIEW"
         buttonType="whiteFooterNonEdit"
         wrapperStyleClass="me-3"
       />
-      @if (!isHearingStatusArchived && !form.enabled && (isStatementEditable | async) === true) {
-        @if (!statement?.dossierId) {
+      @if (!isHearingStatusArchived() && !editMode() && isStatementEditable() === true) {
+        @if (!statement()?.dossierId) {
           <atlas-button
             (buttonClicked)="toggleEdit()"
-            [canton]="cantonShort"
+            [canton]="cantonShort()"
             applicationType="TIMETABLE_HEARING"
             buttonDataCy="edit"
             buttonStyleClass="atlas-primary-btn"
@@ -229,7 +229,7 @@
         }
         <atlas-button
           (buttonClicked)="openDataProtectionCheck()"
-          [canton]="cantonShort"
+          [canton]="cantonShort()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="data-protection-check"
           buttonStyleClass="atlas-primary-btn"
@@ -240,7 +240,7 @@
       }
       <atlas-button
         (buttonClicked)="next()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="next-item"
         buttonType="whiteFooterNonEdit"
       >
@@ -250,7 +250,7 @@
       </atlas-button>
       <atlas-button
         (buttonClicked)="toggleEdit()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="cancel"
         buttonText="COMMON.CANCEL"
         buttonType="whiteFooterEdit"
@@ -258,8 +258,8 @@
       />
       <atlas-button
         (buttonClicked)="save()"
-        [disabled]="!(form.dirty || uploadedFiles.length > 0)"
-        [footerEdit]="form.enabled"
+        [disabled]="!(isDirty() || uploadedFiles().length > 0)"
+        [footerEdit]="editMode()"
         [submitButton]="true"
         buttonDataCy="save-item"
         buttonText="COMMON.SAVE"

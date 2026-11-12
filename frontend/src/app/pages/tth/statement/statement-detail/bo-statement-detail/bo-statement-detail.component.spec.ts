@@ -49,8 +49,8 @@ describe('BoStatementDetail', () => {
   });
 
   it('should get anonymus document', () => {
-    expect(component.anonymDocuments).toHaveLength(1);
-    expect(component.anonymDocuments[0].getRawValue()).toEqual({
+    expect(component.anonymDocuments()).toHaveLength(1);
+    expect(component.anonymDocuments()[0].getRawValue()).toEqual({
       id: 1,
       anonymous: true,
       fileName: 'file1',
@@ -74,7 +74,7 @@ describe('BoStatementDetail', () => {
 
   it('should go to dossier', () => {
     //given
-    component.statement = {
+    component.statement.set({
       id: 1,
       swissCanton: SwissCanton.Bern,
       statement: 'Öper isch am YB-Match gsi',
@@ -82,7 +82,7 @@ describe('BoStatementDetail', () => {
         emails: new Set('fan@yb.ch'),
       },
       dossierId: 123,
-    };
+    });
 
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     //when

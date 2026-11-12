@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StatementDataComponent } from '../../statement-data/statement-data.component';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TimetableHearingStatementDocumentGroup } from '../statement-detail-form-group';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import { DetailPageContainerComponent } from '../../../../../core/components/detail-page-container/detail-page-container.component';
 import { DetailPageContentComponent } from '../../../../../core/components/detail-page-content/detail-page-content.component';
@@ -31,27 +30,16 @@ import { Pages } from '../../../../pages';
   styleUrls: ['./bo-statement-detail.component.scss'],
 })
 export class BoStatementDetailComponent extends StatementDetailBaseComponent implements OnInit, DetailFormComponent {
-  private _anonymDocuments!: FormGroup<TimetableHearingStatementDocumentGroup>[];
-
-  set anonymDocuments(value: FormGroup<TimetableHearingStatementDocumentGroup>[]) {
-    this._anonymDocuments = value;
-  }
-
-  get anonymDocuments(): FormGroup<TimetableHearingStatementDocumentGroup>[] {
-    return this._anonymDocuments;
-  }
+  readonly anonymDocuments = this.fromForm((form) =>
+    form.controls.documents.controls.filter((control) => control.getRawValue().anonymous === true)
+  );
 
   ngOnInit() {
-    this.statement = this.route.snapshot.data.statement;
-    this.form = this.getFormGroup(this.statement);
-    this.form.disable();
-    this.hearingStatus = this.route.snapshot.data.hearingStatus;
-    this.anonymDocuments = this.form.controls.documents.controls.filter(
-      (control: FormGroup<TimetableHearingStatementDocumentGroup>) => {
-        return control.getRawValue().anonymous === true;
-      }
-    );
-    return this._anonymDocuments;
+    this.statement.set(this.route.snapshot.data.statement);
+    this.hearingStatus.set(this.route.snapshot.data.hearingStatus);
+    const form = this.getFormGroup(this.statement());
+    form.disable();
+    this.setForm(form);
   }
 
   getStatementControlName(): string {
@@ -64,7 +52,7 @@ export class BoStatementDetailComponent extends StatementDetailBaseComponent imp
 
   goToDossier() {
     this.router
-      .navigate(['../..', Pages.TTH_DOSSIERS.path, this.statement!.dossierId], {
+      .navigate(['../..', Pages.TTH_DOSSIERS.path, this.statement()!.dossierId], {
         relativeTo: this.route,
       })
       .then();

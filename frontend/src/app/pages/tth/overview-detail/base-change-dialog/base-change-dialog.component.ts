@@ -1,4 +1,4 @@
-import { Component, inject, output, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { StatusChangeData } from '../tth-change-status-dialog/model/status-change-data';
@@ -15,13 +15,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class BaseChangeDialogComponent {
   readonly formGroup = input.required<FormGroup>();
-
   readonly controlName = input.required<string>();
   readonly maxChars = input.required<string>();
   readonly changeEvent = output();
 
   readonly dialogRef = input.required<MatDialogRef<BaseChangeDialogComponent, boolean>>();
-
   public data: StatusChangeData = inject(MAT_DIALOG_DATA);
   private readonly dialogService = inject(DialogService);
 

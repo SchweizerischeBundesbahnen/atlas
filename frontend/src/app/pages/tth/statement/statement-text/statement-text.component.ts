@@ -1,4 +1,4 @@
-import { Component, input, OnInit, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { AtlasButtonComponent } from '../../../../core/components/button/atlas-button.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { CommentComponent } from '../../../../core/form-components/comment/comment.component';
@@ -20,25 +20,14 @@ import { AtlasSpacerComponent } from '../../../../core/components/spacer/atlas-s
   templateUrl: './statement-text.component.html',
   providers: [TranslatePipe],
 })
-export class StatementTextComponent implements OnInit {
+export class StatementTextComponent {
   readonly form = input.required<FormGroup<StatementDetailFormGroup>>();
   readonly isNew = input.required<boolean>();
 
-  readonly showOriginalText = signal(false);
-  readonly hasAnonymousText = signal(false);
-
-  ngOnInit(): void {
-    this.initForm(this.form());
-  }
-
-  resetForm(formGroup: FormGroup<StatementDetailFormGroup>) {
-    this.initForm(formGroup);
-  }
-
-  initForm(formGroup: FormGroup<StatementDetailFormGroup>) {
-    this.hasAnonymousText.set(!!formGroup.controls.anonymousStatement.value);
-    this.showOriginalText.set(!formGroup.controls.anonymousStatement.value);
-  }
+  // Snapshot per form instance on purpose: the parent passes a fresh FormGroup on every (re)load,
+  // and typing into the anonymous text must not toggle the display.
+  readonly hasAnonymousText = computed(() => !!this.form().controls.anonymousStatement.value);
+  readonly showOriginalText = linkedSignal(() => !this.hasAnonymousText());
 
   toggleOriginalText() {
     this.showOriginalText.update((shown) => !shown);

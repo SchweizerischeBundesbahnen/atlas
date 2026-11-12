@@ -1,11 +1,11 @@
-import { ChangeDetectorRef, Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ApplicationRole,
   ApplicationType,
   HearingStatus,
   StatementStatus,
   SwissCanton,
-  TimetableFieldNumber,
   TimetableHearingStatementDocument,
   TimetableHearingStatementV2,
   TransportCompany,
@@ -14,8 +14,8 @@ import { DialogService } from '../../../../../core/components/dialog/dialog.serv
 import { Cantons } from '../../../../../core/cantons/Cantons';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Canton } from '../../../../../core/cantons/Canton';
-import { map, takeUntil } from 'rxjs/operators';
-import { identity, catchError, EMPTY, Observable, of, Subject } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { identity, catchError, EMPTY, Observable, of } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
 import { ValidationService } from '../../../../../core/validation/validation.service';
 import { TthUtils } from '../../../util/tth-utils';
@@ -29,7 +29,7 @@ import { LoadingSpinnerService } from '../../../../../core/components/loading-sp
 import { ScrollToTopDirective } from '../../../../../core/scroll-to-top/scroll-to-top.directive';
 import { DetailPageContainerComponent } from '../../../../../core/components/detail-page-container/detail-page-container.component';
 import { DetailPageContentComponent } from '../../../../../core/components/detail-page-content/detail-page-content.component';
-import { AsyncPipe, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import { UserDetailInfoComponent } from '../../../../../core/components/user-edit-info/user-detail-info.component';
 import { SelectComponent } from '../../../../../core/form-components/select/select.component';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
@@ -67,7 +67,6 @@ import { Pages } from '../../../../pages';
     AtlasButtonComponent,
     DetailFooterComponent,
     TransformCantonToShorthandPipe,
-    AsyncPipe,
     TranslatePipe,
     NgOptimizedImage,
     StatementTextComponent,
@@ -84,17 +83,14 @@ export class CantonStatementDetailComponent
   implements OnInit, DetailFormComponent
 {
   protected readonly identity = identity;
-
-  @ViewChild(StatementTextComponent) statementText!: StatementTextComponent;
-  YEAR_OPTIONS: number[] = [];
-  CANTON_OPTIONS: Canton[] = [];
-  STATUS_OPTIONS: StatementStatus[] = [];
+  readonly YEAR_OPTIONS = signal<number[]>([]);
+  readonly CANTON_OPTIONS = signal<Canton[]>([]);
+  readonly STATUS_OPTIONS = Object.values(StatementStatus);
   initialValueForCanton: SwissCanton | null | undefined;
-  hearingStatus!: HearingStatus;
-  isNew!: boolean;
-  isStatementEditable: Observable<boolean | undefined> = of(true);
+  readonly isNew = signal(true);
+  readonly isStatementEditable = signal<boolean | undefined>(true);
+  readonly uploadedFiles = signal<File[]>([]);
   isDuplicating = false;
-  isInitializingComponent = true;
 
   /**
    * Reactive mirror of {@link form}.enabled. FormGroup.enable()/disable() mutate the control in
@@ -103,8 +99,10 @@ export class CantonStatementDetailComponent
    */
   readonly editMode = signal(false);
 
-  private readonly ngUnsubscribe = new Subject<void>();
+  readonly isHearingStatusArchived = computed(() => TthUtils.isHearingStatusArchived(this.hearingStatus()!));
+  readonly cantonShort = this.fromForm((form) => Cantons.fromSwissCanton(form.getRawValue().swissCanton!)!.short);
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly loadingSpinnerService = inject(LoadingSpinnerService);
   private readonly dialogService = inject(DialogService);
   private readonly notificationService = inject(NotificationService);
@@ -113,57 +111,49 @@ export class CantonStatementDetailComponent
   private readonly openStatementInMailService = inject(OpenStatementInMailService);
   private readonly statementShareService = inject(StatementShareService);
   private readonly tableService = inject(TableService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
-
-  get isHearingStatusArchived() {
-    return TthUtils.isHearingStatusArchived(this.hearingStatus);
-  }
-
-
-  get cantonShort() {
-    return Cantons.fromSwissCanton(this.form.value.swissCanton!)!.short;
-  }
-
-  get alreadySavedDocuments() {
-    const documents = this.form.value.documents as { fileName: string }[];
-    if (!documents) return [];
-    return documents.map((doc) => doc.fileName);
-  }
 
   readonly extractEnumCanton = (option: Canton) => option.enumCanton;
 
   readonly extractShort = (option: Canton) => option.short;
 
   ngOnInit() {
-    if (this.isInitializingComponent) {
-      this.statement = this.route.snapshot.data.statement;
-    }
+    this.load(this.route.snapshot.data.statement);
+  }
 
-    this.hearingStatus = this.route.snapshot.data.hearingStatus;
-    this.isNew = !this.statement;
-    this.uploadedFiles = [];
+  private load(statement: TimetableHearingStatementV2 | undefined) {
+    this.statement.set(statement);
+    this.hearingStatus.set(this.route.snapshot.data.hearingStatus);
+    this.isNew.set(!statement);
+    this.uploadedFiles.set([]);
 
-    if (this.hearingStatus === HearingStatus.Active) {
-      this.isStatementEditable = this.timetableHearingYearsService.getHearingYears([HearingStatus.Active]).pipe(
-        map((timetableHearingYears) => {
-          const foundTimetableHearingYears = timetableHearingYears ?? [];
-          if (foundTimetableHearingYears.length > 0) {
-            return foundTimetableHearingYears[0].statementEditable;
-          }
-          return false;
-        })
-      );
-    }
-
+    this.initStatementEditable();
     this.initForm();
     this.initYearOptions();
     this.initCantonOptions();
     this.initStatusOptions();
-    this.changeDetectorRef.markForCheck();
+  }
+
+  private initStatementEditable() {
+    if (this.hearingStatus() === HearingStatus.Active) {
+      this.isStatementEditable.set(undefined);
+      this.timetableHearingYearsService
+        .getHearingYears([HearingStatus.Active])
+        .pipe(
+          map((timetableHearingYears) => {
+            const foundTimetableHearingYears = timetableHearingYears ?? [];
+            if (foundTimetableHearingYears.length > 0) {
+              return foundTimetableHearingYears[0].statementEditable;
+            }
+            return false;
+          }),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe((statementEditable) => this.isStatementEditable.set(statementEditable));
+    }
   }
 
   cantonSelectionChanged() {
-    this.form.controls.editor.setValue(this.statement?.editor);
+    this.form.controls.editor.setValue(this.statement()?.editor);
     this.form.controls.oldSwissCanton.setValue(this.initialValueForCanton);
 
     this.dialogService
@@ -173,24 +163,23 @@ export class CantonStatementDetailComponent
           const hearingStatement = this.form.value as TimetableHearingStatementV2;
           this.navigateToStatementDetail(hearingStatement);
         } else {
-          this.form.controls.cantonTransferComment.setValue(this.statement?.cantonTransferComment);
-          this.changeDetectorRef.markForCheck();
+          this.form.controls.cantonTransferComment.setValue(this.statement()?.cantonTransferComment);
         }
       });
   }
 
   save() {
-    if (!this.isNew && this.initialValueForCanton != this.form.value.swissCanton) {
+    if (!this.isNew() && this.initialValueForCanton != this.form.value.swissCanton) {
       this.cantonSelectionChanged();
     } else {
       ValidationService.validateForm(this.form);
       if (this.form.valid) {
         const hearingStatement = this.form.value as TimetableHearingStatementV2;
         this.setFormEnabled(false);
-        if (this.isNew) {
+        if (this.isNew()) {
           this.createStatement(hearingStatement);
         } else {
-          this.updateStatement(this.statement!.id!, hearingStatement);
+          this.updateStatement(this.statement()!.id!, hearingStatement);
         }
       }
     }
@@ -199,7 +188,7 @@ export class CantonStatementDetailComponent
   toggleEdit() {
     if (this.form.enabled) {
       this.showConfirmationDialog();
-    } else if (!this.isHearingStatusArchived) {
+    } else if (!this.isHearingStatusArchived()) {
       // No event emit to have tu select component show actual data
       this.setFormEnabled(true, { emitEvent: false });
     }
@@ -222,20 +211,17 @@ export class CantonStatementDetailComponent
   }
 
   openAsMail() {
-    this.openStatementInMailService.openAsMail(this.statement!);
+    this.openStatementInMailService.openAsMail(this.statement()!);
   }
 
   downloadLocalFile(id: number, documents: Array<TimetableHearingStatementDocument> | undefined) {
-    if (documents!.length > 0) {
-      for (let i = 0; i < documents!.length!; i++) {
-        this.timetableHearingStatementsService
-          .getStatementDocument(id, documents![i].fileName)
-          .pipe(takeUntil(this.ngUnsubscribe))
-          .subscribe((response) => {
-            this.uploadedFiles.push(new File([response], documents![i].fileName));
-            this.changeDetectorRef.markForCheck();
-          });
-      }
+    for (const document of documents ?? []) {
+      this.timetableHearingStatementsService
+        .getStatementDocument(id, document.fileName)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((response) =>
+          this.uploadedFiles.update((files) => [...files, new File([response], document.fileName)])
+        );
     }
   }
 
@@ -243,72 +229,72 @@ export class CantonStatementDetailComponent
     this.timetableHearingYearsService
       .getHearingYears([HearingStatus.Active, HearingStatus.Planned])
       .subscribe((timetableHearingYears) => {
-        let years = timetableHearingYears.map((year) => year.timetableYear);
-        if (!this.isNew) {
+        const years = timetableHearingYears.map((year) => year.timetableYear);
+        if (!this.isNew()) {
           const savedYear = this.form.controls.timetableYear.value!;
           if (years.indexOf(savedYear) === -1) {
             years.push(savedYear);
           }
         }
-        years = years.sort((n1, n2) => n1 - n2);
-        this.YEAR_OPTIONS = years!;
-        if (this.isNew) {
-          this.form.controls.timetableYear.setValue(this.YEAR_OPTIONS[0]);
+        years.sort((n1, n2) => n1 - n2);
+        this.YEAR_OPTIONS.set(years);
+        if (this.isNew()) {
+          this.form.controls.timetableYear.setValue(years[0]);
         }
-        this.changeDetectorRef.markForCheck();
       });
   }
 
   private initCantonOptions() {
-    if (this.isNew) {
+    if (this.isNew()) {
+      let cantonOptions: Canton[] = [];
       const tthPermissions = this.permissionService.getApplicationUserPermission(ApplicationType.TimetableHearing);
       if (tthPermissions.role === ApplicationRole.Supervisor || this.permissionService.isAdmin) {
-        this.CANTON_OPTIONS = Cantons.cantons;
+        cantonOptions = Cantons.cantons;
       } else if (tthPermissions.role === ApplicationRole.Writer) {
-        this.CANTON_OPTIONS = tthPermissions.permissionRestrictions
+        cantonOptions = tthPermissions.permissionRestrictions
           .map((restriction) => Cantons.fromSwissCanton(restriction.valueAsString as SwissCanton))
           .filter((element) => element !== undefined)
           .map((e) => e!)
           .sort((n1, n2) => (n1.enumCanton! > n2.enumCanton! ? 1 : -1));
       }
+      this.CANTON_OPTIONS.set(cantonOptions);
       const defaultCanton = Cantons.getSwissCantonEnum(this.route.snapshot.params.canton);
-      if (this.CANTON_OPTIONS.includes(Cantons.fromSwissCanton(defaultCanton)!)) {
+      if (cantonOptions.includes(Cantons.fromSwissCanton(defaultCanton)!)) {
         this.form.controls.swissCanton.setValue(defaultCanton);
       }
     } else {
-      this.CANTON_OPTIONS = Cantons.cantons;
+      this.CANTON_OPTIONS.set(Cantons.cantons);
     }
   }
 
   private initForm() {
     this.duplicateStatement();
-    this.form = this.getFormGroup(this.statement);
+    const form = this.getFormGroup(this.statement());
     if (this.isDuplicating) {
-      this.form.markAsDirty();
+      form.markAsDirty();
     }
-    if (!this.isNew) {
-      this.initialValueForCanton = this.form.value.swissCanton;
+    if (!this.isNew()) {
+      this.initialValueForCanton = form.value.swissCanton;
     }
-    if (!this.isNew || this.isHearingStatusArchived) {
-      this.form.disable();
+    if (!this.isNew() || this.isHearingStatusArchived()) {
+      form.disable();
     }
-    this.editMode.set(this.form.enabled);
-    this.statementText?.resetForm(this.form);
+    this.setForm(form);
+    this.editMode.set(form.enabled);
   }
 
   duplicateStatement() {
     if (this.statementShareService.statement) {
       this.isDuplicating = true;
       const localCopyStatement = this.statementShareService.statement;
-      this.statement = this.statementShareService.getCloneStatement();
+      this.statement.set(this.statementShareService.getCloneStatement());
       this.downloadLocalFile(localCopyStatement.id!, localCopyStatement.documents);
       this.statementShareService.clearCachedStatement();
     }
   }
 
   private initStatusOptions() {
-    this.STATUS_OPTIONS = Object.values(StatementStatus);
-    if (this.isNew) {
+    if (this.isNew()) {
       this.form.controls.statementStatus.setValue(StatementStatus.Received);
       this.form.controls.statementStatus.disable();
     }
@@ -317,8 +303,8 @@ export class CantonStatementDetailComponent
   private createStatement(statement: TimetableHearingStatementV2) {
     this.loadingSpinnerService.loading.next(true);
     this.timetableHearingStatementsService
-      .createStatement(statement, this.uploadedFiles)
-      .pipe(takeUntil(this.ngUnsubscribe), catchError(this.handleError()))
+      .createStatement(statement, this.uploadedFiles())
+      .pipe(takeUntilDestroyed(this.destroyRef), catchError(this.handleError()))
       .subscribe((statement) => {
         this.loadingSpinnerService.loading.next(false);
         this.isDuplicating = false;
@@ -330,10 +316,9 @@ export class CantonStatementDetailComponent
   private updateStatement(id: number, statement: TimetableHearingStatementV2) {
     this.loadingSpinnerService.loading.next(true);
     this.timetableHearingStatementsService
-      .updateHearingStatement(id, statement, this.uploadedFiles)
-      .pipe(takeUntil(this.ngUnsubscribe), catchError(this.handleError()))
+      .updateHearingStatement(id, statement, this.uploadedFiles())
+      .pipe(takeUntilDestroyed(this.destroyRef), catchError(this.handleError()))
       .subscribe((statement) => {
-        this.statementText.ngOnInit();
         this.loadingSpinnerService.loading.next(false);
         this.notificationService.success('TTH.STATEMENT.NOTIFICATION.EDIT_SUCCESS');
         this.navigateToStatementDetail(statement);
@@ -341,18 +326,13 @@ export class CantonStatementDetailComponent
   }
 
   private navigateToStatementDetail(statement: TimetableHearingStatementV2) {
-    this.router.navigate(['..', statement.id], { relativeTo: this.route }).then(() => {
-      this.isInitializingComponent = false;
-      this.statement = statement;
-      this.ngOnInit();
-    });
+    this.router.navigate(['..', statement.id], { relativeTo: this.route }).then(() => this.load(statement));
   }
 
   private handleError() {
     return () => {
       this.loadingSpinnerService.loading.next(false);
       this.setFormEnabled(true);
-      this.changeDetectorRef.markForCheck();
       return EMPTY;
     };
   }
@@ -360,11 +340,11 @@ export class CantonStatementDetailComponent
   private showConfirmationDialog() {
     this.confirmLeave().subscribe((confirmed) => {
       if (confirmed) {
-        if (this.isNew) {
+        if (this.isNew()) {
           this.backToOverview();
         } else {
           this.setFormEnabled(false);
-          this.ngOnInit();
+          this.load(this.statement());
         }
       }
     });
@@ -408,8 +388,8 @@ export class CantonStatementDetailComponent
   ] {
     const cantonFilter = Cantons.getSwissCantonFromShort(this.route.snapshot.params.canton);
     return [
-      this.statement!.id!,
-      this.statement!.timetableYear,
+      this.statement()!.id!,
+      this.statement()!.timetableYear,
       cantonFilter,
       this.tableService.filterConfig?.filters.chipSearch.getActiveSearch(),
       this.tableService.filterConfig?.filters.multiSelectStatementStatus.getActiveSearch(),
@@ -423,31 +403,21 @@ export class CantonStatementDetailComponent
     ];
   }
 
-  ttfnSelectionChanged(newTtfn?: TimetableFieldNumber) {
-    if (newTtfn) {
-      this.timetableHearingStatementsService
-        .getResponsibleTransportCompanies(newTtfn.ttfnid!, this.form.value.timetableYear! - 1)
-        .subscribe((result) => {
-          this.form.controls.responsibleTransportCompanies.setValue(result);
-          this.changeDetectorRef.markForCheck();
-        });
-    }
-  }
-
   openDataProtectionCheck() {
     this.dialogService
-      .openCustomDataWithConfirmationResult(this.statement!, StatementDataProtectionCheckDialogComponent)
+      .openCustomDataWithConfirmationResult(this.statement()!, StatementDataProtectionCheckDialogComponent)
       .subscribe((result) => {
         if (result) {
-          this.isInitializingComponent = true;
-          this.router.navigate(['..', this.statement!.id], { relativeTo: this.route }).then(() => this.ngOnInit());
+          this.router
+            .navigate(['..', this.statement()!.id], { relativeTo: this.route })
+            .then(() => this.load(this.route.snapshot.data.statement));
         }
       });
   }
 
   goToDossier() {
     this.router
-      .navigate(['../..', Pages.TTH_DOSSIERS.path, this.statement!.dossierId], {
+      .navigate(['../..', Pages.TTH_DOSSIERS.path, this.statement()!.dossierId], {
         relativeTo: this.route,
       })
       .then();

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DetailFormComponent } from '../../../../../core/leave-guard/leave-dirty-form-guard.service';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -36,6 +36,7 @@ import { DialogService } from '../../../../../core/components/dialog/dialog.serv
 import { OpenCantonDossierInMailService } from './open-canton-dossier-in-mail.service';
 import { StatementSelectDialogComponent } from '../../statement-select/dialog/statement-select-dialog.component';
 import { StatementSelectData } from '../../statement-select-data';
+import { TrackedForm } from '../../../util/tracked-form';
 
 export const DOSSIER_EDITABLE_STATES = [
   DossierStatus.Added,
@@ -81,16 +82,29 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   private readonly timetableHearingStatementInternalService = inject(TimetableHearingStatementInternalService);
   private readonly dialogService = inject(DialogService);
   private readonly openDossierInMailService = inject(OpenCantonDossierInMailService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   readonly editableStates = DOSSIER_EDITABLE_STATES;
   readonly cancelableStates = [DossierStatus.Added];
   readonly dissolvableStates = [DossierStatus.Accepted, DossierStatus.Rejected, DossierStatus.Moved];
   readonly formStatusOptions: DossierStatus[] = [DossierStatus.Accepted, DossierStatus.Rejected, DossierStatus.Moved];
 
-  form!: FormGroup<DossierDetailFormGroup>;
+  private readonly trackedForm = new TrackedForm(DossierFormGroupBuilder.buildFormGroup(undefined));
+
+  get form(): FormGroup<DossierDetailFormGroup> {
+    return this.trackedForm.form();
+  }
+
+  readonly formEnabled = this.trackedForm.select((form) => form.enabled);
+  readonly formDirty = this.trackedForm.select((form) => form.dirty);
+  readonly hasAnswerToCanton = this.trackedForm.select((form) => !!form.controls.answerToCanton.getRawValue());
+
   readonly currentDossier = signal<TthDossier | undefined>(undefined);
-  isNew = false;
+  private readonly _isNew = signal(false);
+
+  get isNew(): boolean {
+    return this._isNew();
+  }
+
   readonly swissCanton = signal<SwissCanton | undefined>(undefined);
 
   readonly cantonShort = computed(() => Cantons.fromSwissCanton(this.swissCanton())?.short);
@@ -108,22 +122,27 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
     this.form.controls.statementIds.markAsDirty();
   }
 
+  /** Also invoked by {@link DetailDialogHelperService} to reset the detail after cancelling an edit. */
   ngOnInit() {
+    this.load();
+  }
+
+  private load() {
     const dossier: TthDossier | undefined = this.activatedRoute.snapshot.data.dossier;
     this.currentDossier.set(dossier);
-    this.form = DossierFormGroupBuilder.buildFormGroup(dossier);
+    const form = DossierFormGroupBuilder.buildFormGroup(dossier);
+    this.trackedForm.set(form);
     if (dossier) {
-      this.isNew = false;
+      this._isNew.set(false);
       this.selectedStatements = dossier.statementIds;
-      this.form.controls.statementIds.markAsPristine();
-      this.form.disable();
+      form.controls.statementIds.markAsPristine();
+      form.disable();
     } else {
-      this.isNew = true;
+      this._isNew.set(true);
 
       this.selectedStatements = toNumberArrayStrict(this.activatedRoute.snapshot.queryParams?.statementIds);
     }
 
-    this.changeDetectorRef.markForCheck();
     this.loadCantonAndYear();
   }
 
@@ -135,10 +154,10 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
     });
   }
 
-  get isEditable(): boolean {
+  readonly isEditable = computed(() => {
     const dossier = this.currentDossier();
     return !!dossier && this.editableStates.includes(dossier.dossierStatus!);
-  }
+  });
 
   toggleEdit() {
     if (this.form.enabled) {
@@ -182,7 +201,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
             relativeTo: this.activatedRoute,
             queryParams: {},
           })
-          .then(() => this.ngOnInit());
+          .then(() => this.load());
       });
   }
 
@@ -202,13 +221,12 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
         relativeTo: this.activatedRoute,
         queryParams: {},
       })
-      .then(() => this.ngOnInit());
+      .then(() => this.load());
   }
 
   private handleError() {
     return () => {
       this.form.enable();
-      this.changeDetectorRef.markForCheck();
       return EMPTY;
     };
   }
@@ -234,14 +252,13 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       });
   }
 
-  get isSendableToBo(): boolean {
-    return (
+  readonly isSendableToBo = this.trackedForm.select(
+    (form) =>
       this.currentDossier()?.dossierStatus === DossierStatus.Added &&
-      !!this.form.controls.boContactMail.value &&
-      !!this.form.controls.boDeadlineToAnswer.value &&
-      !!this.form.controls.question.value
-    );
-  }
+      !!form.controls.boContactMail.value &&
+      !!form.controls.boDeadlineToAnswer.value &&
+      !!form.controls.question.value
+  );
 
   sendToBo() {
     this.performDataProtectionInfo().subscribe((confirmed) => {

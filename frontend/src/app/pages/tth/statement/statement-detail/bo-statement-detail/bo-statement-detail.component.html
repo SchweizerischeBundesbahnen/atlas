@@ -1,7 +1,7 @@
 <atlas-detail-page-container>
   <atlas-detail-page-content>
     <div class="statement-form">
-      <atlas-statement-data [form]="form" [statement]="statement!" />
+      <atlas-statement-data [form]="form" [statement]="statement()!" />
       <div class="d-flex flex-column col-12">
         <atlas-comment
           [formGroup]="form"
@@ -9,10 +9,10 @@
           [controlName]="getStatementControlName()"
         />
       </div>
-      @if (anonymDocuments && anonymDocuments.length > 0) {
+      @if (anonymDocuments().length > 0) {
         <div class="mb-3 mt-4">
           <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" />
-          @for (document of anonymDocuments; track document) {
+          @for (document of anonymDocuments(); track document) {
             <atlas-file
               (downloadFile)="downloadFile($event.name)"
               [deleteEnabled]="false"
@@ -28,10 +28,10 @@
     </div>
   </atlas-detail-page-content>
   <atlas-detail-footer>
-    @if (statement?.dossierId) {
+    @if (statement()?.dossierId) {
       <atlas-button
         (buttonClicked)="goToDossier()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="false"
         buttonDataCy="back-to-dossier"
         buttonText="TTH.STATEMENT.GO_TO_DOSSIER"
         buttonType="whiteFooterNonEdit"

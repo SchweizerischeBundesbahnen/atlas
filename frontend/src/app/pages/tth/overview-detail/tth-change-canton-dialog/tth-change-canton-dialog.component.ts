@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AtlasFieldLengthValidator } from '../../../../core/validation/field-lengths/atlas-field-length-validator';
 import { Subject } from 'rxjs';
@@ -20,28 +20,23 @@ import { ValidationService } from '../../../../core/validation/validation.servic
   templateUrl: './tth-change-canton-dialog.component.html',
   imports: [BaseChangeDialogComponent, ReactiveFormsModule, SelectComponent, NgOptimizedImage],
 })
-export class TthChangeCantonDialogComponent implements OnInit {
+export class TthChangeCantonDialogComponent {
   protected readonly dialogRef = inject(MatDialogRef<TthChangeCantonDialogComponent>);
   private readonly data: ChangeCantonData = inject(MAT_DIALOG_DATA);
   private readonly notificationService = inject(NotificationService);
   private readonly timetableHearingStatementsServiceV2 = inject(TimetableHearingStatementInternalService);
 
-  formGroup!: FormGroup<TthChangeCantonFormGroup>;
-  showSwissCantonDropdown = false;
+  readonly formGroup = new FormGroup<TthChangeCantonFormGroup>({
+    cantonChangeComment: new FormControl('', [AtlasFieldLengthValidator.length_280]),
+    swissCanton: new FormControl(this.data.swissCanton),
+  });
+  readonly showSwissCantonDropdown = !!this.data.swissCanton;
 
   readonly CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS = Cantons.cantons;
   readonly extractEnumCanton = (option: Canton) => option.enumCanton;
   readonly extractShort = (option: Canton) => option.short;
 
   private readonly ngUnsubscribe = new Subject<void>();
-
-  ngOnInit() {
-    this.formGroup = new FormGroup<TthChangeCantonFormGroup>({
-      cantonChangeComment: new FormControl('', [AtlasFieldLengthValidator.length_280]),
-      swissCanton: new FormControl(this.data.swissCanton),
-    });
-    this.showSwissCantonDropdown = !!this.data.swissCanton;
-  }
 
   onClick() {
     let comment: string | undefined;

@@ -1,6 +1,7 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
-import { inject } from '@angular/core';
+import { inject, Signal, signal } from '@angular/core';
+import { TrackedForm } from '../../util/tracked-form';
 import { HearingStatus, TimetableHearingStatementV2 } from '../../../../api';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import {
@@ -20,28 +21,49 @@ export abstract class StatementDetailBaseComponent {
   protected readonly route = inject(ActivatedRoute);
   protected readonly timetableHearingStatementsService = inject(TimetableHearingStatementInternalService);
 
-  statement: TimetableHearingStatementV2 | undefined;
-  protected hearingStatus!: HearingStatus;
-  form!: FormGroup<StatementDetailFormGroup>;
-  uploadedFiles: File[] = [];
+  readonly statement = signal<TimetableHearingStatementV2 | undefined>(undefined);
+  readonly hearingStatus = signal<HearingStatus | undefined>(undefined);
+
+  private readonly trackedForm = new TrackedForm(this.getFormGroup(undefined));
+
+  get form(): FormGroup<StatementDetailFormGroup> {
+    return this.trackedForm.form();
+  }
+
+  readonly isDirty = this.fromForm((form) => form.dirty);
+  readonly documentControls = this.fromForm((form) => form.controls.documents.controls);
+  readonly alreadySavedDocuments = this.fromForm((form) =>
+    form.controls.documents.getRawValue().map((document) => document.fileName!)
+  );
+
+  protected setForm(form: FormGroup<StatementDetailFormGroup>) {
+    this.trackedForm.set(form);
+  }
+
+  protected fromForm<T>(read: (form: FormGroup<StatementDetailFormGroup>) => T): Signal<T> {
+    return this.trackedForm.select(read);
+  }
 
   protected backToOverview() {
     this.router
-      .navigate([Pages.TTH.path, this.route.snapshot.params.canton.toLowerCase(), this.hearingStatus.toLowerCase()], {
-        queryParams: {
-          year: this.statement?.timetableYear,
-        },
-      })
+      .navigate(
+        [Pages.TTH.path, this.route.snapshot.params.canton.toLowerCase(), this.hearingStatus()!.toLowerCase()],
+        {
+          queryParams: {
+            year: this.statement()?.timetableYear,
+          },
+        }
+      )
       .then();
   }
 
   protected downloadFile(fileName: string) {
     this.timetableHearingStatementsService
-      .getStatementDocument(this.statement!.id!, fileName)
+      .getStatementDocument(this.statement()!.id!, fileName)
       .subscribe((response) => FileDownloadService.downloadFile(fileName, response));
   }
 
-  protected getFormGroup(statement: TimetableHearingStatementV2 | undefined): FormGroup {
+  protected getFormGroup(statement: TimetableHearingStatementV2 | undefined): FormGroup<StatementDetailFormGroup> {
     return new FormGroup<StatementDetailFormGroup>({
       id: new FormControl(statement?.id),
       timetableYear: new FormControl(statement?.timetableYear, [Validators.required]),

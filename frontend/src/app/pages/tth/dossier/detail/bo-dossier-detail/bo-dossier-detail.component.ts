@@ -11,12 +11,7 @@ import { TextFieldComponent } from '../../../../../core/form-components/text-fie
 import { TranslatePipe } from '@ngx-translate/core';
 import { DetailFormComponent } from '../../../../../core/leave-guard/leave-dirty-form-guard.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup } from '@angular/forms';
-import {
-  BoAnswerFormGroupBuilder,
-  DossierDetailFormGroup,
-  DossierFormGroupBuilder,
-} from '../dossier-detail-form-group';
+import { BoAnswerFormGroupBuilder, DossierFormGroupBuilder } from '../dossier-detail-form-group';
 import { TthDossier } from '../../../../../api/model/tthDossier';
 import { DateComponent } from '../../../../../core/form-components/date/date.component';
 import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
@@ -53,42 +48,31 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly openBoDossierInMailService = inject(OpenBoDossierInMailService);
 
-  dossierForm!: FormGroup<DossierDetailFormGroup>;
-  form = BoAnswerFormGroupBuilder.buildFormGroup(null);
-  currentDossier?: TthDossier;
-
-  private _selectedStatements!: number[];
-  private _cantonQuestion!: string;
+  readonly currentDossier: TthDossier | undefined = this.activatedRoute.snapshot.data.dossier;
+  readonly dossierForm = DossierFormGroupBuilder.buildFormGroup(this.currentDossier);
+  readonly form = BoAnswerFormGroupBuilder.buildFormGroup(null);
+  readonly cantonQuestion = this.currentDossier?.questions[0].question ?? '';
   readonly isDossierStatusBoCheck = signal(false);
 
+  private readonly _selectedStatements = signal<number[]>([]);
+
   get selectedStatements(): number[] {
-    return this._selectedStatements;
+    return this._selectedStatements();
   }
 
   set selectedStatements(value: number[]) {
-    this._selectedStatements = value;
+    this._selectedStatements.set(value);
     this.dossierForm.controls.statementIds.setValue(value);
   }
 
-  get cantonQuestion(): string {
-    return this._cantonQuestion;
-  }
-
-  set cantonQuestion(value: string) {
-    this._cantonQuestion = value;
-  }
-
   ngOnInit() {
-    this.initDossierForm();
     if (this.currentDossier) {
       this.selectedStatements = this.currentDossier.statementIds;
-      const tthDossierQuestion = this.currentDossier.questions[0];
-      this.cantonQuestion = tthDossierQuestion.question ?? '';
       this.dossierForm.disable();
       if (this.currentDossier.dossierStatus !== 'DOSSIER_BO_CHECK') {
         this.form.disable();
         this.isDossierStatusBoCheck.set(false);
-        this.form.controls.answerToCanton.setValue(tthDossierQuestion.answerToCanton!);
+        this.form.controls.answerToCanton.setValue(this.currentDossier.questions[0].answerToCanton!);
       } else {
         this.form.enable();
         this.isDossierStatusBoCheck.set(true);
@@ -124,10 +108,5 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
         this.isDossierStatusBoCheck.set(false);
       });
     }
-  }
-
-  private initDossierForm() {
-    this.currentDossier = this.activatedRoute.snapshot.data.dossier;
-    this.dossierForm = DossierFormGroupBuilder.buildFormGroup(this.currentDossier);
   }
 }

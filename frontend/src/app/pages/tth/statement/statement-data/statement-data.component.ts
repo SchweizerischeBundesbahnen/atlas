@@ -35,6 +35,9 @@ export class StatementDataComponent {
         .getResponsibleTransportCompanies(newTtfn.ttfnid!, this.form().value.timetableYear! - 1)
         .subscribe((result: TransportCompany[]) => {
           this.form().controls.responsibleTransportCompanies.setValue(result);
+          // The shared tu-select is still ChangeDetectionStrategy.Eager and swaps its options observable
+          // inside a valueChanges subscription; this async update would not be rendered without marking.
+          // Remove once the shared form components are OnPush (zoneless plan, step 3a).
           this.changeDetectorRef.markForCheck();
         });
     }

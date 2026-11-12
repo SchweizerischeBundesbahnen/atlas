@@ -1,3 +1,4 @@
+import { inputBinding } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { BaseChangeDialogComponent } from './base-change-dialog.component';
@@ -60,20 +61,25 @@ describe('BaseChangeDialogComponent', () => {
       ],
     });
 
-    fixture = TestBed.createComponent(BaseChangeDialogComponent);
-    fixture.componentRef.setInput('maxChars', 'test max chars');
+    const maxCharsInputName: keyof BaseChangeDialogComponent = 'maxChars';
+    const controlNameInputName: keyof BaseChangeDialogComponent = 'controlName';
+    const dialogRefInputName: keyof BaseChangeDialogComponent = 'dialogRef';
+    const formGroupInputName: keyof BaseChangeDialogComponent = 'formGroup';
+    const formGroup = new FormGroup<TthChangeStatusFormGroup>({
+      internalComment: new FormControl('', [
+        AtlasFieldLengthValidator.statement,
+        WhitespaceValidator.blankOrEmptySpaceSurrounding,
+      ]),
+    });
+    fixture = TestBed.createComponent(BaseChangeDialogComponent, {
+      bindings: [
+        inputBinding(maxCharsInputName, () => 'test max chars'),
+        inputBinding(controlNameInputName, () => 'internalComment'),
+        inputBinding(dialogRefInputName, () => dialogRefSpy),
+        inputBinding(formGroupInputName, () => formGroup),
+      ],
+    });
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('controlName', 'internalComment');
-    fixture.componentRef.setInput('dialogRef', dialogRefSpy);
-    fixture.componentRef.setInput(
-      'formGroup',
-      new FormGroup<TthChangeStatusFormGroup>({
-        internalComment: new FormControl('', [
-          AtlasFieldLengthValidator.statement,
-          WhitespaceValidator.blankOrEmptySpaceSurrounding,
-        ]),
-      })
-    );
     fixture.detectChanges();
   });
 
