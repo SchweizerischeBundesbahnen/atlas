@@ -40,9 +40,9 @@ export class DecisionOverrideComponent implements OnInit, OnChanges {
 
   protected readonly JudgementType = JudgementType;
 
-  readonly workflowId = input<number>(undefined!);
+  readonly workflowId = input.required<number>();
 
-  readonly examinantId = input<number>(undefined!);
+  readonly examinantId = input.required<number>();
   readonly existingDecision = input<ReadDecision>();
   readonly enabled = input(true);
 

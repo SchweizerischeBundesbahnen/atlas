@@ -33,7 +33,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class PlatformReducedFormComponent implements OnInit {
-  readonly form = input<FormGroup<ReducedPlatformFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<ReducedPlatformFormGroup>>();
   readonly meansOfTransport = input<MeanOfTransport[]>([]);
   readonly isNew = input(false);
 

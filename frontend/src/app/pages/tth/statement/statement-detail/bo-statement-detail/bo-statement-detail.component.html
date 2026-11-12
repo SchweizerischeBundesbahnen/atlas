@@ -11,7 +11,7 @@
       </div>
       @if (anonymDocuments && anonymDocuments.length > 0) {
         <div class="mb-3 mt-4">
-          <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" />
+          <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" [fieldExamples]="[]" />
           @for (document of anonymDocuments; track document) {
             <atlas-file
               (downloadFile)="downloadFile($event.name)"

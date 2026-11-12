@@ -67,7 +67,7 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
 
   readonly oldDesignation = input<string>();
 
-  readonly form = input<FormGroup<StopPointWorkflowDetailFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<StopPointWorkflowDetailFormGroup>>();
 
   readonly currentWorkflow = input<ReadStopPointWorkflow>();
 

@@ -27,7 +27,7 @@
 
     @if (form.controls.judgement.value === 'YES') {
       <div class="d-flex flex-column pb-3">
-        <atlas-label-field fieldLabel="TERMINATION_WORKFLOW.DECISION.TERMINATION_DATE" />
+        <atlas-label-field fieldLabel="TERMINATION_WORKFLOW.DECISION.TERMINATION_DATE" [fieldExamples]="[]" />
 
         <div class="text-field-flex">
           <input

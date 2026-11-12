@@ -12,9 +12,9 @@ import { SloidContainerComponent } from '../../../../core/sloid-container/sloid-
 export class PrmDetailPanelComponent {
   readonly isNew = input(false);
 
-  readonly selectedVersion = input<{
+  readonly selectedVersion = input.required<{
     sloid?: string;
-  }>(undefined!);
+  }>();
 
-  readonly maxValidity = input<DateRange>(undefined!);
+  readonly maxValidity = input.required<DateRange>();
 }

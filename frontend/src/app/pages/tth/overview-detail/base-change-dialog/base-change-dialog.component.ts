@@ -15,13 +15,13 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class BaseChangeDialogComponent {
-  readonly formGroup = input<FormGroup>(undefined!);
+  readonly formGroup = input.required<FormGroup>();
 
-  readonly controlName = input<string>(undefined!);
+  readonly controlName = input.required<string>();
   readonly maxChars = input.required<string>();
   readonly changeEvent = output();
 
-  readonly dialogRef = input<MatDialogRef<BaseChangeDialogComponent, boolean>>(undefined!);
+  readonly dialogRef = input.required<MatDialogRef<BaseChangeDialogComponent, boolean>>();
 
   public data: StatusChangeData = inject(MAT_DIALOG_DATA);
   private readonly dialogService = inject(DialogService);

@@ -22,7 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class StopPointWorkflowExaminantsTableComponent {
   readonly WorkflowStatus = WorkflowStatus;
 
-  readonly form = input<FormGroup>(undefined!);
+  readonly form = input.required<FormGroup>();
   readonly currentWorkflowStatus = input<WorkflowStatus>();
 
   readonly openDecision = output<number>();

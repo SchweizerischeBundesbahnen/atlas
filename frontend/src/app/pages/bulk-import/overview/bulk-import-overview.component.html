@@ -75,6 +75,7 @@
           [(uploadedFiles)]="uploadedFiles"
           [maxFileCount]="1"
           [maxFileSize]="20 * 1024 * 1024"
+          acceptedFileExtension=""
           [acceptedFileType]="ALLOWED_FILE_TYPES_BULK_IMPORT"
           (uploadedFilesChange)="onFileChange($event)"
           [isDownloadButtonVisible]="true"

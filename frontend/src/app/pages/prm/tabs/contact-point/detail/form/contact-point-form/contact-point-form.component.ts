@@ -23,7 +23,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   ],
 })
 export class ContactPointFormComponent {
-  readonly form = input<FormGroup<ContactPointFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<ContactPointFormGroup>>();
   readonly isNew = input(false);
 
   standardAttributeType = Object.values(StandardAttributeType);

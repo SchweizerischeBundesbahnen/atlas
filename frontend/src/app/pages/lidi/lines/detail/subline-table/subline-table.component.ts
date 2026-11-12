@@ -19,7 +19,7 @@ import { LineInternalService } from '../../../../../api/service/lidi/line-intern
 export class SublineTableComponent implements OnInit, OnDestroy {
   readonly mainLineSlnid = input.required<string>();
 
-  readonly eventSubject = input<Observable<boolean>>(undefined!);
+  readonly eventSubject = input.required<Observable<boolean>>();
 
   private readonly onDestroy$ = new Subject<boolean>();
 

@@ -23,7 +23,7 @@ import { DateRangeComponent } from '../../../../../../../core/form-components/da
   providers: [TranslatePipe],
 })
 export class ToiletFormComponent {
-  readonly form = input<FormGroup<ToiletFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<ToiletFormGroup>>();
 
   standardAttributeTypes = Object.values(StandardAttributeType);
 }

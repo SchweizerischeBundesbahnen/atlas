@@ -30,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class DecisionFormComponent {
   protected readonly JudgementType = JudgementType;
 
-  readonly form = input<FormGroup<DecisionFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<DecisionFormGroup>>();
 
   readonly hasOverride = input(false);
 

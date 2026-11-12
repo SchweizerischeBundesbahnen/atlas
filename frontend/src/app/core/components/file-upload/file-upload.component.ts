@@ -27,13 +27,13 @@ import { FileSizePipe } from './file-size/file-size.pipe';
   providers: [TranslatePipe],
 })
 export class FileUploadComponent {
-  readonly acceptedFileExtension = input<string>(undefined!);
+  readonly acceptedFileExtension = input.required<string>();
 
-  readonly acceptedFileType = input<string[]>(undefined!);
+  readonly acceptedFileType = input.required<string[]>();
 
-  readonly maxFileSize = input<number>(undefined!);
+  readonly maxFileSize = input.required<number>();
 
-  readonly maxFileCount = input<number>(undefined!);
+  readonly maxFileCount = input.required<number>();
 
   @Input() uploadedFiles: File[] = [];
 

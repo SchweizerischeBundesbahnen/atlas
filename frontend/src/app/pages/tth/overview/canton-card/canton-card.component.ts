@@ -12,5 +12,5 @@ import { NgOptimizedImage } from '@angular/common';
   providers: [TranslatePipe],
 })
 export class CantonCardComponent {
-  readonly canton = input<Canton>(undefined!);
+  readonly canton = input.required<Canton>();
 }

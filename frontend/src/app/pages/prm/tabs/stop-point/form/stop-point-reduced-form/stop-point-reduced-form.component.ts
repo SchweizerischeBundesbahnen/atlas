@@ -19,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class StopPointReducedFormComponent implements OnInit {
   private readonly prmVariantInfoService = inject(PrmVariantInfoService);
 
-  readonly form = input<FormGroup<StopPointDetailFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<StopPointDetailFormGroup>>();
   readonly selectedMeansOfTransport = input<MeanOfTransport[]>();
   readonly isNew = input(false);
 

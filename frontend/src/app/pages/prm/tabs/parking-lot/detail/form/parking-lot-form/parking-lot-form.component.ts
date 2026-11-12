@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class ParkingLotFormComponent {
-  readonly form = input<FormGroup<ParkingLotFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<ParkingLotFormGroup>>();
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);

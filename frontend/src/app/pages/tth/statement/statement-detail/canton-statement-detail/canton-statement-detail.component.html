@@ -9,7 +9,7 @@
 
           @if (form.value.documents && form.value.documents.length > 0) {
             <div class="mb-3 mt-4">
-              <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" />
+              <atlas-label-field fieldLabel="TTH.STATEMENT.ATTACHMENTS" [fieldExamples]="[]" />
               @for (document of form.controls.documents.controls; track document) {
                 <atlas-file
                   (downloadFile)="downloadFile($event.name)"

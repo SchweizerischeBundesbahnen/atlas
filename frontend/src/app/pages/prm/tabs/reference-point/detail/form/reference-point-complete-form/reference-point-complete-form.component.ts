@@ -30,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class ReferencePointCompleteFormComponent {
-  readonly form = input<FormGroup<CompleteReferencePointFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<CompleteReferencePointFormGroup>>();
   readonly isNew = input(false);
 
   referencePointTypes = Object.values(ReferencePointAttributeType);

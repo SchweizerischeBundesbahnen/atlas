@@ -31,10 +31,10 @@ export class KilometerMasterSearchComponent implements OnInit, OnDestroy, OnChan
 
   readonly valueExtraction = input('number');
 
-  readonly controlName = input<string>(undefined!);
+  readonly controlName = input.required<string>();
   readonly formModus = input(true);
 
-  readonly formGroup = input<FormGroup>(undefined!);
+  readonly formGroup = input.required<FormGroup>();
   readonly disabled = input(false);
 
   readonly selectedServicePointChanged = output();

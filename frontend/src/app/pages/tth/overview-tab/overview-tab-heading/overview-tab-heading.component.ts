@@ -15,11 +15,11 @@ import { OverviewToTabShareDataService } from '../service/overview-to-tab-share-
 export class OverviewTabHeadingComponent {
   private readonly overviewToTabShareDataService = inject(OverviewToTabShareDataService);
 
-  readonly cantonShort = input<string>(undefined!);
+  readonly cantonShort = input.required<string>();
 
-  readonly foundTimetableHearingYear = input<TimetableHearingYear>(undefined!);
+  readonly foundTimetableHearingYear = input.required<TimetableHearingYear>();
 
-  readonly hearingStatus = input<HearingStatus>(undefined!);
+  readonly hearingStatus = input.required<HearingStatus>();
   readonly isTimetableHearingYearFound = input.required<boolean>();
   readonly isPlannedTimetableHearingYearFound = input.required<boolean>();
 

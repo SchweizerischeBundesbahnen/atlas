@@ -21,7 +21,7 @@ export class AtlasLabelFieldComponent {
 
   readonly infoIconLink = input<string>();
 
-  readonly fieldExamples = input<Array<FieldExample>>(undefined!);
+  readonly fieldExamples = input.required<Array<FieldExample>>();
 
   translate(fieldExample: FieldExample): string {
     if (fieldExample.label && !fieldExample.arg) {

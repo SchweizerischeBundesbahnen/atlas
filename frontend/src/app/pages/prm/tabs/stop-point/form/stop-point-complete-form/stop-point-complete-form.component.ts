@@ -32,7 +32,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe, TranslationSortingService],
 })
 export class StopPointCompleteFormComponent implements OnInit {
-  readonly form = input<FormGroup<StopPointDetailFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<StopPointDetailFormGroup>>();
   readonly selectedMeansOfTransport = input<MeanOfTransport[]>();
   readonly isNew = input(false);
   standardAttributeTypes: string[] = [];

@@ -20,7 +20,7 @@ import { LevelAccessWheelchairAttributeType } from '../../../../../../../api/mod
   imports: [CommentComponent, ReactiveFormsModule, TextFieldComponent, SelectComponent, TranslatePipe],
 })
 export class PlatformCompleteFormComponent {
-  readonly form = input<FormGroup<CompletePlatformFormGroup>>(undefined!);
+  readonly form = input.required<FormGroup<CompletePlatformFormGroup>>();
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);

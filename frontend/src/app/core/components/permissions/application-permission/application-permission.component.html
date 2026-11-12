@@ -77,13 +77,13 @@
         <div class="special-permissions d-flex flex-row">
           @if (showBulkImport()) {
             <div class="me-5">
-              <atlas-label-field fieldLabel="PAGES.BULK_IMPORT.TITLE_MENU" />
+              <atlas-label-field fieldLabel="PAGES.BULK_IMPORT.TITLE_MENU" [fieldExamples]="[]" />
               <atlas-slide-toggle [field]="permissionForm.permissions.bulkImportRestriction" />
             </div>
           }
           @if (showNovaTerminationVote()) {
             <div class="me-5">
-              <atlas-label-field fieldLabel="USER_ADMIN.NOVA" />
+              <atlas-label-field fieldLabel="USER_ADMIN.NOVA" [fieldExamples]="[]" />
               <atlas-slide-toggle
                 (toggleChange)="onNovaToggle($event)"
                 [field]="permissionForm.permissions.novaTerminationVote"
@@ -92,7 +92,7 @@
           }
           @if (showInfoPlusTerminationVote()) {
             <div class="me-5">
-              <atlas-label-field fieldLabel="USER_ADMIN.INFO_PLUS" />
+              <atlas-label-field fieldLabel="USER_ADMIN.INFO_PLUS" [fieldExamples]="[]" />
               <atlas-slide-toggle
                 (toggleChange)="onInfoPlusToggle($event)"
                 [field]="permissionForm.permissions.infoPlusTerminationVote"
@@ -101,7 +101,7 @@
           }
           @if (showTransportCompanyDossierAnswer()) {
             <div class="me-5">
-              <atlas-label-field fieldLabel="USER_ADMIN.TRANSPORT_COMPANY" />
+              <atlas-label-field fieldLabel="USER_ADMIN.TRANSPORT_COMPANY" [fieldExamples]="[]" />
               <atlas-slide-toggle [field]="permissionForm.permissions.transportCompanyDossierAnswer" />
             </div>
           }

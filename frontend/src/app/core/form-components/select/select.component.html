@@ -1,6 +1,11 @@
 <div [formGroup]="formGroup" class="atlas-select">
   @if (label(); as label) {
-    <atlas-label-field [required]="required()" fieldLabel="{{ label }}" infoIconTitle="{{ infoIconTitle() }}" />
+    <atlas-label-field
+      [fieldExamples]="[]"
+      [required]="required()"
+      fieldLabel="{{ label }}"
+      infoIconTitle="{{ infoIconTitle() }}"
+    />
   }
   @if (additionalLabelspace()) {
     <atlas-spacer height="{{ additionalLabelspace() + 'px' }}" />
