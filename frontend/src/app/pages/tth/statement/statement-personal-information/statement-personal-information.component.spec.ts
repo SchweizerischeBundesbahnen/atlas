@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { StatementPersonalInformationComponent } from './statement-personal-information.component';
@@ -12,7 +13,12 @@ describe('StatementPersonalInformation', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [translateServiceProvider, provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        translateServiceProvider,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
 
     fixture = TestBed.createComponent(StatementPersonalInformationComponent);

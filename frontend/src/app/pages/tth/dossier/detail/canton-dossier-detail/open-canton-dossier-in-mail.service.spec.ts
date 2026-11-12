@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach, vi, type Mocked } from 'vitest';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -67,6 +68,7 @@ describe('OpenDossierInMailService', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         { provide: OpenCantonDossierInMailService },
         { provide: TranslatePipe, useValue: translatePipeSpy },

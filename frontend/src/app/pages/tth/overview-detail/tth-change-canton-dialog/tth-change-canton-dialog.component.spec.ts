@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach, vi, type Mocked } from 'vitest';
 import { TthChangeCantonDialogComponent } from './tth-change-canton-dialog.component';
@@ -45,6 +46,7 @@ describe('TthChangeCantonDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, TthChangeCantonDialogComponent, BaseChangeDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: MAT_DIALOG_DATA,
           useValue: {

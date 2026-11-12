@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { AppTestingModule } from '../../../app.testing.module';
@@ -77,6 +78,7 @@ describe('NewTimetableHearingYearDialogComponent', () => {
         MockAtlasFieldErrorComponent,
       ],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MAT_DIALOG_DATA, useValue: { title: 'Title' } },
         { provide: MatDialogRef, useValue: { close: vi.fn() } },
         {

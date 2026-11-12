@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { DossierSelectComponent } from './dossier-select.component';
@@ -21,6 +22,7 @@ describe('DossierSelectComponent', () => {
     TestBed.configureTestingModule({
       imports: [DossierSelectComponent],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         {
           provide: DossierInternalService,

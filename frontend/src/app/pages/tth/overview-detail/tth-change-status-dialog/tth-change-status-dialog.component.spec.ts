@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { TthChangeStatusDialogComponent } from './tth-change-status-dialog.component';
@@ -62,6 +63,7 @@ describe('TthChangeStatusDialogComponent', () => {
         MaintenanceIconComponent,
       ],
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: MAT_DIALOG_DATA,
           useValue: {

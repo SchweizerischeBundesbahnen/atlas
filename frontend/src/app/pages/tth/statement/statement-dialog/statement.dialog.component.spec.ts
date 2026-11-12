@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { SwissCanton, TimetableHearingStatementV2 } from '../../../../api';
@@ -48,6 +49,7 @@ describe('StatementDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, StatementDialogComponent, MockAtlasButtonComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MAT_DIALOG_DATA, useValue: form },
         { provide: NotificationService, useValue: notificationServiceSpy },
         { provide: MatDialogRef, useValue: dialogRefSpy },

@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { CantonDossierDetailComponent } from './canton-dossier-detail.component';
@@ -192,6 +193,7 @@ describe('DossierDetailComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: ActivatedRoute,
           useValue: activatedRoute,

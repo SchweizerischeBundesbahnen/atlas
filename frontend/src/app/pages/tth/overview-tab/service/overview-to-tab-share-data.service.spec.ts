@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { OverviewToTabShareDataService } from './overview-to-tab-share-data.service';
@@ -9,7 +10,7 @@ describe('OverviewToTabShareDataService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [OverviewToTabShareDataService],
+      providers: [provideZonelessChangeDetection(), OverviewToTabShareDataService],
     });
     service = TestBed.inject(OverviewToTabShareDataService);
   });

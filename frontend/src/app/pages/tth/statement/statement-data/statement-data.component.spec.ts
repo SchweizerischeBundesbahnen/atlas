@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { StatementDataComponent } from './statement-data.component';
@@ -42,6 +43,7 @@ describe('StatementData', () => {
     TestBed.configureTestingModule({
       imports: [StatementDataComponent, MockTuSelectComponent],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         provideHttpClient(),
         provideHttpClientTesting(),

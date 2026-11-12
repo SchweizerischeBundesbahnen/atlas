@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeAll, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { provideRouter, Router, Routes } from '@angular/router';
@@ -43,7 +44,7 @@ describe('TTH Routing', () => {
 
   it('should construct router with tth routes', () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes)],
+      providers: [provideZonelessChangeDetection(), provideRouter(routes)],
     });
     const router = TestBed.inject(Router);
     expect(router).toBeTruthy();
@@ -56,6 +57,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -77,6 +79,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -98,6 +101,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -119,6 +123,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -140,6 +145,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -160,6 +166,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -180,6 +187,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -200,6 +208,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -220,6 +229,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -240,6 +250,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -260,6 +271,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -284,6 +296,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -304,6 +317,7 @@ describe('TTH Routing', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter(testRoutes),
         provideHttpClient(),
         provideHttpClientTesting(),

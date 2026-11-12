@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockClear } from 'vitest-mock-extended';
@@ -46,6 +47,7 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MAT_DIALOG_DATA, useValue: statement },
         { provide: NotificationService, useValue: notificationService },
         { provide: MatDialogRef, useValue: dialogRef },

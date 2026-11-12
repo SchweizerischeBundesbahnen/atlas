@@ -1,4 +1,4 @@
-import { inputBinding } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { BaseChangeDialogComponent } from './base-change-dialog.component';
@@ -42,6 +42,7 @@ describe('BaseChangeDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, BaseChangeDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MatSnackBarRef, useValue: {} },
         { provide: MAT_SNACK_BAR_DATA, useValue: {} },
         { provide: DialogService, useValue: dialogServiceSpy },

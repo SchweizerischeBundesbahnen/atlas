@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { AddToDossierData, AddToDossierDialogComponent } from './add-to-dossier-dialog.component';
@@ -41,6 +42,7 @@ describe('AddToDossierDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, AddToDossierDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MatDialogRef, useValue: dialogRefSpy },
         {
           provide: MAT_DIALOG_DATA,

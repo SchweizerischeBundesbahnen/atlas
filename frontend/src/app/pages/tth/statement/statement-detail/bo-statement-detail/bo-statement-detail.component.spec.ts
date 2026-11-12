@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoStatementDetailComponent } from './bo-statement-detail.component';
@@ -28,6 +29,7 @@ describe('BoStatementDetail', () => {
     TestBed.configureTestingModule({
       imports: [BoStatementDetailComponent],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         provideHttpClient(),
         provideHttpClientTesting(),
