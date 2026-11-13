@@ -8,8 +8,8 @@ import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.Fields;
 import ch.sbb.line.directory.module.line.exception.LineV3ConflictException;
 import ch.sbb.line.directory.module.line.exception.LineV3MandatoryFieldException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberFieldNotAllowedException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberTypeMismatchException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineFieldNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineCategoryMismatchException;
 import ch.sbb.line.directory.module.line.exception.LineV3SwissLineNumberNotAllowedException;
 import ch.sbb.line.directory.module.line.exception.LineV3TransportRightMandatoryException;
 import ch.sbb.line.directory.module.line.exception.LineV3TypeNotAllowedException;
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 public class LineV3TypeValidator {
 
   static final Set<LineCategory> ALLOWED_LINE_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.ZONE);
-  static final Set<LineCategory> ALLOWED_MEMBER_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.CONCESSION,
+  static final Set<LineCategory> ALLOWED_REFERENCING_LINE_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.CONCESSION,
       LineCategory.TECHNICAL, LineCategory.DISPOSITION, LineCategory.TEMPORARY, LineCategory.OPERATIONAL);
   static final Set<LineCategory> SWISS_LINE_NUMBER_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.ZONE,
       LineCategory.CONCESSION);
@@ -46,11 +46,11 @@ public class LineV3TypeValidator {
     }
   }
 
-  public void validateMemberCategory(LineVersionV3 member) {
-    validateReferencedLine(member);
-    validateMandatoryLineFields(member);
-    validateSwissLineNumberCategory(member);
-    validateMemberFieldsNotSet(member);
+  public void validateReferencingLineCategory(LineVersionV3 referencingLine) {
+    validateReferencedLine(referencingLine);
+    validateMandatoryLineFields(referencingLine);
+    validateSwissLineNumberCategory(referencingLine);
+    validateReferencingLineFieldsNotSet(referencingLine);
   }
 
   public void validateSwissLineNumberUniqueness(LineVersionV3 version) {
@@ -63,23 +63,23 @@ public class LineV3TypeValidator {
     }
   }
 
-  private void validateReferencedLine(LineVersionV3 member) {
+  private void validateReferencedLine(LineVersionV3 referencingLine) {
     List<LineVersionV3> referencedLineVersions = lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(
-        member.getReferencedLineSlnid());
+        referencingLine.getReferencedLineSlnid());
     if (referencedLineVersions.isEmpty()) {
-      throw new SlnidNotFoundException(member.getReferencedLineSlnid());
+      throw new SlnidNotFoundException(referencingLine.getReferencedLineSlnid());
     }
     LineVersionV3 referencedLine = OverviewDisplayBuilder.getPrioritizedVersion(referencedLineVersions);
     if (referencedLine.getReferencedLineSlnid() != null) {
-      throw new ReferencedLineHasParentException(member.getReferencedLineSlnid());
+      throw new ReferencedLineHasParentException(referencingLine.getReferencedLineSlnid());
     }
     if (referencedLine.getStatus() == Status.REVOKED) {
-      throw new ReferencedLineRevokedException(member.getReferencedLineSlnid());
+      throw new ReferencedLineRevokedException(referencingLine.getReferencedLineSlnid());
     }
     boolean isAllowedCombination = ALLOWED_LINE_CATEGORIES.contains(referencedLine.getLineCategory())
-        && ALLOWED_MEMBER_CATEGORIES.contains(member.getLineCategory());
+        && ALLOWED_REFERENCING_LINE_CATEGORIES.contains(referencingLine.getLineCategory());
     if (!isAllowedCombination) {
-      throw new LineV3MemberTypeMismatchException(member.getLineCategory(), referencedLine.getLineCategory());
+      throw new LineV3ReferencingLineCategoryMismatchException(referencingLine.getLineCategory(), referencedLine.getLineCategory());
     }
   }
 
@@ -102,9 +102,9 @@ public class LineV3TypeValidator {
     }
   }
 
-  private static void validateMemberFieldsNotSet(LineVersionV3 member) {
-    if (member.getTransportRight() != null) {
-      throw new LineV3MemberFieldNotAllowedException(Set.of(Fields.transportRight));
+  private static void validateReferencingLineFieldsNotSet(LineVersionV3 referencingLine) {
+    if (referencingLine.getTransportRight() != null) {
+      throw new LineV3ReferencingLineFieldNotAllowedException(Set.of(Fields.transportRight));
     }
   }
 

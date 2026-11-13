@@ -12,13 +12,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
 /**
- * Nesting depth is limited to one: a line that is itself a member of another line cannot be referenced as parent.
+ * Nesting depth is limited to one: a line that is itself a referencing line of another line cannot be referenced as parent.
  */
 @RequiredArgsConstructor
 public class ReferencedLineHasParentException extends AtlasException {
 
   private static final String CODE = "LIDI.LINE.CONFLICT.REFERENCED_LINE_HAS_PARENT";
-  private static final String MESSAGE = "The referenced line {0} is itself a member of another line";
+  private static final String MESSAGE = "The referenced line {0} is itself a referencing line of another line";
 
   private final String referencedLineSlnid;
 
@@ -27,7 +27,7 @@ public class ReferencedLineHasParentException extends AtlasException {
     return ErrorResponse.builder()
         .status(HttpStatus.CONFLICT.value())
         .message("A conflict occurred due to a business rule")
-        .error("The referenced line " + referencedLineSlnid + " is itself a member of another line")
+        .error("The referenced line " + referencedLineSlnid + " is itself a referencing line of another line")
         .details(new TreeSet<>(getErrorDetails()))
         .build();
   }

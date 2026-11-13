@@ -33,11 +33,11 @@ class LineVersionV3MapperTest {
   @Test
   void shouldExposeReferencedLineWhenReferencedLineSlnidIsPresent() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.member();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLine();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getReferencedLine()).isNotNull();
@@ -60,7 +60,7 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotInheritMeansOfTransportFromParent() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .build();
     LineVersionV3 parent = LineVersionV3TestData.lineBuilder()
@@ -68,7 +68,7 @@ class LineVersionV3MapperTest {
         .build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getMeansOfTransport()).containsExactly(LineMeanOfTransport.BUS);
@@ -77,11 +77,11 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotInheritFinancingFromParent() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder().financing(Financing.WBV).build();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder().financing(Financing.WBV).build();
     LineVersionV3 parent = LineVersionV3TestData.lineBuilder().financing(Financing.RPV).build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getFinancing()).isEqualTo(Financing.WBV);
@@ -90,23 +90,23 @@ class LineVersionV3MapperTest {
   @Test
   void shouldReturnNullReferencedLineWhenParentIsMissing() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.member();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLine();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, null);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, null);
 
     //then
     assertThat(result.getReferencedLine()).isNull();
   }
 
   @Test
-  void shouldExposeOwnNumberAndOfferCategoryOfAMember() {
+  void shouldExposeOwnNumberAndOfferCategoryOfAReferencingLine() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder().number("90.584").offerCategory(OfferCategory.RE).build();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder().number("90.584").offerCategory(OfferCategory.RE).build();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getNumber()).isEqualTo("90.584");
@@ -116,14 +116,14 @@ class LineVersionV3MapperTest {
   @Test
   void shouldInheritTransportRightOnlyInsideReferencedLine() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.member();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLine();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
-    assertThat(member.getLineCategory()).isEqualTo(LineCategory.TECHNICAL);
+    assertThat(referencingLine.getLineCategory()).isEqualTo(LineCategory.TECHNICAL);
     assertThat(result.getTransportRight()).isNull();
     assertThat(result.getReferencedLine().getTransportRight()).isEqualTo(TransportRight.CANTONALLY_APPROVED_LINE);
   }
@@ -143,21 +143,21 @@ class LineVersionV3MapperTest {
   @Test
   void shouldKeepReferencedLineTransportRightNullWhenParentHoldsNone() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.member();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLine();
     LineVersionV3 parent = LineVersionV3TestData.lineBuilder().transportRight(null).build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getReferencedLine().getTransportRight()).isNull();
-    assertThat(LineVersionV3Mapper.toModel(member, null).getReferencedLine()).isNull();
+    assertThat(LineVersionV3Mapper.toModel(referencingLine, null).getReferencedLine()).isNull();
   }
 
   @Test
   void shouldExposeOnlyLineSlnidAndTransportRightInsideReferencedLine() {
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(LineVersionV3TestData.member(), LineVersionV3TestData.line());
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(LineVersionV3TestData.referencingLine(), LineVersionV3TestData.line());
 
     //then
     assertThat(result.getReferencedLine()).hasOnlyFields("lineSlnid", "transportRight");
@@ -215,7 +215,7 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotInheritCablewayAttributesFromParent() {
     //given
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder()
         .cablewayInstallationNumber("9999")
         .cablewayInstallationType("Gondelbahn")
         .cablewayInstallationName("Sektion 2")
@@ -223,7 +223,7 @@ class LineVersionV3MapperTest {
     LineVersionV3 parent = LineVersionV3TestData.cableway();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(referencingLine, parent);
 
     //then
     assertThat(result.getCablewayInstallationNumber()).isEqualTo("9999");
@@ -291,7 +291,7 @@ class LineVersionV3MapperTest {
   }
 
   @Test
-  void shouldPassParentResolvedFieldsOfAMemberThroughUnchangedSoThatValidationCanRejectThem() {
+  void shouldPassParentResolvedFieldsOfAReferencingLineThroughUnchangedSoThatValidationCanRejectThem() {
     //given
     CreateLineVersionModelV3 model = createModelBuilder()
         .lineCategory(LineCategory.TECHNICAL)
@@ -333,7 +333,7 @@ class LineVersionV3MapperTest {
   @Test
   void shouldKeepSlnidReferencedLineSlnidAndLineCategoryFromCurrentWhenUpdating() {
     //given
-    LineVersionV3 current = LineVersionV3TestData.member();
+    LineVersionV3 current = LineVersionV3TestData.referencingLine();
     UpdateLineVersionModelV3 model = updateModelBuilder().build();
 
     //when
@@ -382,9 +382,9 @@ class LineVersionV3MapperTest {
   }
 
   @Test
-  void shouldPassParentResolvedFieldsOfAMemberThroughUnchangedWhenUpdating() {
+  void shouldPassParentResolvedFieldsOfAReferencingLineThroughUnchangedWhenUpdating() {
     //given
-    LineVersionV3 current = LineVersionV3TestData.member();
+    LineVersionV3 current = LineVersionV3TestData.referencingLine();
     UpdateLineVersionModelV3 model = updateModelBuilder()
         .number("90.583")
         .swissLineNumber("90.583.1")

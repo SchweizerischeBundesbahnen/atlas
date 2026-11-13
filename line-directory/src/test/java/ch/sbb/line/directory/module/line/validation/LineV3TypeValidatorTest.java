@@ -15,8 +15,8 @@ import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.Fields;
 import ch.sbb.line.directory.module.line.exception.LineV3ConflictException;
 import ch.sbb.line.directory.module.line.exception.LineV3MandatoryFieldException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberFieldNotAllowedException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberTypeMismatchException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineFieldNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineCategoryMismatchException;
 import ch.sbb.line.directory.module.line.exception.LineV3SwissLineNumberNotAllowedException;
 import ch.sbb.line.directory.module.line.exception.LineV3TransportRightMandatoryException;
 import ch.sbb.line.directory.module.line.exception.LineV3TypeNotAllowedException;
@@ -119,10 +119,10 @@ class LineV3TypeValidatorTest {
       "ORDERLY, OPERATIONAL", "ZONE, ORDERLY", "ZONE, CONCESSION", "ZONE, TECHNICAL", "ZONE, DISPOSITION",
       "ZONE, TEMPORARY", "ZONE, OPERATIONAL"
   })
-  void shouldAcceptAllowedCategoryCombination(LineCategory referencedCategory, LineCategory memberCategory) {
+  void shouldAcceptAllowedCategoryCombination(LineCategory referencedCategory, LineCategory referencingLineCategory) {
     givenReferencedLine(referencedLineOfCategory(referencedCategory));
 
-    assertThatCode(() -> typeValidator.validateMemberCategory(memberOfCategory(memberCategory))).doesNotThrowAnyException();
+    assertThatCode(() -> typeValidator.validateReferencingLineCategory(referencingLineOfCategory(referencingLineCategory))).doesNotThrowAnyException();
   }
 
   @ParameterizedTest
@@ -130,62 +130,62 @@ class LineV3TypeValidatorTest {
   void shouldRejectReferenceToLineWithNotAllowedCategory(LineCategory referencedCategory) {
     givenReferencedLine(referencedLineOfCategory(referencedCategory));
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(memberOfCategory(LineCategory.TECHNICAL)))
-        .isInstanceOf(LineV3MemberTypeMismatchException.class);
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(referencingLineOfCategory(LineCategory.TECHNICAL)))
+        .isInstanceOf(LineV3ReferencingLineCategoryMismatchException.class);
   }
 
   @Test
   void shouldRejectZoneWithReference() {
     givenReferencedLine(LineVersionV3TestData.line());
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(memberOfCategory(LineCategory.ZONE)))
-        .isInstanceOf(LineV3MemberTypeMismatchException.class);
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(referencingLineOfCategory(LineCategory.ZONE)))
+        .isInstanceOf(LineV3ReferencingLineCategoryMismatchException.class);
   }
 
   @Test
-  void shouldRejectMemberWhenReferencedLineDoesNotExist() {
+  void shouldRejectReferencingLineWhenReferencedLineDoesNotExist() {
     when(lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(PARENT_SLNID)).thenReturn(List.of());
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(LineVersionV3TestData.member()))
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(LineVersionV3TestData.referencingLine()))
         .isInstanceOf(SlnidNotFoundException.class);
   }
 
   @Test
-  void shouldRejectMemberWhenReferencedLineIsRevoked() {
+  void shouldRejectReferencingLineWhenReferencedLineIsRevoked() {
     givenReferencedLine(LineVersionV3TestData.lineBuilder().status(Status.REVOKED).build());
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(LineVersionV3TestData.member()))
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(LineVersionV3TestData.referencingLine()))
         .isInstanceOf(ReferencedLineRevokedException.class);
   }
 
   @ParameterizedTest
   @EnumSource(LineCategory.class)
-  void shouldRejectMemberWhenReferencedLineItselfReferencesALine(LineCategory referencedCategory) {
+  void shouldRejectReferencingLineWhenReferencedLineItselfReferencesALine(LineCategory referencedCategory) {
     givenReferencedLine(LineVersionV3TestData.lineBuilder().lineCategory(referencedCategory)
         .referencedLineSlnid("ch:1:slnid:1000001").build());
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(LineVersionV3TestData.member()))
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(LineVersionV3TestData.referencingLine()))
         .isInstanceOf(ReferencedLineHasParentException.class);
   }
 
   @Test
-  void shouldRejectMemberWithTransportRight() {
+  void shouldRejectReferencingLineWithTransportRight() {
     givenReferencedLine(LineVersionV3TestData.line());
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder()
         .transportRight(TransportRight.CANTONALLY_APPROVED_LINE).build();
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(member))
-        .isInstanceOf(LineV3MemberFieldNotAllowedException.class)
-        .extracting(exception -> ((LineV3MemberFieldNotAllowedException) exception).getFields())
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(referencingLine))
+        .isInstanceOf(LineV3ReferencingLineFieldNotAllowedException.class)
+        .extracting(exception -> ((LineV3ReferencingLineFieldNotAllowedException) exception).getFields())
         .isEqualTo(Set.of(Fields.transportRight));
   }
 
   @Test
-  void shouldRejectMemberWithoutMandatoryFields() {
+  void shouldRejectReferencingLineWithoutMandatoryFields() {
     givenReferencedLine(LineVersionV3TestData.line());
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder().number(null).offerCategory(null).build();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder().number(null).offerCategory(null).build();
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(member))
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(referencingLine))
         .isInstanceOf(LineV3MandatoryFieldException.class)
         .extracting(exception -> ((LineV3MandatoryFieldException) exception).getFields())
         .isEqualTo(Set.of(Fields.number, Fields.offerCategory));
@@ -193,12 +193,12 @@ class LineV3TypeValidatorTest {
 
   @ParameterizedTest
   @EnumSource(value = LineCategory.class, names = {"ORDERLY", "CONCESSION"})
-  void shouldAcceptSwissLineNumberForAllowedMemberCategory(LineCategory lineCategory) {
+  void shouldAcceptSwissLineNumberForAllowedReferencingLineCategory(LineCategory lineCategory) {
     givenReferencedLine(LineVersionV3TestData.line());
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder().lineCategory(lineCategory)
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder().lineCategory(lineCategory)
         .swissLineNumber("90.583.2").build();
 
-    assertThatCode(() -> typeValidator.validateMemberCategory(member)).doesNotThrowAnyException();
+    assertThatCode(() -> typeValidator.validateReferencingLineCategory(referencingLine)).doesNotThrowAnyException();
   }
 
   @ParameterizedTest
@@ -213,10 +213,10 @@ class LineV3TypeValidatorTest {
   @EnumSource(value = LineCategory.class, names = {"ORDERLY", "ZONE", "CONCESSION"}, mode = EnumSource.Mode.EXCLUDE)
   void shouldRejectSwissLineNumberForNotAllowedCategory(LineCategory lineCategory) {
     givenReferencedLine(LineVersionV3TestData.line());
-    LineVersionV3 member = LineVersionV3TestData.memberBuilder().lineCategory(lineCategory)
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLineBuilder().lineCategory(lineCategory)
         .swissLineNumber("90.583.2").build();
 
-    assertThatThrownBy(() -> typeValidator.validateMemberCategory(member))
+    assertThatThrownBy(() -> typeValidator.validateReferencingLineCategory(referencingLine))
         .isInstanceOf(LineV3SwissLineNumberNotAllowedException.class);
   }
 
@@ -231,11 +231,11 @@ class LineV3TypeValidatorTest {
   }
 
   @Test
-  void shouldCheckSwissLineNumberOverlapForMember() {
-    LineVersionV3 member = LineVersionV3TestData.concessionMemberBuilder().swissLineNumber("90.583").build();
-    when(lineVersionV3ReadService.findSwissLineNumberOverlaps(member)).thenReturn(List.of(LineVersionV3TestData.line()));
+  void shouldCheckSwissLineNumberOverlapForReferencingLine() {
+    LineVersionV3 referencingLine = LineVersionV3TestData.concessionReferencingLineBuilder().swissLineNumber("90.583").build();
+    when(lineVersionV3ReadService.findSwissLineNumberOverlaps(referencingLine)).thenReturn(List.of(LineVersionV3TestData.line()));
 
-    assertThatThrownBy(() -> typeValidator.validateSwissLineNumberUniqueness(member))
+    assertThatThrownBy(() -> typeValidator.validateSwissLineNumberUniqueness(referencingLine))
         .isInstanceOf(LineV3ConflictException.class);
   }
 
@@ -251,8 +251,8 @@ class LineV3TypeValidatorTest {
     return LineVersionV3TestData.lineBuilder().lineCategory(lineCategory).build();
   }
 
-  private static LineVersionV3 memberOfCategory(LineCategory lineCategory) {
-    return LineVersionV3TestData.memberBuilder().lineCategory(lineCategory).build();
+  private static LineVersionV3 referencingLineOfCategory(LineCategory lineCategory) {
+    return LineVersionV3TestData.referencingLineBuilder().lineCategory(lineCategory).build();
   }
 
 }

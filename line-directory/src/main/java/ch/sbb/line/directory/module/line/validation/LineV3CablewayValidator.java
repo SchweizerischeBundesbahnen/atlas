@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * The cableway fields (Anlagennummer, Anlage-Typ, Anlage-Name) describe a Seilbahn installation. They may only be set if the
- * version carries at least one Seilbahn mean of transport. Applies to lines and members alike, since meansOfTransport is never
+ * version carries at least one Seilbahn mean of transport. Applies to lines and referencing lines alike, since meansOfTransport is never
  * inherited from the referenced line.
  */
 @Service

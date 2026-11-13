@@ -4,8 +4,8 @@ import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.DateRange;
 import ch.sbb.line.directory.exception.SlnidNotFoundException;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberValidityException;
-import ch.sbb.line.directory.module.line.exception.LineV3MembersOutsideValidityException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineValidityException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLinesOutsideValidityException;
 import ch.sbb.line.directory.module.line.exception.OrderlyLineValidityException;
 import ch.sbb.line.directory.module.line.exception.TemporaryLineValidationException;
 import ch.sbb.line.directory.module.line.service.LineVersionV3ReadService;
@@ -37,30 +37,30 @@ public class LineV3ValidityValidator {
     }
   }
 
-  public void validateMemberWithinReferencedLineValidity(List<LineVersionV3> memberVersions) {
-    String referencedLineSlnid = memberVersions.getFirst().getReferencedLineSlnid();
+  public void validateReferencingLineWithinReferencedLineValidity(List<LineVersionV3> referencingLineVersions) {
+    String referencedLineSlnid = referencingLineVersions.getFirst().getReferencedLineSlnid();
     List<LineVersionV3> referencedLineVersions = lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(referencedLineSlnid);
     if (referencedLineVersions.isEmpty()) {
       throw new SlnidNotFoundException(referencedLineSlnid);
     }
     DateRange referencedLineRange = totalValidity(referencedLineVersions);
-    boolean isOutside = memberVersions.stream()
-        .anyMatch(member -> !DateRange.fromVersionable(member).isDateRangeContainedIn(referencedLineRange));
+    boolean isOutside = referencingLineVersions.stream()
+        .anyMatch(referencingLine -> !DateRange.fromVersionable(referencingLine).isDateRangeContainedIn(referencedLineRange));
     if (isOutside) {
-      throw new LineV3MemberValidityException(referencedLineRange);
+      throw new LineV3ReferencingLineValidityException(referencedLineRange);
     }
   }
 
-  public void validateMembersWithinLineValidity(List<LineVersionV3> lineVersions) {
+  public void validateReferencingLinesWithinLineValidity(List<LineVersionV3> lineVersions) {
     String lineSlnid = lineVersions.getFirst().getSlnid();
     DateRange lineRange = totalValidity(lineVersions);
-    List<String> memberSlnidsOutside = lineVersionV3ReadService.findAllByReferencedLineSlnid(lineSlnid).stream()
-        .filter(member -> !DateRange.fromVersionable(member).isDateRangeContainedIn(lineRange))
+    List<String> referencingLineSlnidsOutside = lineVersionV3ReadService.findAllByReferencedLineSlnid(lineSlnid).stream()
+        .filter(referencingLine -> !DateRange.fromVersionable(referencingLine).isDateRangeContainedIn(lineRange))
         .map(LineVersionV3::getSlnid)
         .distinct()
         .toList();
-    if (!memberSlnidsOutside.isEmpty()) {
-      throw new LineV3MembersOutsideValidityException(lineSlnid, lineRange, memberSlnidsOutside);
+    if (!referencingLineSlnidsOutside.isEmpty()) {
+      throw new LineV3ReferencingLinesOutsideValidityException(lineSlnid, lineRange, referencingLineSlnidsOutside);
     }
   }
 

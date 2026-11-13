@@ -84,10 +84,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldCreateTechnicalMemberWithResolvedReferencedLine() throws Exception {
+  void shouldCreateTechnicalReferencingLineWithResolvedReferencedLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).build();
 
     // When
     ResultActions result = create(model);
@@ -98,17 +98,17 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
         .andExpect(jsonPath("$.lineCategory", is(LineCategory.TECHNICAL.name())))
         .andExpect(jsonPath("$.referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)))
         .andExpect(jsonPath("$.slnid", matchesPattern(SLNID_PATTERN)));
-    LineVersionV3 member = findMember();
-    assertThat(member.getReferencedLineSlnid()).isEqualTo(LineVersionV3TestData.PARENT_SLNID);
-    assertThat(member.getLineCategory()).isEqualTo(LineCategory.TECHNICAL);
-    assertThat(member.getSlnid()).isNotEqualTo(LineVersionV3TestData.PARENT_SLNID);
+    LineVersionV3 referencingLine = findReferencingLine();
+    assertThat(referencingLine.getReferencedLineSlnid()).isEqualTo(LineVersionV3TestData.PARENT_SLNID);
+    assertThat(referencingLine.getLineCategory()).isEqualTo(LineCategory.TECHNICAL);
+    assertThat(referencingLine.getSlnid()).isNotEqualTo(LineVersionV3TestData.PARENT_SLNID);
   }
 
   @Test
-  void shouldCreateConcessionMemberWithResolvedReferencedLine() throws Exception {
+  void shouldCreateConcessionReferencingLineWithResolvedReferencedLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.CONCESSION).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.CONCESSION).build();
 
     // When
     ResultActions result = create(model);
@@ -119,16 +119,16 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
         .andExpect(jsonPath("$.referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)))
         .andExpect(jsonPath("$.referencedLine.transportRight", is(TransportRight.CANTONALLY_APPROVED_LINE.name())))
         .andExpect(jsonPath("$.swissLineNumber", is(nullValue())));
-    LineVersionV3 member = findMember();
-    assertThat(member.getLineCategory()).isEqualTo(LineCategory.CONCESSION);
-    assertThat(member.getSwissLineNumber()).isNull();
+    LineVersionV3 referencingLine = findReferencingLine();
+    assertThat(referencingLine.getLineCategory()).isEqualTo(LineCategory.CONCESSION);
+    assertThat(referencingLine.getSwissLineNumber()).isNull();
   }
 
   @Test
-  void shouldRejectTransportRightOnMember() throws Exception {
+  void shouldRejectTransportRightOnReferencingLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL)
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL)
         .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .build();
 
@@ -138,15 +138,15 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
     // Then
     result.andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.details[*].field", containsInAnyOrder("transportRight")))
-        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.ERROR.MEMBER_FIELD_NOT_ALLOWED")));
+        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.ERROR.REFERENCING_LINE_FIELD_NOT_ALLOWED")));
     assertThat(lineVersionV3Repository.findAll()).hasSize(1);
   }
 
   @Test
-  void shouldRejectMemberWithoutMandatoryNumberAndOfferCategory() throws Exception {
+  void shouldRejectReferencingLineWithoutMandatoryNumberAndOfferCategory() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).number(null).offerCategory(null).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).number(null).offerCategory(null).build();
 
     // When
     ResultActions result = create(model);
@@ -162,7 +162,7 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   void shouldRejectSwissLineNumberForNotAllowedCategory() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).swissLineNumber("90.583.9").build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).swissLineNumber("90.583.9").build();
 
     // When
     ResultActions result = create(model);
@@ -228,10 +228,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberWithCablewayFieldsWithoutCablewayMeanOfTransport() throws Exception {
+  void shouldNotCreateReferencingLineWithCablewayFieldsWithoutCablewayMeanOfTransport() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).cablewayInstallationName("Sektion 2").build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).cablewayInstallationName("Sektion 2").build();
 
     // When
     ResultActions result = create(model);
@@ -258,9 +258,9 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberWhenParentNotFound() throws Exception {
+  void shouldNotCreateReferencingLineWhenParentNotFound() throws Exception {
     // Given
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL)
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL)
         .referencedLineSlnid(LineVersionV3TestData.UNKNOWN_SLNID)
         .build();
 
@@ -273,10 +273,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberWhenParentRevoked() throws Exception {
+  void shouldNotCreateReferencingLineWhenParentRevoked() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().status(Status.REVOKED).build());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).build();
 
     // When
     ResultActions result = create(model);
@@ -288,11 +288,11 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberWhenParentIsItselfAMember() throws Exception {
+  void shouldNotCreateReferencingLineWhenParentIsItselfAReferencingLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL)
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL)
         .referencedLineSlnid(LineVersionV3TestData.CHILD_SLNID)
         .build();
 
@@ -305,10 +305,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateZoneMemberBelowAnyLine() throws Exception {
+  void shouldNotCreateZoneReferencingLineBelowAnyLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.ZONE).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.ZONE).build();
 
     // When
     ResultActions result = create(model);
@@ -319,10 +319,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldCreateOrderlyMemberBelowOrderlyLine() throws Exception {
+  void shouldCreateOrderlyReferencingLineBelowOrderlyLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.ORDERLY).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.ORDERLY).build();
 
     // When
     ResultActions result = create(model);
@@ -333,10 +333,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldCreateMemberBelowZoneLine() throws Exception {
+  void shouldCreateReferencingLineBelowZoneLine() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().lineCategory(LineCategory.ZONE).build());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.DISPOSITION).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.DISPOSITION).build();
 
     // When
     ResultActions result = create(model);
@@ -375,10 +375,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberWithOverlappingSwissLineNumberOfAnotherCategory() throws Exception {
+  void shouldNotCreateReferencingLineWithOverlappingSwissLineNumberOfAnotherCategory() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().swissLineNumber("90.100").build());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.CONCESSION).swissLineNumber("90.100").build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.CONCESSION).swissLineNumber("90.100").build();
 
     // When
     ResultActions result = create(model);
@@ -417,10 +417,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldNotCreateMemberOutsideParentValidity() throws Exception {
+  void shouldNotCreateReferencingLineOutsideParentValidity() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL)
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL)
         .validFrom(LocalDate.of(2025, 1, 1))
         .validTo(LocalDate.of(2026, 12, 31))
         .build();
@@ -430,7 +430,7 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
 
     // Then
     result.andExpect(status().isConflict())
-        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.CONFLICT.MEMBER_VALIDITY")));
+        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.CONFLICT.REFERENCING_LINE_VALIDITY")));
     assertThat(lineVersionV3Repository.findAll()).hasSize(1);
   }
 
@@ -507,19 +507,19 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   void shouldRejectReferencedLineSlnidOnUpdate() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    LineVersionV3 member = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
-    UpdateLineVersionModelV3 model = updateModelOf(member)
+    LineVersionV3 referencingLine = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    UpdateLineVersionModelV3 model = updateModelOf(referencingLine)
         .referencedLineSlnid("ch:1:slnid:1000001")
         .description("Updated description")
         .build();
 
     // When
-    ResultActions result = update(member.getId(), model);
+    ResultActions result = update(referencingLine.getId(), model);
 
     // Then
     result.andExpect(status().isBadRequest())
         .andExpect(content().string(containsString("referencedLineSlnid is immutable")));
-    LineVersionV3 unchanged = lineVersionV3Repository.findById(member.getId()).orElseThrow();
+    LineVersionV3 unchanged = lineVersionV3Repository.findById(referencingLine.getId()).orElseThrow();
     assertThat(unchanged.getReferencedLineSlnid()).isEqualTo(LineVersionV3TestData.PARENT_SLNID);
     assertThat(unchanged.getDescription()).isEqualTo("Savognin - Cre digl Lai");
   }
@@ -545,11 +545,11 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldShortenMemberWhenShorteningParent() throws Exception {
+  void shouldShortenReferencingLineWhenShorteningParent() throws Exception {
     // Given
     LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .validTo(LocalDate.of(2026, 12, 31)).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .validTo(LocalDate.of(2026, 12, 31)).build());
     UpdateLineVersionModelV3 model = updateModelOf(parent)
         .validTo(LocalDate.of(2026, 6, 30))
@@ -560,22 +560,22 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
 
     // Then
     result.andExpect(status().isOk());
-    LineVersionV3 member = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID)
+    LineVersionV3 referencingLine = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID)
         .getFirst();
-    assertThat(member.getValidTo()).isEqualTo(LocalDate.of(2026, 6, 30));
+    assertThat(referencingLine.getValidTo()).isEqualTo(LocalDate.of(2026, 6, 30));
     LineVersionV3 shortenedParent = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.PARENT_SLNID)
         .getFirst();
     assertThat(shortenedParent.getValidTo()).isEqualTo(LocalDate.of(2026, 6, 30));
   }
 
   @Test
-  void shouldNotShortenParentBeforeStartOfLastMemberVersion() throws Exception {
+  void shouldNotShortenParentBeforeStartOfLastReferencingLineVersion() throws Exception {
     // Given
     LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .validTo(LocalDate.of(2026, 12, 31)).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .validTo(LocalDate.of(2026, 6, 30)).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder().description("Second half")
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder().description("Second half")
         .validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31)).build());
     UpdateLineVersionModelV3 model = updateModelOf(parent)
         .validTo(LocalDate.of(2026, 5, 31))
@@ -586,7 +586,7 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
 
     // Then
     result.andExpect(status().isConflict())
-        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.CONFLICT.MEMBERS_OUTSIDE_VALIDITY")))
+        .andExpect(jsonPath("$.details[0].displayInfo.code", is("LIDI.LINE.CONFLICT.REFERENCING_LINES_OUTSIDE_VALIDITY")))
         .andExpect(jsonPath("$.error", containsString(LineVersionV3TestData.CHILD_SLNID)));
     assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.PARENT_SLNID))
         .extracting(LineVersionV3::getValidTo)
@@ -601,7 +601,7 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
     // Given
     LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .validTo(LocalDate.of(2026, 12, 31)).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .validTo(LocalDate.of(2026, 12, 31)).build());
     UpdateLineVersionModelV3 model = updateModelOf(parent)
         .description("Updated description")
@@ -711,10 +711,10 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
 
   @Test
   @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
-  void shouldNotCreateMemberAsUnauthorizedClient() throws Exception {
+  void shouldNotCreateReferencingLineAsUnauthorizedClient() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    CreateLineVersionModelV3 model = memberModel(LineCategory.TECHNICAL).build();
+    CreateLineVersionModelV3 model = referencingLineModel(LineCategory.TECHNICAL).build();
 
     // When
     ResultActions result = create(model);
@@ -725,14 +725,14 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldExposeParentResolvedFieldsOfConcessionMemberOnlyInsideReferencedLineWhenReading() throws Exception {
+  void shouldExposeParentResolvedFieldsOfConcessionReferencingLineOnlyInsideReferencedLineWhenReading() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .transportRight(TransportRight.CANTONALLY_APPROVED_LINE).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionMemberBuilder().build());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionReferencingLineBuilder().build());
 
     // When
-    ResultActions result = mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CONCESSION_MEMBER_SLNID));
+    ResultActions result = mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID));
 
     // Then
     result.andExpect(status().isOk())
@@ -745,12 +745,12 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldKeepConcessionMemberUnchangedOnGetPutRoundTrip() throws Exception {
+  void shouldKeepConcessionReferencingLineUnchangedOnGetPutRoundTrip() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .transportRight(TransportRight.CANTONALLY_APPROVED_LINE).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionMemberBuilder().build());
-    ObjectNode readVersion = readFirstVersion(LineVersionV3TestData.CONCESSION_MEMBER_SLNID);
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionReferencingLineBuilder().build());
+    ObjectNode readVersion = readFirstVersion(LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID);
 
     // When
     ResultActions result = updateFromReadModel(readVersion, "Updated description");
@@ -759,17 +759,17 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
     result.andExpect(status().isOk())
         .andExpect(jsonPath("$[0].transportRight", is(nullValue())))
         .andExpect(jsonPath("$[0].referencedLine.transportRight", is(TransportRight.CANTONALLY_APPROVED_LINE.name())));
-    LineVersionV3 member = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(
-        LineVersionV3TestData.CONCESSION_MEMBER_SLNID).getFirst();
-    assertThat(member.getDescription()).isEqualTo("Updated description");
-    assertThat(member.getTransportRight()).isNull();
+    LineVersionV3 referencingLine = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(
+        LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID).getFirst();
+    assertThat(referencingLine.getDescription()).isEqualTo("Updated description");
+    assertThat(referencingLine.getTransportRight()).isNull();
   }
 
   @Test
-  void shouldUpdateTechnicalMemberOnGetPutRoundTrip() throws Exception {
+  void shouldUpdateTechnicalReferencingLineOnGetPutRoundTrip() throws Exception {
     // Given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
     ObjectNode readVersion = readFirstVersion(LineVersionV3TestData.CHILD_SLNID);
 
     // When
@@ -780,13 +780,13 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
         .andExpect(jsonPath("$[0].description", is("Updated description")))
         .andExpect(jsonPath("$[0].transportRight", is(nullValue())))
         .andExpect(jsonPath("$[0].referencedLine.transportRight", is(TransportRight.CANTONALLY_APPROVED_LINE.name())));
-    LineVersionV3 member = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID)
+    LineVersionV3 referencingLine = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID)
         .getFirst();
-    assertThat(member.getDescription()).isEqualTo("Updated description");
-    assertThat(member.getTransportRight()).isNull();
+    assertThat(referencingLine.getDescription()).isEqualTo("Updated description");
+    assertThat(referencingLine.getTransportRight()).isNull();
   }
 
-  private LineVersionV3 findMember() {
+  private LineVersionV3 findReferencingLine() {
     return lineVersionV3Repository.findAll().stream()
         .filter(version -> version.getReferencedLineSlnid() != null)
         .findFirst()
@@ -832,13 +832,13 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
         .validTo(LocalDate.of(2026, 12, 31));
   }
 
-  private static CreateLineVersionModelV3.CreateLineVersionModelV3Builder<?, ?> memberModel(LineCategory lineCategory) {
+  private static CreateLineVersionModelV3.CreateLineVersionModelV3Builder<?, ?> referencingLineModel(LineCategory lineCategory) {
     return CreateLineVersionModelV3.builder()
         .lineCategory(lineCategory)
         .referencedLineSlnid(LineVersionV3TestData.PARENT_SLNID)
         .number("L9")
         .offerCategory(OfferCategory.B)
-        .description("New member line")
+        .description("New referencing line")
         .businessOrganisation(SBOID)
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .validFrom(LocalDate.of(2026, 1, 1))

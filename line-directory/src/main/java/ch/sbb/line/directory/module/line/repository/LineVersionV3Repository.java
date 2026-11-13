@@ -23,7 +23,7 @@ public interface LineVersionV3Repository
   List<LineVersionV3> findAllBySlnidIn(Set<String> slnids);
 
   /**
-   * Versions of other, not revoked slnids (lines and members) with the same swissLineNumber whose validity overlaps.
+   * Versions of other, not revoked slnids (lines and referencing lines) with the same swissLineNumber whose validity overlaps.
    */
   default List<LineVersionV3> findSwissLineNumberOverlaps(LineVersionV3 version) {
     if (version.getSwissLineNumber() == null) {

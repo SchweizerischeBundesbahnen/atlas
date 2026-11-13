@@ -12,7 +12,7 @@ import ch.sbb.atlas.model.controller.IntegrationTest;
 import ch.sbb.line.directory.exception.RevokedException;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
-import ch.sbb.line.directory.module.line.exception.LineV3MembersOutsideValidityException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLinesOutsideValidityException;
 import ch.sbb.line.directory.module.line.exception.OrderlyLineValidityException;
 import ch.sbb.line.directory.module.line.exception.TemporaryLineValidationException;
 import ch.sbb.line.directory.module.line.repository.LineVersionV3Repository;
@@ -69,16 +69,16 @@ class LineVersionV3ServiceWriteIntegrationTest {
   }
 
   @Test
-  void shouldStoreMemberWithOwnNumberAndWithoutInheritedFields() {
+  void shouldStoreReferencingLineWithOwnNumberAndWithoutInheritedFields() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
 
     // When
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
 
     // Then
-    List<LineVersionV3> stored = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(member.getSlnid());
-    assertThat(member.getSlnid()).matches("ch:1:slnid:\\d+").isNotEqualTo(parent.getSlnid());
+    List<LineVersionV3> stored = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(referencingLine.getSlnid());
+    assertThat(referencingLine.getSlnid()).matches("ch:1:slnid:\\d+").isNotEqualTo(parent.getSlnid());
     assertThat(stored)
         .extracting(LineVersionV3::getReferencedLineSlnid, LineVersionV3::getStatus, LineVersionV3::getNumber,
             LineVersionV3::getOfferCategory, LineVersionV3::getSwissLineNumber, LineVersionV3::getTransportRight)
@@ -89,7 +89,7 @@ class LineVersionV3ServiceWriteIntegrationTest {
   void shouldRollBackCreateWhenAfterVersioningValidationFails() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
-    LineVersionV3 tooLongTemporaryLine = memberBuilder(parent.getSlnid())
+    LineVersionV3 tooLongTemporaryLine = referencingLineBuilder(parent.getSlnid())
         .lineCategory(LineCategory.TEMPORARY)
         .description("Rollback-Temporary")
         .validTo(VALID_FROM.plusDays(30))
@@ -136,8 +136,8 @@ class LineVersionV3ServiceWriteIntegrationTest {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
     LineVersionV3 otherParent = lineVersionV3Service.create(newLine().swissLineNumber("WP7.2").build());
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
-    LineVersionV3 edited = edited(member)
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
+    LineVersionV3 edited = edited(referencingLine)
         .slnid(otherParent.getSlnid())
         .referencedLineSlnid(otherParent.getSlnid())
         .lineCategory(LineCategory.CONCESSION)
@@ -145,27 +145,27 @@ class LineVersionV3ServiceWriteIntegrationTest {
         .build();
 
     // When
-    List<LineVersionV3> result = update(member, edited);
+    List<LineVersionV3> result = update(referencingLine, edited);
 
     // Then
     assertThat(result)
         .extracting(LineVersionV3::getSlnid, LineVersionV3::getReferencedLineSlnid, LineVersionV3::getLineCategory,
             LineVersionV3::getDescription)
-        .containsExactly(tuple(member.getSlnid(), parent.getSlnid(), LineCategory.TECHNICAL, "changed"));
+        .containsExactly(tuple(referencingLine.getSlnid(), parent.getSlnid(), LineCategory.TECHNICAL, "changed"));
   }
 
   @Test
-  void shouldShortenMemberValidToWhenParentValidToIsShortened() {
+  void shouldShortenReferencingLineValidToWhenParentValidToIsShortened() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
     LineVersionV3 edited = edited(parent).validTo(LocalDate.of(2020, 6, 30)).build();
 
     // When
     update(parent, edited);
 
     // Then
-    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(member.getSlnid()))
+    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(referencingLine.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo)
         .containsExactly(tuple(VALID_FROM, LocalDate.of(2020, 6, 30)));
     assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(parent.getSlnid()))
@@ -174,22 +174,22 @@ class LineVersionV3ServiceWriteIntegrationTest {
   }
 
   @Test
-  void shouldRejectShorteningParentBeforeStartOfLastMemberVersionAndKeepDbUnchanged() {
+  void shouldRejectShorteningParentBeforeStartOfLastReferencingLineVersionAndKeepDbUnchanged() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
-    update(member, edited(member).description("Member second half").validFrom(LocalDate.of(2020, 7, 1)).build());
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
+    update(referencingLine, edited(referencingLine).description("Referencing line second half").validFrom(LocalDate.of(2020, 7, 1)).build());
     LineVersionV3 currentParent = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(parent.getSlnid()).getFirst();
     LineVersionV3 edited = edited(currentParent).validTo(LocalDate.of(2020, 5, 31)).build();
 
     // When / Then
     assertThatThrownBy(() -> update(currentParent, edited))
-        .isInstanceOf(LineV3MembersOutsideValidityException.class)
-        .hasFieldOrPropertyWithValue("memberSlnids", List.of(member.getSlnid()));
+        .isInstanceOf(LineV3ReferencingLinesOutsideValidityException.class)
+        .hasFieldOrPropertyWithValue("referencingLineSlnids", List.of(referencingLine.getSlnid()));
     assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(parent.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo, LineVersionV3::getVersion)
         .containsExactly(tuple(VALID_FROM, VALID_TO, currentParent.getVersion()));
-    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(member.getSlnid()))
+    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(referencingLine.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo)
         .containsExactly(tuple(VALID_FROM, LocalDate.of(2020, 6, 30)), tuple(LocalDate.of(2020, 7, 1), VALID_TO));
   }
@@ -198,7 +198,7 @@ class LineVersionV3ServiceWriteIntegrationTest {
   void shouldSplitParentWithoutShorteningWhenDescriptionAndValidToChangeTogether() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
     LineVersionV3 edited = edited(parent).description("changed").validTo(LocalDate.of(2020, 6, 30)).build();
 
     // When
@@ -210,16 +210,16 @@ class LineVersionV3ServiceWriteIntegrationTest {
         .containsExactly(
             tuple(VALID_FROM, LocalDate.of(2020, 6, 30), "changed"),
             tuple(LocalDate.of(2020, 7, 1), VALID_TO, DESCRIPTION));
-    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(member.getSlnid()))
+    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(referencingLine.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo)
         .containsExactly(tuple(VALID_FROM, VALID_TO));
   }
 
   @Test
-  void shouldExtendParentValidityWithoutTouchingMembers() {
+  void shouldExtendParentValidityWithoutTouchingReferencingLines() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
-    LineVersionV3 member = lineVersionV3Service.create(newMember(parent.getSlnid()));
+    LineVersionV3 referencingLine = lineVersionV3Service.create(newReferencingLine(parent.getSlnid()));
     LineVersionV3 edited = edited(parent).validTo(LocalDate.of(2021, 12, 31)).build();
 
     // When
@@ -229,7 +229,7 @@ class LineVersionV3ServiceWriteIntegrationTest {
     assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(parent.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo)
         .containsExactly(tuple(VALID_FROM, LocalDate.of(2021, 12, 31)));
-    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(member.getSlnid()))
+    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(referencingLine.getSlnid()))
         .extracting(LineVersionV3::getValidFrom, LineVersionV3::getValidTo)
         .containsExactly(tuple(VALID_FROM, VALID_TO));
   }
@@ -290,12 +290,12 @@ class LineVersionV3ServiceWriteIntegrationTest {
         .validTo(VALID_TO);
   }
 
-  private static LineVersionV3 newMember(String parentSlnid) {
-    return memberBuilder(parentSlnid).build();
+  private static LineVersionV3 newReferencingLine(String parentSlnid) {
+    return referencingLineBuilder(parentSlnid).build();
   }
 
-  private static LineVersionV3.LineVersionV3Builder<?, ?> memberBuilder(String parentSlnid) {
-    return LineVersionV3TestData.memberBuilder()
+  private static LineVersionV3.LineVersionV3Builder<?, ?> referencingLineBuilder(String parentSlnid) {
+    return LineVersionV3TestData.referencingLineBuilder()
         .slnid(null)
         .status(null)
         .referencedLineSlnid(parentSlnid)

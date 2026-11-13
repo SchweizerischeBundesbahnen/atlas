@@ -14,9 +14,9 @@ import org.springframework.http.HttpStatus;
 
 @RequiredArgsConstructor
 @Getter
-public class LineV3MemberFieldNotAllowedException extends AtlasException {
+public class LineV3ReferencingLineFieldNotAllowedException extends AtlasException {
 
-  private static final String ERROR_CODE = "LIDI.LINE.ERROR.MEMBER_FIELD_NOT_ALLOWED";
+  private static final String ERROR_CODE = "LIDI.LINE.ERROR.REFERENCING_LINE_FIELD_NOT_ALLOWED";
   private static final String ERROR = "Field not allowed on a line with a referencedLineSlnid";
 
   private final Set<String> fields;

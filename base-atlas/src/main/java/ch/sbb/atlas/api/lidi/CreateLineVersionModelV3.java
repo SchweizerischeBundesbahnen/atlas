@@ -23,11 +23,11 @@ public class CreateLineVersionModelV3 extends BaseLineVersionModelV3 {
 
   public static final String READ_ONLY_MESSAGE = "must not be set on create - it is assigned by the server";
 
-  @Schema(description = "LineCategory - for a member it must be allowed for the LineCategory of the referenced line")
+  @Schema(description = "LineCategory - for a referencing line it must be allowed for the LineCategory of the referenced line")
   @NotNull
   private LineCategory lineCategory;
 
-  @Schema(description = "SLNID of the referenced line. Present: a member is created. Absent: a line is created.",
+  @Schema(description = "SLNID of the referenced line. Present: a referencing line is created. Absent: a line is created.",
       example = "ch:1:slnid:1028629")
   private String referencedLineSlnid;
 

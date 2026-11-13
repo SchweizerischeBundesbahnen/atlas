@@ -67,10 +67,10 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldResolveReferencedLineForMember() throws Exception {
+  void shouldResolveReferencedLineForReferencingLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
@@ -162,10 +162,10 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   void shouldFilterByTypeRestrictions() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
-    mvc.perform(get(VERSIONS_URL + "?typeRestrictions=MEMBER"))
+    mvc.perform(get(VERSIONS_URL + "?typeRestrictions=REFERENCING_LINE"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalCount", is(1)))
         .andExpect(jsonPath("$.objects[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)));
@@ -215,7 +215,7 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   @Test
   void shouldReturnNullReferencedLineWhenParentIsMissing() throws Exception {
     //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
@@ -227,7 +227,7 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   void shouldResolveReferencedLineFromRevokedParent() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().status(Status.REVOKED).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
@@ -240,7 +240,7 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   void shouldExposeTransportRightOfReferencedLineOnlyInsideReferencedLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
@@ -264,12 +264,12 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldExposeOwnMeansOfTransportAndFinancingOnMember() throws Exception {
+  void shouldExposeOwnMeansOfTransportAndFinancingOnReferencingLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.TRAIN))
         .build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .build());
 

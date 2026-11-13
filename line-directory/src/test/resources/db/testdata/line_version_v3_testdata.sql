@@ -12,13 +12,13 @@
 --   LINE      ORDERLY / ZONE / CONCESSION with own transport_right
 --   LINE      multiple versions (past / today / future) -> getPrioritizedVersion
 --   LINE      REVOKED parent -> still resolvable on the read path
---   MEMBER   TECHNICAL / DISPOSITION / TEMPORARY / OPERATIONAL -> inherits transport_right
---   MEMBER   ORDERLY / ZONE -> keeps its own transport_right
---   MEMBER   dangling referenced_line_slnid -> referencedLine = null
---   MEMBER   nesting depth 2 -> only the direct parent is exposed
+--   REFERENCING_LINE   TECHNICAL / DISPOSITION / TEMPORARY / OPERATIONAL -> inherits transport_right
+--   REFERENCING_LINE   ORDERLY / ZONE -> keeps its own transport_right
+--   REFERENCING_LINE   dangling referenced_line_slnid -> referencedLine = null
+--   REFERENCING_LINE   nesting depth 2 -> only the direct parent is exposed
 --   Seilbahn  cableway_installation_number / cableway_installation_type / cableway_installation_name
 --   Status    DRAFT / IN_REVIEW / VALIDATED / REVOKED for the status filter
---   MEMBER   CONCESSION with own swiss_line_number (overlap check) + member ordering
+--   REFERENCING_LINE   CONCESSION with own swiss_line_number (overlap check) + referencing line ordering
 -----------------------------------------------------------------------------------------
 
 DELETE FROM line_version_v3_means_of_transport WHERE line_version_v3_id BETWEEN 900000 AND 900999;
@@ -72,7 +72,7 @@ VALUES (900010, 'TRAIN'),
        (900010, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 3) MEMBER - holds no transport right -> transportRight resolved from the parent
+-- 3) REFERENCING_LINE - holds no transport right -> transportRight resolved from the parent
 --    900020 TECHNICAL   -> FEDERALLY_LICENSED_LINE (from 900002, the version valid today)
 --    900021 DISPOSITION -> FEDERALLY_LICENSED_LINE, the own stored value is overruled
 --    900022 TEMPORARY   -> FEDERAL_ZONE_CONCESSION (from 900010)
@@ -106,7 +106,7 @@ VALUES (900020, 'BUS'),
        (900023, 'METRO');
 
 -----------------------------------------------------------------------------------------
--- 4) MEMBER - ORDERLY / ZONE -> keeps its own transport right
+-- 4) REFERENCING_LINE - ORDERLY / ZONE -> keeps its own transport right
 -----------------------------------------------------------------------------------------
 INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
@@ -126,7 +126,7 @@ VALUES (900030, 'TRAIN'),
        (900031, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 5) MEMBER - dangling reference -> referencedLine = null, own values stay untouched
+-- 5) REFERENCING_LINE - dangling reference -> referencedLine = null, own values stay untouched
 -----------------------------------------------------------------------------------------
 INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
@@ -141,13 +141,13 @@ INSERT INTO line_version_v3_means_of_transport (line_version_v3_id, means_of_tra
 VALUES (900040, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 6) MEMBER of a MEMBER - nesting depth stays 1, only the direct parent is exposed
+-- 6) REFERENCING_LINE of a REFERENCING_LINE - nesting depth stays 1, only the direct parent is exposed
 -----------------------------------------------------------------------------------------
 INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
                              business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
-VALUES (900050, 'ch:1:slnid:9000050', 'ch:1:slnid:9000020', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'Member eines Members', NULL, 'Parent ist selbst ein Member',
+VALUES (900050, 'ch:1:slnid:9000050', 'ch:1:slnid:9000020', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'ReferencingLine eines ReferencingLines', NULL, 'Parent ist selbst ein ReferencingLine',
         'ch:1:sboid:100001', NULL, NULL, NULL, NULL,
         DATE '2023-01-01', DATE '2099-12-31', 'VALIDATED',
         NOW(), 'testdata', NOW(), 'testdata', 0);
@@ -156,7 +156,7 @@ INSERT INTO line_version_v3_means_of_transport (line_version_v3_id, means_of_tra
 VALUES (900050, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 7) REVOKED parent with a MEMBER - the read path applies no status filter on resolution
+-- 7) REVOKED parent with a REFERENCING_LINE - the read path applies no status filter on resolution
 -----------------------------------------------------------------------------------------
 INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
@@ -220,9 +220,9 @@ VALUES (900080, 'TRAIN'),
        (900081, 'TRAIN');
 
 -----------------------------------------------------------------------------------------
--- 10) LINE with CONCESSION / TECHNICAL members (ATLAS-3578, write repository queries)
---     900091/900092 CONCESSION member with own swiss_line_number, two versions
---     900093        TECHNICAL member, starts before the CONCESSION member (ordering)
+-- 10) LINE with CONCESSION / TECHNICAL referencing lines (ATLAS-3578, write repository queries)
+--     900091/900092 CONCESSION referencing line with own swiss_line_number, two versions
+--     900093        TECHNICAL referencing line, starts before the CONCESSION referencing line (ordering)
 -----------------------------------------------------------------------------------------
 INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
@@ -262,6 +262,6 @@ SELECT (SELECT COUNT(*) FROM line_version_v3
            AND referenced_line_slnid IS NULL)                      AS lines,
        (SELECT COUNT(*) FROM line_version_v3
          WHERE id BETWEEN 900000 AND 900999
-           AND referenced_line_slnid IS NOT NULL)                  AS members,
+           AND referenced_line_slnid IS NOT NULL)                  AS referencingLines,
        (SELECT COUNT(*) FROM line_version_v3_means_of_transport
          WHERE line_version_v3_id BETWEEN 900000 AND 900999)       AS means_of_transport_rows;

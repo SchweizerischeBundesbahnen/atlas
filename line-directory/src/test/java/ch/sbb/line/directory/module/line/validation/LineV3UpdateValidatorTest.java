@@ -1,6 +1,6 @@
 package ch.sbb.line.directory.module.line.validation;
 
-import static ch.sbb.line.directory.module.line.LineVersionV3TestData.CONCESSION_MEMBER_SLNID;
+import static ch.sbb.line.directory.module.line.LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,7 +12,7 @@ import ch.sbb.line.directory.exception.RevokedException;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.exception.LineV3FieldNotUpdatableException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberFieldNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineFieldNotAllowedException;
 import ch.sbb.line.directory.module.line.exception.LineV3TransportRightMandatoryException;
 import org.junit.jupiter.api.Test;
 
@@ -30,9 +30,9 @@ class LineV3UpdateValidatorTest {
   }
 
   @Test
-  void shouldRejectUpdateOfRevokedMember() {
+  void shouldRejectUpdateOfRevokedReferencingLine() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.memberBuilder().status(Status.REVOKED).build();
+    LineVersionV3 current = LineVersionV3TestData.referencingLineBuilder().status(Status.REVOKED).build();
 
     // When & Then
     assertThatThrownBy(() -> updateValidator.validateNotRevoked(current)).isInstanceOf(RevokedException.class);
@@ -50,7 +50,7 @@ class LineV3UpdateValidatorTest {
   @Test
   void shouldRejectUpdatingSwissLineNumberOfLineWithNotAllowedCategory() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.memberBuilder().lineCategory(LineCategory.TEMPORARY).build();
+    LineVersionV3 current = LineVersionV3TestData.referencingLineBuilder().lineCategory(LineCategory.TEMPORARY).build();
     LineVersionV3 edited = current.toBuilder().swissLineNumber("90.1").build();
 
     // When & Then
@@ -59,14 +59,14 @@ class LineV3UpdateValidatorTest {
   }
 
   @Test
-  void shouldRejectUpdatingTransportRightOfMember() {
+  void shouldRejectUpdatingTransportRightOfReferencingLine() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.member();
+    LineVersionV3 current = LineVersionV3TestData.referencingLine();
     LineVersionV3 edited = current.toBuilder().transportRight(TransportRight.CANTONALLY_APPROVED_LINE).build();
 
     // When & Then
     assertThatThrownBy(() -> updateValidator.validateTransportRightFieldsUpdatable(current, edited))
-        .isInstanceOf(LineV3MemberFieldNotAllowedException.class);
+        .isInstanceOf(LineV3ReferencingLineFieldNotAllowedException.class);
   }
 
   @Test
@@ -81,9 +81,9 @@ class LineV3UpdateValidatorTest {
   }
 
   @Test
-  void shouldAcceptUpdateOfMemberWithoutTransportRight() {
+  void shouldAcceptUpdateOfReferencingLineWithoutTransportRight() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.member();
+    LineVersionV3 current = LineVersionV3TestData.referencingLine();
     LineVersionV3 edited = current.toBuilder().description("changed").build();
 
     // When & Then
@@ -101,13 +101,13 @@ class LineV3UpdateValidatorTest {
   }
 
   @Test
-  void shouldAcceptUpdateOfConcessionMemberSwissLineNumber() {
+  void shouldAcceptUpdateOfConcessionReferencingLineSwissLineNumber() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.concessionMemberBuilder().build();
+    LineVersionV3 current = LineVersionV3TestData.concessionReferencingLineBuilder().build();
     LineVersionV3 edited = current.toBuilder().swissLineNumber("90.583.9").build();
 
     // When & Then
-    assertThat(current.getSlnid()).isEqualTo(CONCESSION_MEMBER_SLNID);
+    assertThat(current.getSlnid()).isEqualTo(CONCESSION_REFERENCING_LINE_SLNID);
     assertThatCode(() -> updateValidator.validateTransportRightFieldsUpdatable(current, edited)).doesNotThrowAnyException();
   }
 

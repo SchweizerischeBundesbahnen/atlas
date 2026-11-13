@@ -49,7 +49,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 class LineVersionV3ServiceTest {
 
-  private static final int MEMBER_ROW_COUNT = 5;
+  private static final int REFERENCING_LINE_ROW_COUNT = 5;
   private static final String GENERATED_SLNID = "ch:1:slnid:1100001";
 
   @Mock
@@ -83,25 +83,25 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldResolveParentsWithOneBatchQueryPerPageAndNotPerRow() {
     //given
-    List<LineVersionV3> members = IntStream.range(0, MEMBER_ROW_COUNT)
-        .mapToObj(index -> LineVersionV3TestData.memberBuilder()
+    List<LineVersionV3> referencingLines = IntStream.range(0, REFERENCING_LINE_ROW_COUNT)
+        .mapToObj(index -> LineVersionV3TestData.referencingLineBuilder()
             .slnid(LineVersionV3TestData.CHILD_SLNID + index)
             .referencedLineSlnid("ch:1:slnid:parent" + index)
             .build())
         .map(LineVersionV3.class::cast)
         .toList();
     when(lineVersionV3Repository.findAll(any(Specification.class), any(Pageable.class)))
-        .thenReturn(new PageImpl<>(members, PageRequest.of(0, MEMBER_ROW_COUNT), MEMBER_ROW_COUNT));
+        .thenReturn(new PageImpl<>(referencingLines, PageRequest.of(0, REFERENCING_LINE_ROW_COUNT), REFERENCING_LINE_ROW_COUNT));
     when(lineVersionV3Repository.findAllBySlnidIn(anySet())).thenReturn(List.of());
 
     //when
-    lineVersionV3Service.findAll(searchRestrictions(PageRequest.of(0, MEMBER_ROW_COUNT)));
+    lineVersionV3Service.findAll(searchRestrictions(PageRequest.of(0, REFERENCING_LINE_ROW_COUNT)));
 
     //then
     verify(lineVersionV3Repository, times(1)).findAllBySlnidIn(anySet());
     ArgumentCaptor<Set<String>> captor = ArgumentCaptor.captor();
     verify(lineVersionV3Repository).findAllBySlnidIn(captor.capture());
-    assertThat(captor.getValue()).hasSize(MEMBER_ROW_COUNT);
+    assertThat(captor.getValue()).hasSize(REFERENCING_LINE_ROW_COUNT);
   }
 
   @Test
@@ -122,7 +122,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldSelectParentVersionValidToday() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 child = LineVersionV3TestData.referencingLineBuilder()
         .validFrom(LocalDate.now().plusYears(4))
         .validTo(LocalDate.now().plusYears(5))
         .build();
@@ -142,7 +142,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldFallBackToNextFutureParentWhenNoneIsValidToday() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.member();
+    LineVersionV3 child = LineVersionV3TestData.referencingLine();
     LineVersionV3 pastParent = parent(TransportRight.RIGHT_FREE_LINE, LocalDate.now().minusYears(5), LocalDate.now().minusYears(1));
     LineVersionV3 nextParent = parent(TransportRight.FEDERALLY_LICENSED_LINE, LocalDate.now().plusYears(1), LocalDate.now().plusYears(2));
     LineVersionV3 laterParent = parent(TransportRight.FEDERAL_ZONE_CONCESSION, LocalDate.now().plusYears(3), LocalDate.now().plusYears(4));
@@ -158,7 +158,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldFallBackToLatestParentWhenAllAreInThePast() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.member();
+    LineVersionV3 child = LineVersionV3TestData.referencingLine();
     LineVersionV3 olderParent = parent(TransportRight.FEDERAL_ZONE_CONCESSION, LocalDate.now().minusYears(9), LocalDate.now().minusYears(8));
     LineVersionV3 latestParent = parent(TransportRight.FEDERALLY_APPROVED_LINE, LocalDate.now().minusYears(3), LocalDate.now().minusYears(2));
     mockChildWithParents(child, List.of(latestParent, olderParent));
@@ -173,7 +173,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldResolveReferencedLineFromThePrioritizedParentVersion() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.member();
+    LineVersionV3 child = LineVersionV3TestData.referencingLine();
     LineVersionV3 pastParent = LineVersionV3TestData.lineBuilder()
         .transportRight(TransportRight.STATE_TREATY)
         .validFrom(LocalDate.now().minusYears(5))
@@ -199,7 +199,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldResolveRevokedParentWithoutStatusFilter() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.member();
+    LineVersionV3 child = LineVersionV3TestData.referencingLine();
     LineVersionV3 revokedParent = LineVersionV3TestData.lineBuilder().status(Status.REVOKED).build();
     when(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID))
         .thenReturn(List.of(child));
@@ -216,7 +216,7 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldReturnNullReferencedLineWhenParentRowIsAbsent() {
     //given
-    LineVersionV3 child = LineVersionV3TestData.member();
+    LineVersionV3 child = LineVersionV3TestData.referencingLine();
     when(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(LineVersionV3TestData.CHILD_SLNID))
         .thenReturn(List.of(child));
     when(lineVersionV3Repository.findAllBySlnidIn(anySet())).thenReturn(List.of());
@@ -273,9 +273,9 @@ class LineVersionV3ServiceTest {
   }
 
   @Test
-  void shouldPersistMemberWithoutParentResolvedFieldsWhenCreatingMember() {
+  void shouldPersistReferencingLineWithoutParentResolvedFieldsWhenCreatingReferencingLine() {
     // Given
-    LineVersionV3 newMember = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 newReferencingLine = LineVersionV3TestData.referencingLineBuilder()
         .slnid(null)
         .number(null)
         .offerCategory(null)
@@ -283,7 +283,7 @@ class LineVersionV3ServiceTest {
     mockSaveGeneratingSlnid();
 
     // When
-    lineVersionV3Service.create(newMember);
+    lineVersionV3Service.create(newReferencingLine);
 
     // Then
     ArgumentCaptor<LineVersionV3> captor = ArgumentCaptor.captor();
@@ -297,8 +297,8 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldCopyImmutableFieldsFromCurrentVersionWhenUpdating() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.memberBuilder().id(4L).version(3).build();
-    LineVersionV3 edited = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 current = LineVersionV3TestData.referencingLineBuilder().id(4L).version(3).build();
+    LineVersionV3 edited = LineVersionV3TestData.referencingLineBuilder()
         .slnid("ch:1:slnid:other")
         .referencedLineSlnid("ch:1:slnid:otherParent")
         .lineCategory(LineCategory.DISPOSITION)
@@ -345,7 +345,7 @@ class LineVersionV3ServiceTest {
   }
 
   @Test
-  void shouldValidateMembersWithinParentValidityAfterVersioningWhenUpdatingLine() {
+  void shouldValidateReferencingLinesWithinParentValidityAfterVersioningWhenUpdatingLine() {
     // Given
     LineVersionV3 current = LineVersionV3TestData.lineBuilder().id(1L).version(0).build();
     LineVersionV3 edited = LineVersionV3TestData.lineBuilder().description("changed").version(0).build();
@@ -359,43 +359,43 @@ class LineVersionV3ServiceTest {
     // Then
     InOrder inOrder = inOrder(versionableService, lineVersionV3ValidationService);
     inOrder.verify(versionableService).applyVersioning(eq(LineVersionV3.class), anyList(), any(), any());
-    inOrder.verify(lineVersionV3ValidationService).validateMembersWithinParentValidity(versionsAfterVersioning);
+    inOrder.verify(lineVersionV3ValidationService).validateReferencingLinesWithinParentValidity(versionsAfterVersioning);
   }
 
   @Test
-  void shouldValidateMembersWithinParentValidityAfterShorteningMembersWhenUpdatingLine() {
+  void shouldValidateReferencingLinesWithinParentValidityAfterShorteningReferencingLinesWhenUpdatingLine() {
     // Given
     LineVersionV3 current = LineVersionV3TestData.lineBuilder().id(1L).version(0).build();
     LineVersionV3 edited = LineVersionV3TestData.lineBuilder().validTo(LocalDate.of(2030, 12, 31)).version(0).build();
-    LineVersionV3 memberCurrent = LineVersionV3TestData.memberBuilder().id(2L).version(5).build();
-    LineVersionV3 memberEdited = LineVersionV3TestData.memberBuilder().validTo(LocalDate.of(2030, 12, 31)).version(5)
+    LineVersionV3 referencingLineCurrent = LineVersionV3TestData.referencingLineBuilder().id(2L).version(5).build();
+    LineVersionV3 referencingLineEdited = LineVersionV3TestData.referencingLineBuilder().validTo(LocalDate.of(2030, 12, 31)).version(5)
         .build();
     when(lineV3ShorteningService.isOnlyValidityChanged(current, edited)).thenReturn(true);
     when(lineV3ShorteningService.isShortening(current, edited)).thenReturn(true);
-    when(lineV3ShorteningService.checkAndPrepareToShortMembers(current, edited))
-        .thenReturn(List.of(new LineV3MemberShortening(memberCurrent, memberEdited)));
+    when(lineV3ShorteningService.checkAndPrepareToShortReferencingLines(current, edited))
+        .thenReturn(List.of(new LineV3ReferencingLineShortening(referencingLineCurrent, referencingLineEdited)));
 
     // When
     lineVersionV3Service.update(current, edited, List.of(current));
 
     // Then
     InOrder inOrder = inOrder(versionableService, lineVersionV3ValidationService);
-    inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(memberCurrent), eq(memberEdited), anyList());
+    inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(referencingLineCurrent), eq(referencingLineEdited), anyList());
     inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(current), eq(edited), anyList());
-    inOrder.verify(lineVersionV3ValidationService).validateMembersWithinParentValidity(anyList());
+    inOrder.verify(lineVersionV3ValidationService).validateReferencingLinesWithinParentValidity(anyList());
   }
 
   @Test
-  void shouldNotValidateMembersWithinParentValidityWhenUpdatingMember() {
+  void shouldNotValidateReferencingLinesWithinParentValidityWhenUpdatingReferencingLine() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.memberBuilder().id(4L).version(3).build();
-    LineVersionV3 edited = LineVersionV3TestData.memberBuilder().description("changed").version(3).build();
+    LineVersionV3 current = LineVersionV3TestData.referencingLineBuilder().id(4L).version(3).build();
+    LineVersionV3 edited = LineVersionV3TestData.referencingLineBuilder().description("changed").version(3).build();
 
     // When
     lineVersionV3Service.update(current, edited, List.of(current));
 
     // Then
-    verify(lineVersionV3ValidationService, never()).validateMembersWithinParentValidity(anyList());
+    verify(lineVersionV3ValidationService, never()).validateReferencingLinesWithinParentValidity(anyList());
   }
 
   @Test
@@ -441,17 +441,17 @@ class LineVersionV3ServiceTest {
   }
 
   @Test
-  void shouldShortenMembersBeforeParentWhenOnlyValidityIsShortened() {
+  void shouldShortenReferencingLinesBeforeParentWhenOnlyValidityIsShortened() {
     // Given
     LineVersionV3 current = LineVersionV3TestData.lineBuilder().id(1L).version(0).build();
     LineVersionV3 edited = LineVersionV3TestData.lineBuilder().validTo(LocalDate.of(2030, 12, 31)).version(0).build();
-    LineVersionV3 memberCurrent = LineVersionV3TestData.memberBuilder().id(2L).version(5).build();
-    LineVersionV3 memberEdited = LineVersionV3TestData.memberBuilder().validTo(LocalDate.of(2030, 12, 31)).version(5)
+    LineVersionV3 referencingLineCurrent = LineVersionV3TestData.referencingLineBuilder().id(2L).version(5).build();
+    LineVersionV3 referencingLineEdited = LineVersionV3TestData.referencingLineBuilder().validTo(LocalDate.of(2030, 12, 31)).version(5)
         .build();
     when(lineV3ShorteningService.isOnlyValidityChanged(current, edited)).thenReturn(true);
     when(lineV3ShorteningService.isShortening(current, edited)).thenReturn(true);
-    when(lineV3ShorteningService.checkAndPrepareToShortMembers(current, edited))
-        .thenReturn(List.of(new LineV3MemberShortening(memberCurrent, memberEdited)));
+    when(lineV3ShorteningService.checkAndPrepareToShortReferencingLines(current, edited))
+        .thenReturn(List.of(new LineV3ReferencingLineShortening(referencingLineCurrent, referencingLineEdited)));
 
     // When
     lineVersionV3Service.update(current, edited, List.of(current));
@@ -459,13 +459,13 @@ class LineVersionV3ServiceTest {
     // Then
     InOrder inOrder = inOrder(lineVersionV3Repository, versionableService);
     inOrder.verify(lineVersionV3Repository).incrementVersion(LineVersionV3TestData.CHILD_SLNID);
-    inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(memberCurrent), eq(memberEdited), anyList());
+    inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(referencingLineCurrent), eq(referencingLineEdited), anyList());
     inOrder.verify(lineVersionV3Repository).incrementVersion(LineVersionV3TestData.PARENT_SLNID);
     inOrder.verify(versionableService).versioningObjectsDeletingNullProperties(eq(current), eq(edited), anyList());
   }
 
   @Test
-  void shouldNotTouchMembersWhenUpdateIsNotOnlyShorteningValidity() {
+  void shouldNotTouchReferencingLinesWhenUpdateIsNotOnlyShorteningValidity() {
     // Given
     LineVersionV3 current = LineVersionV3TestData.lineBuilder().id(1L).version(0).build();
     LineVersionV3 edited = LineVersionV3TestData.lineBuilder().description("changed")
@@ -477,7 +477,7 @@ class LineVersionV3ServiceTest {
     lineVersionV3Service.update(current, edited, List.of(current));
 
     // Then
-    verify(lineV3ShorteningService, never()).checkAndPrepareToShortMembers(any(), any());
+    verify(lineV3ShorteningService, never()).checkAndPrepareToShortReferencingLines(any(), any());
     verify(lineVersionV3Repository).incrementVersion(LineVersionV3TestData.PARENT_SLNID);
     verify(lineVersionV3Repository, never()).incrementVersion(LineVersionV3TestData.CHILD_SLNID);
   }

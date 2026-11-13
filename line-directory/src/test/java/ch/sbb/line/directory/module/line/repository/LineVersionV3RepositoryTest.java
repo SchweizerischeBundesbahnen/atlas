@@ -27,7 +27,7 @@ class LineVersionV3RepositoryTest {
   private static final String SLNID_PREFIX = "ch:1:slnid:";
   private static final String SEEDED_ORDERLY_SLNID = "ch:1:slnid:9000070";
   private static final String SEEDED_PARENT_SLNID = "ch:1:slnid:9000090";
-  private static final String SEEDED_CONCESSION_MEMBER_SLNID = "ch:1:slnid:9000091";
+  private static final String SEEDED_CONCESSION_REFERENCING_LINE_SLNID = "ch:1:slnid:9000091";
 
   private final LineVersionV3Repository lineVersionV3Repository;
   private final LineVersionRepository lineVersionRepository;
@@ -162,7 +162,7 @@ class LineVersionV3RepositoryTest {
   void shouldFindAllBySlnidIn() {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when
     List<LineVersionV3> result = lineVersionV3Repository.findAllBySlnidIn(
@@ -174,7 +174,7 @@ class LineVersionV3RepositoryTest {
   }
 
   @Test
-  void shouldGenerateSlnidFromSharedSequenceForLinesAndMembersWithoutCollidingWithV2() {
+  void shouldGenerateSlnidFromSharedSequenceForLinesAndReferencingLinesWithoutCollidingWithV2() {
     // Given
     LineVersionV3 line = LineVersionV3TestData.lineBuilder().slnid(null).build();
     LineVersion v2Line = LineTestData.lineVersionBuilder().slnid(null).build();
@@ -182,7 +182,7 @@ class LineVersionV3RepositoryTest {
     // When
     LineVersionV3 savedLine = lineVersionV3Repository.saveAndFlush(line);
     savedV2LineVersion = lineVersionRepository.saveAndFlush(v2Line);
-    LineVersionV3 savedMember = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
+    LineVersionV3 savedReferencingLine = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .slnid(null)
         .referencedLineSlnid(savedLine.getSlnid())
         .build());
@@ -191,8 +191,8 @@ class LineVersionV3RepositoryTest {
     long lineNumber = slnidNumber(savedLine.getSlnid());
     assertThat(savedLine.getSlnid()).matches("ch:1:slnid:\\d+");
     assertThat(savedV2LineVersion.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 1));
-    assertThat(savedMember.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 2));
-    assertThat(savedMember.getReferencedLineSlnid()).isEqualTo(savedLine.getSlnid());
+    assertThat(savedReferencingLine.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 2));
+    assertThat(savedReferencingLine.getReferencedLineSlnid()).isEqualTo(savedLine.getSlnid());
   }
 
   @Test
@@ -246,9 +246,9 @@ class LineVersionV3RepositoryTest {
 
   @Test
   @Sql(scripts = SEED_DATA)
-  void shouldFindSwissLineNumberOverlapsOfConcessionMemberOverAllOverlappingVersions() {
+  void shouldFindSwissLineNumberOverlapsOfConcessionReferencingLineOverAllOverlappingVersions() {
     // Given
-    LineVersionV3 newMember = LineVersionV3TestData.concessionMemberBuilder()
+    LineVersionV3 newReferencingLine = LineVersionV3TestData.concessionReferencingLineBuilder()
         .slnid(null)
         .referencedLineSlnid(SEEDED_PARENT_SLNID)
         .swissLineNumber("b1.K1")
@@ -257,7 +257,7 @@ class LineVersionV3RepositoryTest {
         .build();
 
     // When
-    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newMember);
+    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newReferencingLine);
 
     // Then
     assertThat(result).extracting(LineVersionV3::getId).containsExactlyInAnyOrder(900091L, 900092L);
@@ -267,7 +267,7 @@ class LineVersionV3RepositoryTest {
   @Sql(scripts = SEED_DATA)
   void shouldNotFindSwissLineNumberOverlapsWhenValidityIsAdjacent() {
     // Given
-    LineVersionV3 newMember = LineVersionV3TestData.concessionMemberBuilder()
+    LineVersionV3 newReferencingLine = LineVersionV3TestData.concessionReferencingLineBuilder()
         .slnid(null)
         .swissLineNumber("b1.K1")
         .validFrom(LocalDate.of(2023, 1, 1))
@@ -275,7 +275,7 @@ class LineVersionV3RepositoryTest {
         .build();
 
     // When
-    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newMember);
+    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newReferencingLine);
 
     // Then
     assertThat(result).isEmpty();
@@ -285,7 +285,7 @@ class LineVersionV3RepositoryTest {
   @Sql(scripts = SEED_DATA)
   void shouldNotFindSwissLineNumberOverlapsForOtherSwissLineNumber() {
     // Given
-    LineVersionV3 newMember = LineVersionV3TestData.concessionMemberBuilder()
+    LineVersionV3 newReferencingLine = LineVersionV3TestData.concessionReferencingLineBuilder()
         .slnid(null)
         .swissLineNumber("b1.K2")
         .validFrom(LocalDate.of(2024, 6, 1))
@@ -293,7 +293,7 @@ class LineVersionV3RepositoryTest {
         .build();
 
     // When
-    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newMember);
+    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(newReferencingLine);
 
     // Then
     assertThat(result).isEmpty();
@@ -303,15 +303,15 @@ class LineVersionV3RepositoryTest {
   @Sql(scripts = SEED_DATA)
   void shouldNotFindSwissLineNumberOverlapsWithItsOwnSlnid() {
     // Given
-    LineVersionV3 editedMember = LineVersionV3TestData.concessionMemberBuilder()
-        .slnid(SEEDED_CONCESSION_MEMBER_SLNID)
+    LineVersionV3 editedReferencingLine = LineVersionV3TestData.concessionReferencingLineBuilder()
+        .slnid(SEEDED_CONCESSION_REFERENCING_LINE_SLNID)
         .swissLineNumber("b1.K1")
         .validFrom(LocalDate.of(2024, 6, 1))
         .validTo(LocalDate.of(2024, 6, 30))
         .build();
 
     // When
-    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(editedMember);
+    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(editedReferencingLine);
 
     // Then
     assertThat(result).isEmpty();
@@ -339,7 +339,7 @@ class LineVersionV3RepositoryTest {
   @Sql(scripts = SEED_DATA)
   void shouldNotFindSwissLineNumberOverlapsWhenSwissLineNumberIsNull() {
     // Given
-    LineVersionV3 technicalMember = LineVersionV3TestData.memberBuilder()
+    LineVersionV3 technicalReferencingLine = LineVersionV3TestData.referencingLineBuilder()
         .slnid(null)
         .referencedLineSlnid(SEEDED_PARENT_SLNID)
         .swissLineNumber(null)
@@ -348,7 +348,7 @@ class LineVersionV3RepositoryTest {
         .build();
 
     // When
-    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(technicalMember);
+    List<LineVersionV3> result = lineVersionV3Repository.findSwissLineNumberOverlaps(technicalReferencingLine);
 
     // Then
     assertThat(result).isEmpty();
@@ -356,7 +356,7 @@ class LineVersionV3RepositoryTest {
 
   @Test
   @Sql(scripts = SEED_DATA)
-  void shouldFindAllMembersOfParentOrderedByValidFrom() {
+  void shouldFindAllReferencingLinesOfParentOrderedByValidFrom() {
     // When
     List<LineVersionV3> result = lineVersionV3Repository.findAllByReferencedLineSlnid(SEEDED_PARENT_SLNID);
 
@@ -366,7 +366,7 @@ class LineVersionV3RepositoryTest {
 
   @Test
   @Sql(scripts = SEED_DATA)
-  void shouldFindNoMembersOfLineWithoutMembers() {
+  void shouldFindNoReferencingLinesOfLineWithoutReferencingLines() {
     // When
     List<LineVersionV3> result = lineVersionV3Repository.findAllByReferencedLineSlnid(SEEDED_ORDERLY_SLNID + "-none");
 

@@ -83,20 +83,20 @@ public class LineVersionV3Service {
     boolean isShortening = lineV3ShorteningService.isShortening(currentVersion, editedVersion);
 
     if (isOnlyValidityChanged && isShortening) {
-      shortenMembers(currentVersion, editedVersion);
+      shortenReferencingLines(currentVersion, editedVersion);
     }
 
     List<LineVersionV3> versionsAfterVersioning = updateVersion(currentVersion, editedVersion);
     if (currentVersion.getReferencedLineSlnid() == null) {
-      lineVersionV3ValidationService.validateMembersWithinParentValidity(versionsAfterVersioning);
+      lineVersionV3ValidationService.validateReferencingLinesWithinParentValidity(versionsAfterVersioning);
     }
     return versionsAfterVersioning;
   }
 
-  private void shortenMembers(LineVersionV3 currentVersion, LineVersionV3 editedVersion) {
-    for (LineV3MemberShortening memberShortening : lineV3ShorteningService.checkAndPrepareToShortMembers(currentVersion,
+  private void shortenReferencingLines(LineVersionV3 currentVersion, LineVersionV3 editedVersion) {
+    for (LineV3ReferencingLineShortening referencingLineShortening : lineV3ShorteningService.checkAndPrepareToShortReferencingLines(currentVersion,
         editedVersion)) {
-      updateVersion(memberShortening.currentVersion(), memberShortening.editedVersion());
+      updateVersion(referencingLineShortening.currentVersion(), referencingLineShortening.editedVersion());
     }
   }
 

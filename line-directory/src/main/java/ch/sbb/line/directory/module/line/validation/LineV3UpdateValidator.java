@@ -5,7 +5,7 @@ import ch.sbb.line.directory.exception.RevokedException;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.Fields;
 import ch.sbb.line.directory.module.line.exception.LineV3FieldNotUpdatableException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberFieldNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineFieldNotAllowedException;
 import ch.sbb.line.directory.module.line.exception.LineV3TransportRightMandatoryException;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -25,11 +25,11 @@ public class LineV3UpdateValidator {
       throw new LineV3FieldNotUpdatableException(edited.getSwissLineNumber(), Fields.swissLineNumber,
           current.getLineCategory());
     }
-    boolean isMember = current.getReferencedLineSlnid() != null;
-    if (isMember && edited.getTransportRight() != null) {
-      throw new LineV3MemberFieldNotAllowedException(Set.of(Fields.transportRight));
+    boolean isReferencingLine = current.getReferencedLineSlnid() != null;
+    if (isReferencingLine && edited.getTransportRight() != null) {
+      throw new LineV3ReferencingLineFieldNotAllowedException(Set.of(Fields.transportRight));
     }
-    if (!isMember && edited.getTransportRight() == null) {
+    if (!isReferencingLine && edited.getTransportRight() == null) {
       throw new LineV3TransportRightMandatoryException();
     }
   }

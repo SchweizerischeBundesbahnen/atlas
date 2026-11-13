@@ -13,12 +13,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
 @RequiredArgsConstructor
-public class LineV3MemberTypeMismatchException extends AtlasException {
+public class LineV3ReferencingLineCategoryMismatchException extends AtlasException {
 
-  private static final String CODE = "LIDI.LINE.ERROR.MEMBER_CATEGORY_MISMATCH";
+  private static final String CODE = "LIDI.LINE.ERROR.REFERENCING_LINE_CATEGORY_MISMATCH";
   private static final String MESSAGE = "LineCategory {0} does not match LineCategory {1} of the referenced line";
 
-  private final LineCategory memberType;
+  private final LineCategory referencingLineType;
   private final LineCategory referencedLineCategory;
 
   @Override
@@ -37,7 +37,7 @@ public class LineV3MemberTypeMismatchException extends AtlasException {
         .message(MESSAGE)
         .displayInfo(builder()
             .code(CODE)
-            .with(Fields.lineCategory, memberType.name())
+            .with(Fields.lineCategory, referencingLineType.name())
             .with("referencedLineCategory", referencedLineCategory.name())
             .build()).build());
   }

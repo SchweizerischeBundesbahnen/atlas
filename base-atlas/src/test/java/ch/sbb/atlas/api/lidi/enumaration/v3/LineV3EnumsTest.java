@@ -36,8 +36,8 @@ class LineV3EnumsTest {
   @Test
   void shouldProvideLineObjectTypeValues() {
     //when && then
-    assertThat(LineObjectType.values()).containsExactly(LineObjectType.LINE, LineObjectType.MEMBER);
-    assertThat(LineObjectType.valueOf("MEMBER")).isEqualTo(LineObjectType.MEMBER);
+    assertThat(LineObjectType.values()).containsExactly(LineObjectType.LINE, LineObjectType.REFERENCING_LINE);
+    assertThat(LineObjectType.valueOf("REFERENCING_LINE")).isEqualTo(LineObjectType.REFERENCING_LINE);
   }
 
   @Test

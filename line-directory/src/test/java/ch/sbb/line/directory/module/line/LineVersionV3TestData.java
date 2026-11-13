@@ -19,7 +19,7 @@ public class LineVersionV3TestData {
   public static final String CHILD_SLNID = "ch:1:slnid:1028629:4";
   public static final String UNKNOWN_SLNID = "ch:1:slnid:9999999";
   public static final String CABLEWAY_SLNID = "ch:1:slnid:6000001";
-  public static final String CONCESSION_MEMBER_SLNID = "ch:1:slnid:1028630";
+  public static final String CONCESSION_REFERENCING_LINE_SLNID = "ch:1:slnid:1028630";
   public static final String ZONE_SLNID = "ch:1:slnid:1028631";
 
   public static LineVersionV3Builder<?, ?> lineBuilder() {
@@ -41,7 +41,7 @@ public class LineVersionV3TestData {
         .validTo(LocalDate.of(9999, 12, 31));
   }
 
-  public static LineVersionV3Builder<?, ?> memberBuilder() {
+  public static LineVersionV3Builder<?, ?> referencingLineBuilder() {
     return LineVersionV3.builder()
         .status(Status.VALIDATED)
         .slnid(CHILD_SLNID)
@@ -80,13 +80,13 @@ public class LineVersionV3TestData {
     return cablewayBuilder().build();
   }
 
-  public static LineVersionV3 member() {
-    return memberBuilder().build();
+  public static LineVersionV3 referencingLine() {
+    return referencingLineBuilder().build();
   }
 
-  public static LineVersionV3Builder<?, ?> concessionMemberBuilder() {
-    return memberBuilder()
-        .slnid(CONCESSION_MEMBER_SLNID)
+  public static LineVersionV3Builder<?, ?> concessionReferencingLineBuilder() {
+    return referencingLineBuilder()
+        .slnid(CONCESSION_REFERENCING_LINE_SLNID)
         .lineCategory(LineCategory.CONCESSION);
   }
 

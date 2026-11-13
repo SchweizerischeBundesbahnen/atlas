@@ -17,8 +17,8 @@ public class LineVersionV3ValidationService {
   private final SharedBusinessOrganisationService sharedBusinessOrganisationService;
 
   public void validatePreconditionBusinessRules(LineVersionV3 version) {
-    if (isMember(version)) {
-      typeValidator.validateMemberCategory(version);
+    if (isReferencingLine(version)) {
+      typeValidator.validateReferencingLineCategory(version);
     } else {
       typeValidator.validateLineCategory(version);
     }
@@ -29,13 +29,13 @@ public class LineVersionV3ValidationService {
 
   public void validateValidityConstraints(List<LineVersionV3> versionsOfSlnid) {
     validityValidator.validateLineCategoryDurationLimits(versionsOfSlnid);
-    if (isMember(versionsOfSlnid.getFirst())) {
-      validityValidator.validateMemberWithinReferencedLineValidity(versionsOfSlnid);
+    if (isReferencingLine(versionsOfSlnid.getFirst())) {
+      validityValidator.validateReferencingLineWithinReferencedLineValidity(versionsOfSlnid);
     }
   }
 
-  public void validateMembersWithinParentValidity(List<LineVersionV3> parentVersions) {
-    validityValidator.validateMembersWithinLineValidity(parentVersions);
+  public void validateReferencingLinesWithinParentValidity(List<LineVersionV3> parentVersions) {
+    validityValidator.validateReferencingLinesWithinLineValidity(parentVersions);
   }
 
   public void validateNotRevoked(LineVersionV3 current) {
@@ -46,7 +46,7 @@ public class LineVersionV3ValidationService {
     updateValidator.validateTransportRightFieldsUpdatable(current, edited);
   }
 
-  private static boolean isMember(LineVersionV3 version) {
+  private static boolean isReferencingLine(LineVersionV3 version) {
     return version.getReferencedLineSlnid() != null;
   }
 
