@@ -27,8 +27,8 @@ class MockFormSearchSelectComponent {
 }
 
 describe('UserSelectComponent', () => {
-  let component: UserSelectComponent;
-  let fixture: ComponentFixture<UserSelectComponent>;
+  let component: UserSelectComponent<User | string>;
+  let fixture: ComponentFixture<UserSelectComponent<User | string>>;
   let userAdministrationService: Mocked<Pick<UserAdministrationService, 'searchUsers' | 'searchUsersInAtlas'>>;
 
   beforeEach(() => {

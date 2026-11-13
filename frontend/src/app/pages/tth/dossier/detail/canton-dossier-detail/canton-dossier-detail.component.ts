@@ -1,42 +1,49 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { disabled, form } from '@angular/forms/signals';
 import { DetailFormComponent } from '../../../../../core/leave-guard/leave-dirty-form-guard.service';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TthDossier } from '../../../../../api/model/tthDossier';
 import { DetailPageContainerComponent } from '../../../../../core/components/detail-page-container/detail-page-container.component';
 import { DetailPageContentComponent } from '../../../../../core/components/detail-page-content/detail-page-content.component';
 import { ScrollToTopDirective } from '../../../../../core/scroll-to-top/scroll-to-top.directive';
 import { DetailFooterComponent } from '../../../../../core/components/detail-footer/detail-footer.component';
-import { DossierDetailFormGroup, DossierFormGroupBuilder } from '../dossier-detail-form-group';
-import { AtlasLabelFieldComponent } from '@atlas/form';
-import { TextFieldComponent } from '../../../../../core/form-components/text-field/text-field.component';
+import {
+  DOSSIER_BO_CONTACT_MAIL_MAX_LENGTH,
+  DOSSIER_TEXT_MAX_LENGTH,
+  DOSSIER_TOPIC_MAX_LENGTH,
+  DossierDetailForm,
+  DossierDetailFormModel,
+} from '../dossier-detail-form';
+import {
+  AtlasCommentComponent,
+  AtlasDateComponent,
+  AtlasFieldErrorComponent,
+  AtlasLabelFieldComponent,
+  AtlasSelectComponent,
+  AtlasTextFieldComponent,
+} from '@atlas/form';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
-import { DateComponent } from '../../../../../core/form-components/date/date.component';
-import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import {
   DetailDialogHelperService,
-  DetailWithCancelEdit,
+  SignalDetailWithCancelEdit,
 } from '../../../../../core/detail/detail-dialog-helper.service';
-import { ValidationService } from '../../../../../core/validation/validation.service';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
-import { identity, catchError, EMPTY, forkJoin, mergeMap, of } from 'rxjs';
+import { catchError, EMPTY, forkJoin, mergeMap, of } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
 import { toNumberArrayStrict } from '../../../../../core/util/arrays';
 import { StatementSelectComponent } from '../../statement-select/statement-select.component';
 import { SwissCanton } from '../../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../../api/service/tth/timetable-hearing-statement-internal.service';
-import { AtlasFieldErrorComponent } from '../../../../../core/form-components/atlas-field-error/atlas-field-error.component';
 import { UserSelectComponent } from '../../../../user-administration/user/user-select/user-select.component';
 import { Cantons } from '../../../../../core/cantons/Cantons';
 import { DossierStatus } from '../../../../../api/model/dossierStatus';
-import { SelectComponent } from '../../../../../core/form-components/select/select.component';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { OpenCantonDossierInMailService } from './open-canton-dossier-in-mail.service';
 import { StatementSelectDialogComponent } from '../../statement-select/dialog/statement-select-dialog.component';
 import { StatementSelectData } from '../../statement-select-data';
-import { TrackedForm } from '../../../util/tracked-form';
+import { FormValidators } from '../../../../../core/validation/form-validators.service';
 
 export const DOSSIER_EDITABLE_STATES = [
   DossierStatus.Added,
@@ -54,26 +61,24 @@ export const DOSSIER_EDITABLE_STATES = [
     ScrollToTopDirective,
     DetailFooterComponent,
     AtlasLabelFieldComponent,
-    TextFieldComponent,
+    AtlasTextFieldComponent,
     TranslatePipe,
     AtlasSpacerComponent,
     AtlasButtonComponent,
-    FormsModule,
-    ReactiveFormsModule,
-    DateComponent,
-    CommentComponent,
+    AtlasDateComponent,
+    AtlasCommentComponent,
     StatementSelectComponent,
     AtlasFieldErrorComponent,
     UserSelectComponent,
-    SelectComponent,
+    AtlasSelectComponent,
   ],
   providers: [OpenCantonDossierInMailService, TranslatePipe],
   templateUrl: './canton-dossier-detail.component.html',
   styleUrls: ['./canton-dossier-detail.component.scss'],
 })
-export class CantonDossierDetailComponent implements DetailFormComponent, DetailWithCancelEdit, OnInit {
-  protected readonly identity = identity;
-
+export class CantonDossierDetailComponent
+  implements DetailFormComponent, SignalDetailWithCancelEdit<DossierDetailFormModel>, OnInit
+{
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly detailHelperService = inject(DetailDialogHelperService);
@@ -82,21 +87,39 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   private readonly timetableHearingStatementInternalService = inject(TimetableHearingStatementInternalService);
   private readonly dialogService = inject(DialogService);
   private readonly openDossierInMailService = inject(OpenCantonDossierInMailService);
+  private readonly formValidators = inject(FormValidators);
 
   readonly editableStates = DOSSIER_EDITABLE_STATES;
   readonly cancelableStates = [DossierStatus.Added];
   readonly dissolvableStates = [DossierStatus.Accepted, DossierStatus.Rejected, DossierStatus.Moved];
   readonly formStatusOptions: DossierStatus[] = [DossierStatus.Accepted, DossierStatus.Rejected, DossierStatus.Moved];
+  readonly textMaxChars = String(DOSSIER_TEXT_MAX_LENGTH);
 
-  private readonly trackedForm = new TrackedForm(DossierFormGroupBuilder.buildFormGroup(undefined));
+  readonly emptyFormValue = DossierDetailForm.emptyFormValue;
+  readonly formModel = signal<DossierDetailFormModel>(DossierDetailForm.toFormModel());
+  readonly editMode = signal(false);
 
-  get form(): FormGroup<DossierDetailFormGroup> {
-    return this.trackedForm.form();
-  }
+  readonly dossierForm = form(this.formModel, (schemaPath) => {
+    disabled(schemaPath, { when: () => !this.editMode() });
+    disabled(schemaPath.question, { when: () => this.hasAnswerToCanton() });
+    disabled(schemaPath.boContactMail, { when: () => this.hasAnswerToCanton() });
+    disabled(schemaPath.boDeadlineToAnswer, { when: () => this.hasAnswerToCanton() });
+    disabled(schemaPath.answerToCanton);
 
-  readonly formEnabled = this.trackedForm.select((form) => form.enabled);
-  readonly formDirty = this.trackedForm.select((form) => form.dirty);
-  readonly hasAnswerToCanton = this.trackedForm.select((form) => !!form.controls.answerToCanton.getRawValue());
+    this.formValidators.required(schemaPath.topic);
+    this.formValidators.maxLength(schemaPath.topic, DOSSIER_TOPIC_MAX_LENGTH);
+    this.formValidators.blankOrEmptySpaceSurrounding(schemaPath.topic);
+    this.formValidators.required(schemaPath.statementIds);
+    this.formValidators.maxLength(schemaPath.boContactMail, DOSSIER_BO_CONTACT_MAIL_MAX_LENGTH);
+    this.formValidators.email(schemaPath.boContactMail);
+    this.formValidators.maxLength(schemaPath.question, DOSSIER_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.answerToCanton, DOSSIER_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.internalComment, DOSSIER_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.publicComment, DOSSIER_TEXT_MAX_LENGTH);
+  });
+
+  readonly dirty = computed(() => this.dossierForm().dirty());
+  readonly hasAnswerToCanton = computed(() => !!this.formModel().answerToCanton);
 
   readonly currentDossier = signal<TthDossier | undefined>(undefined);
   private readonly _isNew = signal(false);
@@ -110,18 +133,6 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   readonly cantonShort = computed(() => Cantons.fromSwissCanton(this.swissCanton())?.short);
   timetableHearingYear!: number;
 
-  private readonly _selectedStatements = signal<number[]>([]);
-
-  get selectedStatements(): number[] {
-    return this._selectedStatements();
-  }
-
-  set selectedStatements(value: number[]) {
-    this._selectedStatements.set(value);
-    this.form.controls.statementIds.setValue(value);
-    this.form.controls.statementIds.markAsDirty();
-  }
-
   /** Also invoked by {@link DetailDialogHelperService} to reset the detail after cancelling an edit. */
   ngOnInit() {
     this.load();
@@ -130,28 +141,26 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   private load() {
     const dossier: TthDossier | undefined = this.activatedRoute.snapshot.data.dossier;
     this.currentDossier.set(dossier);
-    const form = DossierFormGroupBuilder.buildFormGroup(dossier);
-    this.trackedForm.set(form);
+    this.dossierForm().reset(DossierDetailForm.toFormModel(dossier));
     if (dossier) {
       this._isNew.set(false);
-      this.selectedStatements = dossier.statementIds;
-      form.controls.statementIds.markAsPristine();
-      form.disable();
+      this.editMode.set(false);
     } else {
       this._isNew.set(true);
-
-      this.selectedStatements = toNumberArrayStrict(this.activatedRoute.snapshot.queryParams?.statementIds);
+      this.editMode.set(true);
+      this.setSelectedStatements(toNumberArrayStrict(this.activatedRoute.snapshot.queryParams?.statementIds));
     }
 
     this.loadCantonAndYear();
   }
 
   private loadCantonAndYear() {
-    this.timetableHearingStatementInternalService.getStatement(this.selectedStatements[0]).subscribe((statement) => {
-      this.swissCanton.set(statement.swissCanton);
-      this.form.controls.swissCanton.setValue(statement.swissCanton);
-      this.timetableHearingYear = statement.timetableYear!;
-    });
+    this.timetableHearingStatementInternalService
+      .getStatement(this.formModel().statementIds[0])
+      .subscribe((statement) => {
+        this.swissCanton.set(statement.swissCanton);
+        this.timetableHearingYear = statement.timetableYear!;
+      });
   }
 
   readonly isEditable = computed(() => {
@@ -159,34 +168,36 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
     return !!dossier && this.editableStates.includes(dossier.dossierStatus!);
   });
 
+  setSelectedStatements(statementIds: number[]) {
+    this.dossierForm.statementIds().value.set(statementIds);
+    this.dossierForm.statementIds().markAsDirty();
+  }
+
   toggleEdit() {
-    if (this.form.enabled) {
-      this.detailHelperService.showCancelEditDialog(this);
+    if (this.editMode()) {
+      this.detailHelperService.openCancelEditDialog(this);
     } else {
-      this.form.enable();
-      if (this.form.controls.answerToCanton.value) {
-        this.form.controls.question.disable();
-        this.form.controls.boContactMail.disable();
-        this.form.controls.boDeadlineToAnswer.disable();
-      }
-      this.form.controls.answerToCanton.disable();
+      this.editMode.set(true);
     }
   }
 
   back() {
+    // Only reached outside of edit mode or after a confirmed cancel, so the leave guard must not ask again
+    this.dossierForm().reset();
     this.router.navigate(['..'], { relativeTo: this.activatedRoute }).then();
   }
 
   save() {
-    ValidationService.validateForm(this.form);
-    if (this.form.valid) {
-      const dossier = DossierFormGroupBuilder.getDossier(this.form);
-      this.form.disable();
-      if (this.isNew) {
-        this.createDossier(dossier);
-      } else {
-        this.updateDossier(dossier);
-      }
+    this.dossierForm().markAsTouched();
+    if (this.dossierForm().invalid()) {
+      return;
+    }
+    const dossier = DossierDetailForm.toApiModel(this.formModel(), this.swissCanton()!, this.currentDossier());
+    this.editMode.set(false);
+    if (this.isNew) {
+      this.createDossier(dossier);
+    } else {
+      this.updateDossier(dossier);
     }
   }
 
@@ -226,7 +237,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
 
   private handleError() {
     return () => {
-      this.form.enable();
+      this.editMode.set(true);
       return EMPTY;
     };
   }
@@ -237,7 +248,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       message: 'TTH.DIALOG.STATUS_CHANGE',
       cancelText: 'COMMON.CANCEL',
       confirmText: 'COMMON.APPLY',
-      selectedStatements: this.selectedStatements,
+      selectedStatements: this.formModel().statementIds,
       swissCanton: this.swissCanton()!,
       timetableHearingYear: this.timetableHearingYear,
     };
@@ -246,19 +257,20 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
       .openDialogDataWithCustomResult<StatementSelectData, number[]>(dialogData, StatementSelectDialogComponent)
       .subscribe((selected) => {
         if (selected) {
-          this.selectedStatements = selected;
-          this.form.controls.statementIds.markAsDirty();
+          this.setSelectedStatements(selected);
         }
       });
   }
 
-  readonly isSendableToBo = this.trackedForm.select(
-    (form) =>
+  readonly isSendableToBo = computed(() => {
+    const model = this.formModel();
+    return (
       this.currentDossier()?.dossierStatus === DossierStatus.Added &&
-      !!form.controls.boContactMail.value &&
-      !!form.controls.boDeadlineToAnswer.value &&
-      !!form.controls.question.value
-  );
+      !!model.boContactMail &&
+      !!model.boDeadlineToAnswer &&
+      !!model.question
+    );
+  });
 
   sendToBo() {
     this.performDataProtectionInfo().subscribe((confirmed) => {
@@ -270,7 +282,7 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
 
   private performDataProtectionInfo() {
     return forkJoin(
-      this.selectedStatements.map((id) => this.timetableHearingStatementInternalService.getStatement(id))
+      this.formModel().statementIds.map((id) => this.timetableHearingStatementInternalService.getStatement(id))
     ).pipe(
       mergeMap((statements) => {
         const allStatementsDataProtected = statements.every((statement) => statement.dataProtectionChecked!);
@@ -312,13 +324,14 @@ export class CantonDossierDetailComponent implements DetailFormComponent, Detail
   }
 
   openInternalFeedbackMail() {
+    const model = this.formModel();
     this.openDossierInMailService.openDossierInMailClient({
       topic: this.currentDossier()!.topic,
-      statementIds: this.selectedStatements,
-      question: this.form.controls.question.value,
-      answer: this.form.controls.answerToCanton.value,
-      internalComment: this.form.controls.internalComment.value,
-      publicComment: this.form.controls.publicComment.value,
+      statementIds: model.statementIds,
+      question: model.question,
+      answer: model.answerToCanton,
+      internalComment: model.internalComment,
+      publicComment: model.publicComment,
     });
   }
 }

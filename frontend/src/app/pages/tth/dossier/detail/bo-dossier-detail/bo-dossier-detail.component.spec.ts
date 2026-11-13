@@ -119,7 +119,8 @@ describe('BoDossierDetail', () => {
 
   it('should sendAnswer when form is valid', () => {
     //given
-    component.form.controls.answerToCanton.setValue('Ich bin einverstanden!');
+    component.answerForm.answerToCanton().value.set('Ich bin einverstanden!');
+    component.answerForm.answerToCanton().markAsDirty();
     //when
     component.sendAnswer();
     //then
@@ -129,8 +130,23 @@ describe('BoDossierDetail', () => {
     });
     expect(notificationService.success).toHaveBeenCalledTimes(1);
     expect(notificationService.success).toHaveBeenCalledWith('TTH.DOSSIER.NOTIFICATION.SENT_TO_CANTON');
-    expect(component.form.disabled).toBe(true);
+    expect(component.answerForm().disabled()).toBe(true);
+    expect(component.dirty()).toBe(false);
     expect(component.isDossierStatusBoCheck()).toBe(false);
+  });
+
+  it('should not sendAnswer when answer is empty', () => {
+    //when
+    component.sendAnswer();
+    //then
+    expect(dossierInternalService.answerQuestion).not.toHaveBeenCalled();
+    expect(component.answerForm.answerToCanton().touched()).toBe(true);
+  });
+
+  it('should display the dossier read only', () => {
+    expect(component.dossierForm().disabled()).toBe(true);
+    expect(component.dossierForm.topic().value()).toBe('Mehr Busse bitte');
+    expect(component.selectedStatements()).toEqual([1000]);
   });
 
   it('should open mailto on openInMail()', () => {

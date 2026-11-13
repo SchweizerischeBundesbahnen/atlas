@@ -22,9 +22,9 @@ export class FormValidators {
     );
   }
 
-  public maxLength(path: SchemaPath<string>, maxLength: number) {
+  public maxLength<T extends string | null>(path: SchemaPath<T>, maxLength: number) {
     return validate(path, ({ value }) => {
-      if (value()?.length > maxLength) {
+      if ((value()?.length ?? 0) > maxLength) {
         return {
           kind: 'maxlength',
           message: this.translateService.instant('VALIDATION.MAXLENGTH', { length: maxLength }),
@@ -35,8 +35,9 @@ export class FormValidators {
     });
   }
 
-  public email(path: SchemaPath<string>) {
-    return email(path, {
+  // Angular's email validator skips empty values, including null
+  public email<T extends string | null>(path: SchemaPath<T>) {
+    return email(path as SchemaPath<string>, {
       message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: 'E-Mail Format' }),
     });
   }

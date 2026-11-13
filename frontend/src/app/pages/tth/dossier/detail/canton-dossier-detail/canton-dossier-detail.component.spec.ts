@@ -87,23 +87,46 @@ describe('DossierDetailComponent', () => {
       expect(component.timetableHearingYear).toBe(2023);
 
       expect(component.isNew).toBe(true);
-      expect(component.form.enabled).toBe(true);
+      expect(component.editMode()).toBe(true);
+      expect(component.dossierForm().disabled()).toBe(false);
     });
 
     it('should save dossier', () => {
-      component.form.controls.topic.setValue('Takt Bern Salem');
-      component.selectedStatements = [456];
+      component.dossierForm.topic().value.set('Takt Bern Salem');
+      component.setSelectedStatements([456]);
 
       component.save();
       expect(dossierInternalService.createDossier).toHaveBeenCalledTimes(1);
+      expect(dossierInternalService.createDossier).toHaveBeenCalledWith(
+        expect.objectContaining({ topic: 'Takt Bern Salem', statementIds: [456], swissCanton: SwissCanton.Bern })
+      );
       expect(notificationService.success).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not save dossier without topic', () => {
+      component.save();
+
+      expect(dossierInternalService.createDossier).not.toHaveBeenCalled();
+      expect(component.dossierForm.topic().touched()).toBe(true);
+      expect(component.dossierForm.topic().invalid()).toBe(true);
     });
 
     it('should open statement select dialog', () => {
       component.openAddStatementsDialog();
 
       expect(dialogService.openDialogDataWithCustomResult).toHaveBeenCalledTimes(1);
-      expect(component.selectedStatements).toEqual([1, 2]);
+      expect(component.formModel().statementIds).toEqual([1, 2]);
+      expect(component.dirty()).toBe(true);
+    });
+
+    it('should reset dirty state when going back after cancelling', () => {
+      component.dossierForm.topic().value.set('Takt Bern Salem');
+      component.dossierForm.topic().markAsDirty();
+
+      component.toggleEdit();
+
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+      expect(component.dirty()).toBe(false);
     });
   });
 
@@ -131,14 +154,16 @@ describe('DossierDetailComponent', () => {
     });
 
     it('should toggle edit', () => {
-      expect(component.form.enabled).toBe(false);
+      expect(component.editMode()).toBe(false);
+      expect(component.dossierForm().disabled()).toBe(true);
 
       component.toggleEdit();
-      expect(component.form.enabled).toBe(true);
-      expect(component.form.controls.answerToCanton.enabled).toBe(false);
+      expect(component.dossierForm.topic().disabled()).toBe(false);
+      expect(component.dossierForm.answerToCanton().disabled()).toBe(true);
 
       component.toggleEdit();
-      expect(component.form.enabled).toBe(false);
+      expect(component.editMode()).toBe(false);
+      expect(component.dossierForm().disabled()).toBe(true);
     });
 
     it('should open internal feedback mail', () => {
@@ -147,23 +172,26 @@ describe('DossierDetailComponent', () => {
     });
 
     it('should not enable question fields if answer already here', () => {
-      component.form.controls.answerToCanton.setValue('We have more buses');
+      component.dossierForm.answerToCanton().value.set('We have more buses');
 
       component.toggleEdit();
-      expect(component.form.controls.question.enabled).toBe(false);
-      expect(component.form.controls.boContactMail.enabled).toBe(false);
-      expect(component.form.controls.boDeadlineToAnswer.enabled).toBe(false);
+      expect(component.dossierForm.topic().disabled()).toBe(false);
+      expect(component.dossierForm.question().disabled()).toBe(true);
+      expect(component.dossierForm.boContactMail().disabled()).toBe(true);
+      expect(component.dossierForm.boDeadlineToAnswer().disabled()).toBe(true);
     });
 
     it('should update', () => {
-      expect(component.form.enabled).toBe(false);
       component.toggleEdit();
-      expect(component.form.enabled).toBe(true);
+      expect(component.editMode()).toBe(true);
 
-      component.form.controls.topic.setValue('updated topic');
+      component.dossierForm.topic().value.set('updated topic');
       component.save();
 
       expect(dossierInternalService.updateDossier).toHaveBeenCalledTimes(1);
+      expect(dossierInternalService.updateDossier).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 1234, topic: 'updated topic', boContactMail: 'info@bls.ch' })
+      );
     });
 
     it('should send to bo', () => {
@@ -187,6 +215,7 @@ describe('DossierDetailComponent', () => {
   });
 
   function setupTestBed(activatedRoute: ActivatedRouteMockType) {
+    vi.clearAllMocks();
     router = {
       navigate: vi.fn().mockResolvedValue(true),
     };
