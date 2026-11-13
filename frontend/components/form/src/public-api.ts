@@ -1,5 +1,6 @@
 export * from './lib/atlas-comment/atlas-comment.component';
 export * from './lib/atlas-date-icon/atlas-date-icon.component';
+export * from './lib/date/date-limits';
 export * from './lib/atlas-field-error/atlas-field-error.component';
 export * from './lib/atlas-info-icon/atlas-info-icon.component';
 export * from './lib/atlas-info-icon/atlas-info-link.directive';
