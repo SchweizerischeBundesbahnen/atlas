@@ -237,7 +237,7 @@ public class LineV3ShorteningService {
         .id(null)
         .slnid(null)
         .referencedLineSlnid(null)
-        .lineType(null)
+        .lineCategory(null)
         .validFrom(null)
         .validTo(null)
         .meansOfTransport(version.getMeansOfTransport() == null ? Set.of() : new HashSet<>(version.getMeansOfTransport()))

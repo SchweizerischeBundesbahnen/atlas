@@ -21,9 +21,9 @@ public class LineV3RestrictedFieldService {
     return Arrays.asList(
         version.getFinancing(),
         version.getFotComment(),
-        version.getCablewayNumber(),
-        version.getCablewayType(),
-        version.getCablewayName());
+        version.getCablewayInstallationNumber(),
+        version.getCablewayInstallationType(),
+        version.getCablewayInstallationName());
   }
 
 }

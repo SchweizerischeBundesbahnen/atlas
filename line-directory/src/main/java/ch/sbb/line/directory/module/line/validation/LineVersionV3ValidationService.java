@@ -18,9 +18,9 @@ public class LineVersionV3ValidationService {
 
   public void validatePreconditionBusinessRules(LineVersionV3 version) {
     if (isMember(version)) {
-      typeValidator.validateMemberType(version);
+      typeValidator.validateMemberCategory(version);
     } else {
-      typeValidator.validateLineType(version);
+      typeValidator.validateLineCategory(version);
     }
     typeValidator.validateSwissLineNumberUniqueness(version);
     cablewayValidator.validateCablewayFields(version);
@@ -28,10 +28,9 @@ public class LineVersionV3ValidationService {
   }
 
   public void validateValidityConstraints(List<LineVersionV3> versionsOfSlnid) {
+    validityValidator.validateLineCategoryDurationLimits(versionsOfSlnid);
     if (isMember(versionsOfSlnid.getFirst())) {
       validityValidator.validateMemberWithinReferencedLineValidity(versionsOfSlnid);
-    } else {
-      validityValidator.validateLineTypeDurationLimits(versionsOfSlnid);
     }
   }
 
@@ -44,7 +43,7 @@ public class LineVersionV3ValidationService {
   }
 
   public void validateUpdate(LineVersionV3 current, LineVersionV3 edited) {
-    updateValidator.validateConcessionFieldsUpdatable(current, edited);
+    updateValidator.validateTransportRightFieldsUpdatable(current, edited);
   }
 
   private static boolean isMember(LineVersionV3 version) {

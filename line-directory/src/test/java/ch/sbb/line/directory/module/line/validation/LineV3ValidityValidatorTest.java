@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.line.directory.exception.SlnidNotFoundException;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
@@ -50,7 +50,7 @@ class LineV3ValidityValidatorTest {
     LineVersionV3 second = temporaryLine(LocalDate.of(2026, 1, 11), LocalDate.of(2026, 1, 15));
 
     // When & Then
-    assertThatThrownBy(() -> validityValidator.validateLineTypeDurationLimits(List.of(first, second)))
+    assertThatThrownBy(() -> validityValidator.validateLineCategoryDurationLimits(List.of(first, second)))
         .isInstanceOf(TemporaryLineValidationException.class);
   }
 
@@ -61,7 +61,7 @@ class LineV3ValidityValidatorTest {
     LineVersionV3 second = temporaryLine(LocalDate.of(2026, 1, 11), LocalDate.of(2026, 1, 14));
 
     // When & Then
-    assertThatCode(() -> validityValidator.validateLineTypeDurationLimits(List.of(first, second)))
+    assertThatCode(() -> validityValidator.validateLineCategoryDurationLimits(List.of(first, second)))
         .doesNotThrowAnyException();
   }
 
@@ -72,7 +72,7 @@ class LineV3ValidityValidatorTest {
         .validTo(LocalDate.of(2026, 1, 14)).build();
 
     // When & Then
-    assertThatThrownBy(() -> validityValidator.validateLineTypeDurationLimits(List.of(line)))
+    assertThatThrownBy(() -> validityValidator.validateLineCategoryDurationLimits(List.of(line)))
         .isInstanceOf(OrderlyLineValidityException.class);
   }
 
@@ -85,18 +85,18 @@ class LineV3ValidityValidatorTest {
         .validTo(LocalDate.of(2026, 1, 15)).build();
 
     // When & Then
-    assertThatCode(() -> validityValidator.validateLineTypeDurationLimits(List.of(first, second)))
+    assertThatCode(() -> validityValidator.validateLineCategoryDurationLimits(List.of(first, second)))
         .doesNotThrowAnyException();
   }
 
   @Test
-  void shouldNotLimitDurationOfOtherLineTypes() {
+  void shouldNotLimitDurationOfOtherLineCategorys() {
     // Given
-    LineVersionV3 line = LineVersionV3TestData.lineBuilder().lineType(LineType.OPERATIONAL).concessionType(null)
+    LineVersionV3 line = LineVersionV3TestData.lineBuilder().lineCategory(LineCategory.OPERATIONAL).transportRight(null)
         .swissLineNumber(null).validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 1, 2)).build();
 
     // When & Then
-    assertThatCode(() -> validityValidator.validateLineTypeDurationLimits(List.of(line))).doesNotThrowAnyException();
+    assertThatCode(() -> validityValidator.validateLineCategoryDurationLimits(List.of(line))).doesNotThrowAnyException();
   }
 
   @Test
@@ -105,7 +105,7 @@ class LineV3ValidityValidatorTest {
     givenParent(
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31)).build());
-    LineVersionV3 member = LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 3, 1))
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 3, 1))
         .validTo(LocalDate.of(2026, 12, 31)).build();
 
     // When & Then
@@ -117,7 +117,7 @@ class LineV3ValidityValidatorTest {
   void shouldRejectMemberStartingBeforeParentValidity() {
     // Given
     givenParent(LineVersionV3TestData.line());
-    LineVersionV3 member = LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2025, 12, 31)).build();
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2025, 12, 31)).build();
 
     // When & Then
     assertThatThrownBy(() -> validityValidator.validateMemberWithinReferencedLineValidity(List.of(member)))
@@ -128,7 +128,7 @@ class LineV3ValidityValidatorTest {
   void shouldRejectMemberEndingAfterParentValidity() {
     // Given
     givenParent(LineVersionV3TestData.lineBuilder().validTo(LocalDate.of(2026, 12, 31)).build());
-    LineVersionV3 member = LineVersionV3TestData.sublineBuilder().validTo(LocalDate.of(2027, 1, 1)).build();
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder().validTo(LocalDate.of(2027, 1, 1)).build();
 
     // When & Then
     assertThatThrownBy(() -> validityValidator.validateMemberWithinReferencedLineValidity(List.of(member)))
@@ -139,8 +139,8 @@ class LineV3ValidityValidatorTest {
   void shouldRejectWhenAnyMemberVersionLiesOutsideParentValidity() {
     // Given
     givenParent(LineVersionV3TestData.lineBuilder().validTo(LocalDate.of(2026, 12, 31)).build());
-    LineVersionV3 inside = LineVersionV3TestData.sublineBuilder().validTo(LocalDate.of(2026, 6, 30)).build();
-    LineVersionV3 outside = LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 7, 1))
+    LineVersionV3 inside = LineVersionV3TestData.memberBuilder().validTo(LocalDate.of(2026, 6, 30)).build();
+    LineVersionV3 outside = LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 7, 1))
         .validTo(LocalDate.of(2027, 6, 30)).build();
 
     // When & Then
@@ -152,7 +152,7 @@ class LineV3ValidityValidatorTest {
   void shouldRejectMemberAfterVersioningWhenParentDoesNotExist() {
     // Given
     when(lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(PARENT_SLNID)).thenReturn(List.of());
-    LineVersionV3 member = LineVersionV3TestData.subline();
+    LineVersionV3 member = LineVersionV3TestData.member();
 
     // When & Then
     assertThatThrownBy(() -> validityValidator.validateMemberWithinReferencedLineValidity(List.of(member)))
@@ -163,8 +163,8 @@ class LineV3ValidityValidatorTest {
   void shouldAcceptMembersWithinParentOverallValidity() {
     // Given
     when(lineVersionV3ReadService.findAllByReferencedLineSlnid(PARENT_SLNID)).thenReturn(List.of(
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31))
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31))
             .build()));
     List<LineVersionV3> parentVersions = List.of(
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
@@ -188,7 +188,7 @@ class LineV3ValidityValidatorTest {
   void shouldRejectParentWhenMemberEndsAfterParentValidity() {
     // Given
     when(lineVersionV3ReadService.findAllByReferencedLineSlnid(PARENT_SLNID)).thenReturn(List.of(
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 12, 31))
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 12, 31))
             .build()));
     List<LineVersionV3> parentVersions = List.of(
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build());
@@ -203,7 +203,7 @@ class LineV3ValidityValidatorTest {
   void shouldRejectParentWhenMemberStartsBeforeParentValidity() {
     // Given
     when(lineVersionV3ReadService.findAllByReferencedLineSlnid(PARENT_SLNID)).thenReturn(List.of(
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 12, 31))
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 12, 31))
             .build()));
     List<LineVersionV3> parentVersions = List.of(
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 3, 1)).validTo(LocalDate.of(2026, 12, 31)).build());
@@ -218,11 +218,11 @@ class LineV3ValidityValidatorTest {
   void shouldListEveryMemberOutsideParentValidityOnce() {
     // Given
     when(lineVersionV3ReadService.findAllByReferencedLineSlnid(PARENT_SLNID)).thenReturn(List.of(
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
-        LineVersionV3TestData.sublineBuilder().validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31)).build(),
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build(),
+        LineVersionV3TestData.memberBuilder().validFrom(LocalDate.of(2026, 7, 1)).validTo(LocalDate.of(2026, 12, 31)).build(),
         LineVersionV3TestData.concessionMemberBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 12, 31))
             .build(),
-        LineVersionV3TestData.sublineBuilder().slnid("ch:1:slnid:1000099").validFrom(LocalDate.of(2026, 1, 1))
+        LineVersionV3TestData.memberBuilder().slnid("ch:1:slnid:1000099").validFrom(LocalDate.of(2026, 1, 1))
             .validTo(LocalDate.of(2026, 3, 31)).build()));
     List<LineVersionV3> parentVersions = List.of(
         LineVersionV3TestData.lineBuilder().validFrom(LocalDate.of(2026, 1, 1)).validTo(LocalDate.of(2026, 6, 30)).build());
@@ -234,7 +234,7 @@ class LineV3ValidityValidatorTest {
   }
 
   private static LineVersionV3 temporaryLine(LocalDate from, LocalDate to) {
-    return LineVersionV3TestData.lineBuilder().lineType(LineType.TEMPORARY).concessionType(null).swissLineNumber(null)
+    return LineVersionV3TestData.lineBuilder().lineCategory(LineCategory.TEMPORARY).transportRight(null).swissLineNumber(null)
         .validFrom(from).validTo(to).build();
   }
 

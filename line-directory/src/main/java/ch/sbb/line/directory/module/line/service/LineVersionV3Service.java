@@ -108,7 +108,7 @@ public class LineVersionV3Service {
 
     editedVersion.setSlnid(currentVersion.getSlnid());
     editedVersion.setReferencedLineSlnid(currentVersion.getReferencedLineSlnid());
-    editedVersion.setLineType(currentVersion.getLineType());
+    editedVersion.setLineCategory(currentVersion.getLineCategory());
 
     List<LineVersionV3> currentVersions = findLineVersions(currentVersion.getSlnid());
 

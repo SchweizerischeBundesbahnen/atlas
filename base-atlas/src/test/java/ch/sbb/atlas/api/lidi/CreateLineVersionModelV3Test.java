@@ -3,7 +3,7 @@ package ch.sbb.atlas.api.lidi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.sbb.atlas.api.AtlasFieldLengths;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.BaseValidatorTest;
 import jakarta.validation.ConstraintViolation;
 import java.time.LocalDate;
@@ -17,7 +17,7 @@ class CreateLineVersionModelV3Test extends BaseValidatorTest {
 
   private static CreateLineVersionModelV3.CreateLineVersionModelV3Builder<?, ?> valid() {
     return CreateLineVersionModelV3.builder()
-        .lineType(LineType.ORDERLY)
+        .lineCategory(LineCategory.ORDERLY)
         .description("description")
         .businessOrganisation("ch:1:sboid:100001")
         .validFrom(LocalDate.of(2020, 1, 1))
@@ -49,9 +49,9 @@ class CreateLineVersionModelV3Test extends BaseValidatorTest {
   }
 
   @Test
-  void shouldRequireLineType() {
+  void shouldRequireLineCategory() {
     // When / Then
-    assertThat(properties(valid().lineType(null).build())).containsExactly("lineType");
+    assertThat(properties(valid().lineCategory(null).build())).containsExactly("lineCategory");
   }
 
   @Test
@@ -89,9 +89,9 @@ class CreateLineVersionModelV3Test extends BaseValidatorTest {
   }
 
   @Test
-  void shouldRejectTooLongCablewayNumber() {
+  void shouldRejectTooLongCablewayInstallationNumber() {
     // When / Then
-    assertThat(properties(valid().cablewayNumber("a".repeat(51)).build())).containsExactly("cablewayNumber");
+    assertThat(properties(valid().cablewayInstallationNumber("a".repeat(51)).build())).containsExactly("cablewayInstallationNumber");
   }
 
   @Test

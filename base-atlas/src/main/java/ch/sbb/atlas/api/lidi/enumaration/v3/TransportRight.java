@@ -2,8 +2,8 @@ package ch.sbb.atlas.api.lidi.enumaration.v3;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(name = "ConcessionTypeV3", enumAsRef = true)
-public enum ConcessionType {
+@Schema(name = "TransportRightV3", enumAsRef = true)
+public enum TransportRight {
   FEDERAL_ZONE_CONCESSION,
   CANTONALLY_APPROVED_LINE,
   RIGHT_FREE_LINE,

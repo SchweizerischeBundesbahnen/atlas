@@ -20,7 +20,7 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public class LineV3MemberValidityException extends AtlasException {
 
-  private static final String CODE = "LIDI.LINE.CONFLICT.SUBLINE_VALIDITY";
+  private static final String CODE = "LIDI.LINE.CONFLICT.MEMBER_VALIDITY";
   private static final String MESSAGE = "The member validity lies outside of the referenced line validity from {0} to {1}";
 
   private final transient DateRange referencedLineValidity;

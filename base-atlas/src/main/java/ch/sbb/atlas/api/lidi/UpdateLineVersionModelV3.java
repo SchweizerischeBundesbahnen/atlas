@@ -1,6 +1,6 @@
 package ch.sbb.atlas.api.lidi;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
@@ -27,8 +27,8 @@ public class UpdateLineVersionModelV3 extends BaseLineVersionModelV3 {
   private Integer etagVersion;
 
   @Schema(hidden = true)
-  @Null(message = "lineType " + IMMUTABLE_MESSAGE)
-  private LineType lineType;
+  @Null(message = "lineCategory " + IMMUTABLE_MESSAGE)
+  private LineCategory lineCategory;
 
   @Schema(hidden = true)
   @Null(message = "referencedLineSlnid " + IMMUTABLE_MESSAGE)

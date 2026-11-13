@@ -2,10 +2,10 @@ package ch.sbb.line.directory.module.line.entity;
 
 import ch.sbb.atlas.api.AtlasFieldLengths;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.api.model.BusinessOrganisationAssociated;
 import ch.sbb.atlas.model.entity.BaseVersion;
 import ch.sbb.atlas.model.entity.BusinessIdGeneration;
@@ -70,15 +70,19 @@ public class LineVersionV3 extends BaseVersion implements BusinessOrganisationAs
   @NotNull
   @Enumerated(EnumType.STRING)
   @AtlasVersionableProperty
-  private LineType lineType;
+  private LineCategory lineCategory;
 
   @Enumerated(EnumType.STRING)
   @AtlasVersionableProperty
-  private ConcessionType concessionType;
+  private TransportRight transportRight;
 
   @Size(max = AtlasFieldLengths.LENGTH_50)
   @AtlasVersionableProperty
   private String number;
+
+  @Size(max = AtlasFieldLengths.LENGTH_10)
+  @AtlasVersionableProperty
+  private String shortNumber;
 
   @Size(max = AtlasFieldLengths.LENGTH_50)
   @AtlasVersionableProperty
@@ -120,15 +124,15 @@ public class LineVersionV3 extends BaseVersion implements BusinessOrganisationAs
 
   @Size(max = AtlasFieldLengths.LENGTH_50)
   @AtlasVersionableProperty
-  private String cablewayNumber;
+  private String cablewayInstallationNumber;
 
   @Size(max = AtlasFieldLengths.LENGTH_50)
   @AtlasVersionableProperty
-  private String cablewayType;
+  private String cablewayInstallationType;
 
   @Size(max = AtlasFieldLengths.LENGTH_255)
   @AtlasVersionableProperty
-  private String cablewayName;
+  private String cablewayInstallationName;
 
   @AtlasVersionableProperty
   @ElementCollection(targetClass = LineMeanOfTransport.class, fetch = FetchType.EAGER)

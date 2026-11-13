@@ -6,11 +6,10 @@ import ch.sbb.atlas.api.lidi.CreateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.LineVersionModelV3;
 import ch.sbb.atlas.api.lidi.UpdateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import java.time.LocalDate;
@@ -20,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class LineVersionV3MapperTest {
 
   @Test
-  void shouldDeriveLineTypeWhenReferencedLineSlnidIsNull() {
+  void shouldNotExposeReferencedLineWhenReferencedLineSlnidIsNull() {
     //given
     LineVersionV3 line = LineVersionV3TestData.line();
 
@@ -28,30 +27,21 @@ class LineVersionV3MapperTest {
     LineVersionModelV3 result = LineVersionV3Mapper.toModel(line, null);
 
     //then
-    assertThat(result.getType()).isEqualTo(LineObjectType.LINE);
     assertThat(result.getReferencedLine()).isNull();
   }
 
   @Test
-  void shouldDeriveSublineTypeWhenReferencedLineSlnidIsPresent() {
+  void shouldExposeReferencedLineWhenReferencedLineSlnidIsPresent() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.subline();
+    LineVersionV3 member = LineVersionV3TestData.member();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
-    assertThat(result.getType()).isEqualTo(LineObjectType.SUBLINE);
     assertThat(result.getReferencedLine()).isNotNull();
     assertThat(result.getReferencedLine().getLineSlnid()).isEqualTo(LineVersionV3TestData.PARENT_SLNID);
-  }
-
-  @Test
-  void shouldResolveTypeDirectlyFromEntity() {
-    //then
-    assertThat(LineVersionV3Mapper.resolveType(LineVersionV3TestData.line())).isEqualTo(LineObjectType.LINE);
-    assertThat(LineVersionV3Mapper.resolveType(LineVersionV3TestData.subline())).isEqualTo(LineObjectType.SUBLINE);
   }
 
   @Test
@@ -70,7 +60,7 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotInheritMeansOfTransportFromParent() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.sublineBuilder()
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .build();
     LineVersionV3 parent = LineVersionV3TestData.lineBuilder()
@@ -78,7 +68,7 @@ class LineVersionV3MapperTest {
         .build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
     assertThat(result.getMeansOfTransport()).containsExactly(LineMeanOfTransport.BUS);
@@ -87,11 +77,11 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotInheritFinancingFromParent() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.sublineBuilder().financing(Financing.WBV).build();
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder().financing(Financing.WBV).build();
     LineVersionV3 parent = LineVersionV3TestData.lineBuilder().financing(Financing.RPV).build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
     assertThat(result.getFinancing()).isEqualTo(Financing.WBV);
@@ -100,105 +90,77 @@ class LineVersionV3MapperTest {
   @Test
   void shouldReturnNullReferencedLineWhenParentIsMissing() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.subline();
+    LineVersionV3 member = LineVersionV3TestData.member();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, null);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, null);
 
     //then
-    assertThat(result.getType()).isEqualTo(LineObjectType.SUBLINE);
     assertThat(result.getReferencedLine()).isNull();
   }
 
   @Test
-  void shouldExposeParentValuesOnlyInsideReferencedLine() {
+  void shouldExposeOwnNumberAndOfferCategoryOfAMember() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.sublineBuilder()
-        .number(null)
-        .swissLineNumber(null)
-        .build();
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder().number("90.584").offerCategory(OfferCategory.RE).build();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
-    assertThat(result.getNumber()).isNull();
-    assertThat(result.getSwissLineNumber()).isNull();
-    assertThat(result.getReferencedLine().getNumber()).isEqualTo("90.583");
-    assertThat(result.getReferencedLine().getSwissLineNumber()).isEqualTo("90.583");
+    assertThat(result.getNumber()).isEqualTo("90.584");
+    assertThat(result.getOfferCategory()).isEqualTo(OfferCategory.RE);
   }
 
   @Test
-  void shouldNotResolveParentConcessionTypeIntoTheTopLevelOfASubline() {
+  void shouldInheritTransportRightOnlyInsideReferencedLine() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.subline();
+    LineVersionV3 member = LineVersionV3TestData.member();
     LineVersionV3 parent = LineVersionV3TestData.line();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
-    assertThat(subline.getLineType()).isEqualTo(LineType.TECHNICAL);
-    assertThat(result.getConcessionType()).isNull();
-    assertThat(result.getOfferCategory()).isNull();
-    assertThat(result.getReferencedLine().getConcessionType()).isEqualTo(ConcessionType.CANTONALLY_APPROVED_LINE);
-    assertThat(result.getReferencedLine().getOfferCategory()).isEqualTo(OfferCategory.B);
+    assertThat(member.getLineCategory()).isEqualTo(LineCategory.TECHNICAL);
+    assertThat(result.getTransportRight()).isNull();
+    assertThat(result.getReferencedLine().getTransportRight()).isEqualTo(TransportRight.CANTONALLY_APPROVED_LINE);
   }
 
   @Test
-  void shouldExposeOwnConcessionTypeOfALine() {
+  void shouldExposeOwnTransportRightOfALine() {
     //given
-    LineVersionV3 line = LineVersionV3TestData.lineBuilder().concessionType(ConcessionType.STATE_TREATY).build();
+    LineVersionV3 line = LineVersionV3TestData.lineBuilder().transportRight(TransportRight.STATE_TREATY).build();
 
     //when
     LineVersionModelV3 result = LineVersionV3Mapper.toModel(line, null);
 
     //then
-    assertThat(result.getConcessionType()).isEqualTo(ConcessionType.STATE_TREATY);
+    assertThat(result.getTransportRight()).isEqualTo(TransportRight.STATE_TREATY);
   }
 
   @Test
-  void shouldKeepReferencedLineFieldsNullWhenParentHoldsNone() {
+  void shouldKeepReferencedLineTransportRightNullWhenParentHoldsNone() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.subline();
-    LineVersionV3 parent = LineVersionV3TestData.lineBuilder().concessionType(null).offerCategory(null).build();
+    LineVersionV3 member = LineVersionV3TestData.member();
+    LineVersionV3 parent = LineVersionV3TestData.lineBuilder().transportRight(null).build();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
-    assertThat(result.getReferencedLine().getConcessionType()).isNull();
-    assertThat(result.getReferencedLine().getOfferCategory()).isNull();
-    assertThat(LineVersionV3Mapper.toModel(subline, null).getReferencedLine()).isNull();
+    assertThat(result.getReferencedLine().getTransportRight()).isNull();
+    assertThat(LineVersionV3Mapper.toModel(member, null).getReferencedLine()).isNull();
   }
 
   @Test
-  void shouldExposeAllParentResolvedFieldsInsideReferencedLine() {
+  void shouldExposeOnlyLineSlnidAndTransportRightInsideReferencedLine() {
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(LineVersionV3TestData.subline(), LineVersionV3TestData.line());
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(LineVersionV3TestData.member(), LineVersionV3TestData.line());
 
     //then
-    assertThat(result.getReferencedLine()).hasOnlyFields("number", "swissLineNumber", "offerCategory", "concessionType",
-        "lineSlnid");
-  }
-
-  @Test
-  void shouldNotNestReferenceBeyondDirectParent() {
-    //given
-    LineVersionV3 grandChild = LineVersionV3TestData.sublineBuilder()
-        .slnid("ch:1:slnid:1028629:4:1")
-        .referencedLineSlnid(LineVersionV3TestData.CHILD_SLNID)
-        .build();
-    LineVersionV3 parentThatIsItselfASubline = LineVersionV3TestData.subline();
-
-    //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(grandChild, parentThatIsItselfASubline);
-
-    //then
-    assertThat(result.getReferencedLine().getLineSlnid()).isEqualTo(LineVersionV3TestData.CHILD_SLNID);
-    assertThat(result.getReferencedLine()).hasNoNullFieldsOrPropertiesExcept("number", "swissLineNumber", "offerCategory",
-        "concessionType");
+    assertThat(result.getReferencedLine()).hasOnlyFields("lineSlnid", "transportRight");
   }
 
   @Test
@@ -231,9 +193,9 @@ class LineVersionV3MapperTest {
     LineVersionModelV3 result = LineVersionV3Mapper.toModel(cableway, null);
 
     //then
-    assertThat(result.getCablewayNumber()).isEqualTo("3521");
-    assertThat(result.getCablewayType()).isEqualTo("Pendelbahn");
-    assertThat(result.getCablewayName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
+    assertThat(result.getCablewayInstallationNumber()).isEqualTo("3521");
+    assertThat(result.getCablewayInstallationType()).isEqualTo("Pendelbahn");
+    assertThat(result.getCablewayInstallationName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
   }
 
   @Test
@@ -245,68 +207,70 @@ class LineVersionV3MapperTest {
     LineVersionModelV3 result = LineVersionV3Mapper.toModel(line, null);
 
     //then
-    assertThat(result.getCablewayNumber()).isNull();
-    assertThat(result.getCablewayType()).isNull();
-    assertThat(result.getCablewayName()).isNull();
+    assertThat(result.getCablewayInstallationNumber()).isNull();
+    assertThat(result.getCablewayInstallationType()).isNull();
+    assertThat(result.getCablewayInstallationName()).isNull();
   }
 
   @Test
   void shouldNotInheritCablewayAttributesFromParent() {
     //given
-    LineVersionV3 subline = LineVersionV3TestData.sublineBuilder()
-        .cablewayNumber("9999")
-        .cablewayType("Gondelbahn")
-        .cablewayName("Sektion 2")
+    LineVersionV3 member = LineVersionV3TestData.memberBuilder()
+        .cablewayInstallationNumber("9999")
+        .cablewayInstallationType("Gondelbahn")
+        .cablewayInstallationName("Sektion 2")
         .build();
     LineVersionV3 parent = LineVersionV3TestData.cableway();
 
     //when
-    LineVersionModelV3 result = LineVersionV3Mapper.toModel(subline, parent);
+    LineVersionModelV3 result = LineVersionV3Mapper.toModel(member, parent);
 
     //then
-    assertThat(result.getCablewayNumber()).isEqualTo("9999");
-    assertThat(result.getCablewayType()).isEqualTo("Gondelbahn");
-    assertThat(result.getCablewayName()).isEqualTo("Sektion 2");
+    assertThat(result.getCablewayInstallationNumber()).isEqualTo("9999");
+    assertThat(result.getCablewayInstallationType()).isEqualTo("Gondelbahn");
+    assertThat(result.getCablewayInstallationName()).isEqualTo("Sektion 2");
   }
 
   @Test
   void shouldMapAllBusinessFieldsWhenCreatingLine() {
     //given
     CreateLineVersionModelV3 model = createModelBuilder()
-        .lineType(LineType.ORDERLY)
-        .concessionType(ConcessionType.STATE_TREATY)
+        .lineCategory(LineCategory.ORDERLY)
+        .transportRight(TransportRight.STATE_TREATY)
         .number("90.583")
         .offerCategory(OfferCategory.RE)
         .swissLineNumber("b1.L1")
         .linienId("583d")
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .financing(Financing.WBV)
-        .cablewayNumber("3521")
-        .cablewayType("Pendelbahn")
-        .cablewayName("Luftseilbahn Wengen - Maennlichen")
+        .cablewayInstallationNumber("3521")
+        .cablewayInstallationType("Pendelbahn")
+        .cablewayInstallationName("Luftseilbahn Wengen - Maennlichen")
         .comment("Kommentar")
+        .shortNumber("583")
         .build();
 
     //when
     LineVersionV3 result = LineVersionV3Mapper.toEntity(model);
 
     //then
+    assertThat(result.getShortNumber()).isEqualTo("583");
     assertThat(result.getDescription()).isEqualTo("Val-Surses-Bus");
     assertThat(result.getLongName()).isEqualTo("Savognin - Pensa");
     assertThat(result.getBusinessOrganisation()).isEqualTo("ch:1:sboid:100001");
     assertThat(result.getValidFrom()).isEqualTo(LocalDate.of(2024, 1, 1));
     assertThat(result.getValidTo()).isEqualTo(LocalDate.of(2030, 12, 31));
-    assertThat(result.getLineType()).isEqualTo(LineType.ORDERLY);
-    assertThat(result.getConcessionType()).isEqualTo(ConcessionType.STATE_TREATY);
+    assertThat(result.getLineCategory()).isEqualTo(LineCategory.ORDERLY);
+    assertThat(result.getTransportRight()).isEqualTo(TransportRight.STATE_TREATY);
     assertThat(result.getNumber()).isEqualTo("90.583");
     assertThat(result.getOfferCategory()).isEqualTo(OfferCategory.RE);
     assertThat(result.getSwissLineNumber()).isEqualTo("b1.L1");
     assertThat(result.getLinienId()).isEqualTo("583d");
     assertThat(result.getMeansOfTransport()).containsExactly(LineMeanOfTransport.BUS);
     assertThat(result.getFinancing()).isEqualTo(Financing.WBV);
-    assertThat(result.getCablewayNumber()).isEqualTo("3521");
-    assertThat(result.getCablewayType()).isEqualTo("Pendelbahn");
-    assertThat(result.getCablewayName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
+    assertThat(result.getCablewayInstallationNumber()).isEqualTo("3521");
+    assertThat(result.getCablewayInstallationType()).isEqualTo("Pendelbahn");
+    assertThat(result.getCablewayInstallationName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
     assertThat(result.getComment()).isEqualTo("Kommentar");
     assertThat(result.getReferencedLineSlnid()).isNull();
   }
@@ -314,7 +278,7 @@ class LineVersionV3MapperTest {
   @Test
   void shouldNotSetServerAssignedFieldsWhenCreating() {
     //given
-    CreateLineVersionModelV3 model = createModelBuilder().lineType(LineType.ORDERLY).build();
+    CreateLineVersionModelV3 model = createModelBuilder().lineCategory(LineCategory.ORDERLY).build();
 
     //when
     LineVersionV3 result = LineVersionV3Mapper.toEntity(model);
@@ -327,15 +291,15 @@ class LineVersionV3MapperTest {
   }
 
   @Test
-  void shouldPassParentResolvedFieldsOfASublineThroughUnchangedSoThatValidationCanRejectThem() {
+  void shouldPassParentResolvedFieldsOfAMemberThroughUnchangedSoThatValidationCanRejectThem() {
     //given
     CreateLineVersionModelV3 model = createModelBuilder()
-        .lineType(LineType.TECHNICAL)
+        .lineCategory(LineCategory.TECHNICAL)
         .referencedLineSlnid(LineVersionV3TestData.PARENT_SLNID)
         .number("90.583")
         .swissLineNumber("90.583.1")
         .offerCategory(OfferCategory.RE)
-        .concessionType(ConcessionType.CANTONALLY_APPROVED_LINE)
+        .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .build();
 
     //when
@@ -346,14 +310,14 @@ class LineVersionV3MapperTest {
     assertThat(result.getNumber()).isEqualTo("90.583");
     assertThat(result.getSwissLineNumber()).isEqualTo("90.583.1");
     assertThat(result.getOfferCategory()).isEqualTo(OfferCategory.RE);
-    assertThat(result.getConcessionType()).isEqualTo(ConcessionType.CANTONALLY_APPROVED_LINE);
+    assertThat(result.getTransportRight()).isEqualTo(TransportRight.CANTONALLY_APPROVED_LINE);
   }
 
   @Test
   void shouldKeepParentResolvedFieldsWhenCreatingLine() {
     //given
     CreateLineVersionModelV3 model = createModelBuilder()
-        .lineType(LineType.ORDERLY)
+        .lineCategory(LineCategory.ORDERLY)
         .number("90.583")
         .offerCategory(OfferCategory.RE)
         .build();
@@ -367,9 +331,9 @@ class LineVersionV3MapperTest {
   }
 
   @Test
-  void shouldKeepSlnidReferencedLineSlnidAndLineTypeFromCurrentWhenUpdating() {
+  void shouldKeepSlnidReferencedLineSlnidAndLineCategoryFromCurrentWhenUpdating() {
     //given
-    LineVersionV3 current = LineVersionV3TestData.subline();
+    LineVersionV3 current = LineVersionV3TestData.member();
     UpdateLineVersionModelV3 model = updateModelBuilder().build();
 
     //when
@@ -378,7 +342,7 @@ class LineVersionV3MapperTest {
     //then
     assertThat(result.getSlnid()).isEqualTo(current.getSlnid());
     assertThat(result.getReferencedLineSlnid()).isEqualTo(LineVersionV3TestData.PARENT_SLNID);
-    assertThat(result.getLineType()).isEqualTo(current.getLineType());
+    assertThat(result.getLineCategory()).isEqualTo(current.getLineCategory());
   }
 
   @Test
@@ -418,14 +382,14 @@ class LineVersionV3MapperTest {
   }
 
   @Test
-  void shouldPassParentResolvedFieldsOfASublineThroughUnchangedWhenUpdating() {
+  void shouldPassParentResolvedFieldsOfAMemberThroughUnchangedWhenUpdating() {
     //given
-    LineVersionV3 current = LineVersionV3TestData.subline();
+    LineVersionV3 current = LineVersionV3TestData.member();
     UpdateLineVersionModelV3 model = updateModelBuilder()
         .number("90.583")
         .swissLineNumber("90.583.1")
         .offerCategory(OfferCategory.RE)
-        .concessionType(ConcessionType.CANTONALLY_APPROVED_LINE)
+        .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .build();
 
     //when
@@ -435,22 +399,22 @@ class LineVersionV3MapperTest {
     assertThat(result.getNumber()).isEqualTo("90.583");
     assertThat(result.getSwissLineNumber()).isEqualTo("90.583.1");
     assertThat(result.getOfferCategory()).isEqualTo(OfferCategory.RE);
-    assertThat(result.getConcessionType()).isEqualTo(ConcessionType.CANTONALLY_APPROVED_LINE);
+    assertThat(result.getTransportRight()).isEqualTo(TransportRight.CANTONALLY_APPROVED_LINE);
   }
 
   @Test
-  void shouldKeepConcessionTypeWhenUpdatingNonOrderlyLine() {
+  void shouldKeepTransportRightWhenUpdatingZoneLine() {
     // Given
-    LineVersionV3 current = LineVersionV3TestData.lineBuilder().lineType(LineType.DISPOSITION).build();
+    LineVersionV3 current = LineVersionV3TestData.zone();
     UpdateLineVersionModelV3 model = updateModelBuilder()
-        .concessionType(ConcessionType.CANTONALLY_APPROVED_LINE)
+        .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .build();
 
     // When
     LineVersionV3 result = LineVersionV3Mapper.toEntityFromUpdate(model, current);
 
     // Then
-    assertThat(result.getConcessionType()).isEqualTo(ConcessionType.CANTONALLY_APPROVED_LINE);
+    assertThat(result.getTransportRight()).isEqualTo(TransportRight.CANTONALLY_APPROVED_LINE);
   }
 
   @Test
@@ -468,6 +432,20 @@ class LineVersionV3MapperTest {
     //then
     assertThat(result.getNumber()).isEqualTo("90.584");
     assertThat(result.getOfferCategory()).isEqualTo(OfferCategory.RE);
+  }
+
+  @Test
+  void shouldMapShortNumberInBothDirections() {
+    //given
+    LineVersionV3 current = LineVersionV3TestData.line();
+
+    //when
+    LineVersionModelV3 model = LineVersionV3Mapper.toModel(current, null);
+    LineVersionV3 updated = LineVersionV3Mapper.toEntityFromUpdate(updateModelBuilder().shortNumber("584").build(), current);
+
+    //then
+    assertThat(model.getShortNumber()).isEqualTo("583");
+    assertThat(updated.getShortNumber()).isEqualTo("584");
   }
 
   @Test

@@ -41,7 +41,7 @@ class LineV3CablewayValidatorTest {
     // Then
     assertThat(thrown).isInstanceOf(LineV3CablewayFieldNotAllowedException.class);
     assertThat(((LineV3CablewayFieldNotAllowedException) thrown).getFields())
-        .containsExactlyInAnyOrder("cablewayNumber", "cablewayType", "cablewayName");
+        .containsExactlyInAnyOrder("cablewayInstallationNumber", "cablewayInstallationType", "cablewayInstallationName");
   }
 
   @Test
@@ -60,15 +60,15 @@ class LineV3CablewayValidatorTest {
     // Given
     LineVersionV3 version = LineVersionV3TestData.cablewayBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
-        .cablewayNumber(null)
-        .cablewayName("  ")
+        .cablewayInstallationNumber(null)
+        .cablewayInstallationName("  ")
         .build();
 
     // When
     Throwable thrown = catchThrowable(() -> cablewayValidator.validateCablewayFields(version));
 
     // Then
-    assertThat(((LineV3CablewayFieldNotAllowedException) thrown).getFields()).containsExactly("cablewayType");
+    assertThat(((LineV3CablewayFieldNotAllowedException) thrown).getFields()).containsExactly("cablewayInstallationType");
   }
 
   @Test

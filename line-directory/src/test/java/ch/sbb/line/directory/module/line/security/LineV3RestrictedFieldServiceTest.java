@@ -27,9 +27,9 @@ class LineV3RestrictedFieldServiceTest {
 
   @Test
   void shouldDetectCablewayField() {
-    LineVersionV3 withCablewayName = LineVersionV3TestData.lineBuilder().financing(null).cablewayName("Pendelbahn").build();
+    LineVersionV3 withCablewayInstallationName = LineVersionV3TestData.lineBuilder().financing(null).cablewayInstallationName("Pendelbahn").build();
 
-    assertThat(restrictedFieldService.areRestrictedFieldsEmpty(withCablewayName)).isFalse();
+    assertThat(restrictedFieldService.areRestrictedFieldsEmpty(withCablewayInstallationName)).isFalse();
   }
 
   @Test
@@ -37,9 +37,9 @@ class LineV3RestrictedFieldServiceTest {
     LineVersionV3 current = LineVersionV3TestData.cableway();
     LineVersionV3 edited = current.toBuilder()
         .description("Neue Beschreibung")
-        .cablewayNumber(distinctInstanceOf(current.getCablewayNumber()))
-        .cablewayType(distinctInstanceOf(current.getCablewayType()))
-        .cablewayName(distinctInstanceOf(current.getCablewayName()))
+        .cablewayInstallationNumber(distinctInstanceOf(current.getCablewayInstallationNumber()))
+        .cablewayInstallationType(distinctInstanceOf(current.getCablewayInstallationType()))
+        .cablewayInstallationName(distinctInstanceOf(current.getCablewayInstallationName()))
         .build();
 
     assertThat(restrictedFieldService.areRestrictedFieldsUnchanged(current, edited)).isTrue();
@@ -56,7 +56,7 @@ class LineV3RestrictedFieldServiceTest {
   @Test
   void shouldDetectClearedRestrictedField() {
     LineVersionV3 current = LineVersionV3TestData.cableway();
-    LineVersionV3 edited = current.toBuilder().cablewayName(null).build();
+    LineVersionV3 edited = current.toBuilder().cablewayInstallationName(null).build();
 
     assertThat(restrictedFieldService.areRestrictedFieldsUnchanged(current, edited)).isFalse();
   }
@@ -64,7 +64,7 @@ class LineV3RestrictedFieldServiceTest {
   @Test
   void shouldDetectAddedRestrictedField() {
     LineVersionV3 current = LineVersionV3TestData.lineBuilder().financing(null).build();
-    LineVersionV3 edited = current.toBuilder().cablewayType("Pendelbahn").build();
+    LineVersionV3 edited = current.toBuilder().cablewayInstallationType("Pendelbahn").build();
 
     assertThat(restrictedFieldService.areRestrictedFieldsUnchanged(current, edited)).isFalse();
   }

@@ -1,6 +1,6 @@
 package ch.sbb.line.directory.module.line.validation;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.DateRange;
 import ch.sbb.line.directory.exception.SlnidNotFoundException;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
@@ -24,15 +24,15 @@ public class LineV3ValidityValidator {
 
   private final LineVersionV3ReadService lineVersionV3ReadService;
 
-  public void validateLineTypeDurationLimits(List<LineVersionV3> lineVersions) {
-    LineType lineType = lineVersions.getFirst().getLineType();
+  public void validateLineCategoryDurationLimits(List<LineVersionV3> lineVersions) {
+    LineCategory lineCategory = lineVersions.getFirst().getLineCategory();
     DateRange totalRange = totalValidity(lineVersions);
     long validityInDays = totalRange.getValidityInDays();
 
-    if (lineType == LineType.TEMPORARY && validityInDays > TEMPORARY_LINE_MAX_VALIDITY_IN_DAYS) {
+    if (lineCategory == LineCategory.TEMPORARY && validityInDays > TEMPORARY_LINE_MAX_VALIDITY_IN_DAYS) {
       throw new TemporaryLineValidationException(totalRange.getFrom(), totalRange.getTo());
     }
-    if (lineType == LineType.ORDERLY && validityInDays < ORDERLY_LINE_MIN_VALIDITY_IN_DAYS) {
+    if (lineCategory == LineCategory.ORDERLY && validityInDays < ORDERLY_LINE_MIN_VALIDITY_IN_DAYS) {
       throw new OrderlyLineValidityException(totalRange.getFrom(), totalRange.getTo());
     }
   }

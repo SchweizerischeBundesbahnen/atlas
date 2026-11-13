@@ -39,7 +39,7 @@ class LineVersionV3ValidationServiceTest {
   private LineVersionV3ValidationService validationService;
 
   @Test
-  void shouldApplyLineTypeAndUniquenessAndSboidRulesOnLine() {
+  void shouldApplyLineCategoryAndUniquenessAndSboidRulesOnLine() {
     // Given
     LineVersionV3 line = LineVersionV3TestData.line();
 
@@ -47,22 +47,22 @@ class LineVersionV3ValidationServiceTest {
     validationService.validatePreconditionBusinessRules(line);
 
     // Then
-    verify(typeValidator).validateLineType(line);
+    verify(typeValidator).validateLineCategory(line);
     verify(typeValidator).validateSwissLineNumberUniqueness(line);
     verify(cablewayValidator).validateCablewayFields(line);
     verify(sharedBusinessOrganisationService).validateSboidExists(line.getBusinessOrganisation());
   }
 
   @Test
-  void shouldApplyMemberTypeAndUniquenessAndSboidRulesOnMember() {
+  void shouldApplyMemberCategoryAndUniquenessAndSboidRulesOnMember() {
     // Given
-    LineVersionV3 member = LineVersionV3TestData.subline();
+    LineVersionV3 member = LineVersionV3TestData.member();
 
     // When
     validationService.validatePreconditionBusinessRules(member);
 
     // Then
-    verify(typeValidator).validateMemberType(member);
+    verify(typeValidator).validateMemberCategory(member);
     verify(typeValidator).validateSwissLineNumberUniqueness(member);
     verify(cablewayValidator).validateCablewayFields(member);
     verify(sharedBusinessOrganisationService).validateSboidExists(member.getBusinessOrganisation());
@@ -89,13 +89,13 @@ class LineVersionV3ValidationServiceTest {
     validationService.validateValidityConstraints(lineVersions);
 
     // Then
-    verify(validityValidator).validateLineTypeDurationLimits(lineVersions);
+    verify(validityValidator).validateLineCategoryDurationLimits(lineVersions);
   }
 
   @Test
   void shouldApplyReferencedLineValidityOnMemberAfterVersioning() {
     // Given
-    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.subline());
+    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.member());
 
     // When
     validationService.validateValidityConstraints(memberVersions);
@@ -105,15 +105,16 @@ class LineVersionV3ValidationServiceTest {
   }
 
   @Test
-  void shouldNotApplyDurationLimitsToMember() {
+  void shouldApplyDurationLimitsAndEmbeddingToMember() {
     // Given
-    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.subline());
+    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.member());
 
     // When
     validationService.validateValidityConstraints(memberVersions);
 
     // Then
-    verify(validityValidator, never()).validateLineTypeDurationLimits(memberVersions);
+    verify(validityValidator).validateLineCategoryDurationLimits(memberVersions);
+    verify(validityValidator).validateMemberWithinReferencedLineValidity(memberVersions);
   }
 
   @Test
@@ -151,7 +152,7 @@ class LineVersionV3ValidationServiceTest {
     validationService.validateUpdate(current, edited);
 
     // Then
-    verify(updateValidator).validateConcessionFieldsUpdatable(current, edited);
+    verify(updateValidator).validateTransportRightFieldsUpdatable(current, edited);
     verifyNoInteractions(typeValidator, validityValidator);
   }
 

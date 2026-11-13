@@ -86,9 +86,9 @@ class LineVersionV3RepositoryTest {
     LineVersionV3 result = lineVersionV3Repository.findAll().getFirst();
 
     //then
-    assertThat(result.getCablewayNumber()).isEqualTo("3521");
-    assertThat(result.getCablewayType()).isEqualTo("Pendelbahn");
-    assertThat(result.getCablewayName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
+    assertThat(result.getCablewayInstallationNumber()).isEqualTo("3521");
+    assertThat(result.getCablewayInstallationType()).isEqualTo("Pendelbahn");
+    assertThat(result.getCablewayInstallationName()).isEqualTo("Luftseilbahn Wengen - Maennlichen");
   }
 
   @Test
@@ -162,7 +162,7 @@ class LineVersionV3RepositoryTest {
   void shouldFindAllBySlnidIn() {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.member());
 
     //when
     List<LineVersionV3> result = lineVersionV3Repository.findAllBySlnidIn(
@@ -174,7 +174,7 @@ class LineVersionV3RepositoryTest {
   }
 
   @Test
-  void shouldGenerateSlnidFromSharedSequenceForLinesAndSublinesWithoutCollidingWithV2() {
+  void shouldGenerateSlnidFromSharedSequenceForLinesAndMembersWithoutCollidingWithV2() {
     // Given
     LineVersionV3 line = LineVersionV3TestData.lineBuilder().slnid(null).build();
     LineVersion v2Line = LineTestData.lineVersionBuilder().slnid(null).build();
@@ -182,7 +182,7 @@ class LineVersionV3RepositoryTest {
     // When
     LineVersionV3 savedLine = lineVersionV3Repository.saveAndFlush(line);
     savedV2LineVersion = lineVersionRepository.saveAndFlush(v2Line);
-    LineVersionV3 savedSubline = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.sublineBuilder()
+    LineVersionV3 savedMember = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.memberBuilder()
         .slnid(null)
         .referencedLineSlnid(savedLine.getSlnid())
         .build());
@@ -191,8 +191,8 @@ class LineVersionV3RepositoryTest {
     long lineNumber = slnidNumber(savedLine.getSlnid());
     assertThat(savedLine.getSlnid()).matches("ch:1:slnid:\\d+");
     assertThat(savedV2LineVersion.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 1));
-    assertThat(savedSubline.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 2));
-    assertThat(savedSubline.getReferencedLineSlnid()).isEqualTo(savedLine.getSlnid());
+    assertThat(savedMember.getSlnid()).isEqualTo(SLNID_PREFIX + (lineNumber + 2));
+    assertThat(savedMember.getReferencedLineSlnid()).isEqualTo(savedLine.getSlnid());
   }
 
   @Test
@@ -339,7 +339,7 @@ class LineVersionV3RepositoryTest {
   @Sql(scripts = SEED_DATA)
   void shouldNotFindSwissLineNumberOverlapsWhenSwissLineNumberIsNull() {
     // Given
-    LineVersionV3 technicalMember = LineVersionV3TestData.sublineBuilder()
+    LineVersionV3 technicalMember = LineVersionV3TestData.memberBuilder()
         .slnid(null)
         .referencedLineSlnid(SEEDED_PARENT_SLNID)
         .swissLineNumber(null)

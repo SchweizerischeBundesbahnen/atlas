@@ -53,10 +53,10 @@ public interface LineApiV3 {
   @Operation(operationId = "createLineVersionV3")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201"),
-      @ApiResponse(responseCode = "400", description = "Validation error, e.g. line type not allowed, member type not "
-          + "allowed for the referenced line type, mandatory number / offerCategory missing on a line, a subline provides "
-          + "number, swissLineNumber, offerCategory or concessionType, cableway fields provided without a cableway mean of "
-          + "transport or concession type / swiss line number rules "
+      @ApiResponse(responseCode = "400", description = "Validation error, e.g. line category not allowed, member category not "
+          + "allowed for the referenced line category, mandatory number / offerCategory missing, a member provides "
+          + "swissLineNumber or transportRight, cableway fields provided without a cableway mean of "
+          + "transport or transport right / swiss line number rules "
           + "violated", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "403", description = "No permission to create this line, financing / cableway fields "
           + "were provided without the SUPERVISOR role or the fotComment was set by a non-Supervisor", content = @Content(schema =
@@ -77,9 +77,9 @@ public interface LineApiV3 {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200"),
       @ApiResponse(responseCode = "400", description = "Validation error, immutable field sent, mandatory number / "
-          + "offerCategory missing on a line, a subline provides number, swissLineNumber, offerCategory or concessionType, "
+          + "offerCategory missing, a member provides swissLineNumber or transportRight, "
           + "cableway fields provided without a cableway mean of transport "
-          + "or concession type / swiss line number rules violated", content = @Content(schema =
+          + "or transport right / swiss line number rules violated", content = @Content(schema =
       @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "403", description = "No permission to update this line, the line is REVOKED, "
           + "financing / cableway fields were changed without the SUPERVISOR role or the fotComment is changed by a "
@@ -87,9 +87,9 @@ public interface LineApiV3 {
       @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "404", description = "Line version not found", content = @Content(schema =
       @Schema(implementation = ErrorResponse.class))),
-      @ApiResponse(responseCode = "409", description = "Swiss line number overlap, field not updatable for the line type, "
-          + "member validity lies outside of the referenced line validity or the line would have members outside of the "
-          + "new line validity", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+      @ApiResponse(responseCode = "409", description = "Swiss line number overlap, field not updatable for the line "
+          + "category, member validity lies outside of the referenced line validity or the line would have members "
+          + "outside of the new line validity", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "412", description = ENTITY_ALREADY_UPDATED, content =
       @Content(schema = @Schema(implementation = ErrorResponse.class))),
       @ApiResponse(responseCode = "422", description = "Validity duration rule violated: TEMPORARY lines max. 14 days, "

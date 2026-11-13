@@ -1,6 +1,6 @@
 package ch.sbb.atlas.api.lidi;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -23,11 +23,11 @@ public class CreateLineVersionModelV3 extends BaseLineVersionModelV3 {
 
   public static final String READ_ONLY_MESSAGE = "must not be set on create - it is assigned by the server";
 
-  @Schema(description = "LineType - for a subline it must match the type of the referenced line")
+  @Schema(description = "LineCategory - for a member it must be allowed for the LineCategory of the referenced line")
   @NotNull
-  private LineType lineType;
+  private LineCategory lineCategory;
 
-  @Schema(description = "SLNID of the parent line. Present: a subline is created. Absent: a line is created.",
+  @Schema(description = "SLNID of the referenced line. Present: a member is created. Absent: a line is created.",
       example = "ch:1:slnid:1028629")
   private String referencedLineSlnid;
 

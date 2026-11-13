@@ -25,14 +25,14 @@ public class LineV3CablewayValidator {
       return;
     }
     Set<String> forbiddenFields = new TreeSet<>();
-    if (StringUtils.isNotBlank(version.getCablewayNumber())) {
-      forbiddenFields.add(Fields.cablewayNumber);
+    if (StringUtils.isNotBlank(version.getCablewayInstallationNumber())) {
+      forbiddenFields.add(Fields.cablewayInstallationNumber);
     }
-    if (StringUtils.isNotBlank(version.getCablewayType())) {
-      forbiddenFields.add(Fields.cablewayType);
+    if (StringUtils.isNotBlank(version.getCablewayInstallationType())) {
+      forbiddenFields.add(Fields.cablewayInstallationType);
     }
-    if (StringUtils.isNotBlank(version.getCablewayName())) {
-      forbiddenFields.add(Fields.cablewayName);
+    if (StringUtils.isNotBlank(version.getCablewayInstallationName())) {
+      forbiddenFields.add(Fields.cablewayInstallationName);
     }
     if (!forbiddenFields.isEmpty()) {
       throw new LineV3CablewayFieldNotAllowedException(forbiddenFields);

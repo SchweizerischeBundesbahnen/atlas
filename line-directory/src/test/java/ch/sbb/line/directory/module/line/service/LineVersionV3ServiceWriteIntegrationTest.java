@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.business.organisation.service.SharedBusinessOrganisationService;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.atlas.model.controller.IntegrationTest;
@@ -63,12 +64,12 @@ class LineVersionV3ServiceWriteIntegrationTest {
     List<LineVersionV3> stored = lineVersionV3Repository.findAllBySlnidOrderByValidFrom(created.getSlnid());
     assertThat(created.getSlnid()).matches("ch:1:slnid:\\d+");
     assertThat(stored)
-        .extracting(LineVersionV3::getStatus, LineVersionV3::getLineType, LineVersionV3::getReferencedLineSlnid)
-        .containsExactly(tuple(Status.VALIDATED, LineType.ORDERLY, null));
+        .extracting(LineVersionV3::getStatus, LineVersionV3::getLineCategory, LineVersionV3::getReferencedLineSlnid)
+        .containsExactly(tuple(Status.VALIDATED, LineCategory.ORDERLY, null));
   }
 
   @Test
-  void shouldStoreMemberWithReferencedLineSlnidAndWithoutParentResolvedFields() {
+  void shouldStoreMemberWithOwnNumberAndWithoutInheritedFields() {
     // Given
     LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
 
@@ -80,17 +81,16 @@ class LineVersionV3ServiceWriteIntegrationTest {
     assertThat(member.getSlnid()).matches("ch:1:slnid:\\d+").isNotEqualTo(parent.getSlnid());
     assertThat(stored)
         .extracting(LineVersionV3::getReferencedLineSlnid, LineVersionV3::getStatus, LineVersionV3::getNumber,
-            LineVersionV3::getSwissLineNumber, LineVersionV3::getOfferCategory, LineVersionV3::getConcessionType)
-        .containsExactly(tuple(parent.getSlnid(), Status.VALIDATED, null, null, null, null));
+            LineVersionV3::getOfferCategory, LineVersionV3::getSwissLineNumber, LineVersionV3::getTransportRight)
+        .containsExactly(tuple(parent.getSlnid(), Status.VALIDATED, "90.583", OfferCategory.B, null, null));
   }
 
   @Test
   void shouldRollBackCreateWhenAfterVersioningValidationFails() {
     // Given
-    LineVersionV3 tooLongTemporaryLine = newLine()
-        .lineType(LineType.TEMPORARY)
-        .concessionType(null)
-        .swissLineNumber(null)
+    LineVersionV3 parent = lineVersionV3Service.create(newLine().build());
+    LineVersionV3 tooLongTemporaryLine = memberBuilder(parent.getSlnid())
+        .lineCategory(LineCategory.TEMPORARY)
         .description("Rollback-Temporary")
         .validTo(VALID_FROM.plusDays(30))
         .build();
@@ -140,7 +140,7 @@ class LineVersionV3ServiceWriteIntegrationTest {
     LineVersionV3 edited = edited(member)
         .slnid(otherParent.getSlnid())
         .referencedLineSlnid(otherParent.getSlnid())
-        .lineType(LineType.CONCESSION)
+        .lineCategory(LineCategory.CONCESSION)
         .description("changed")
         .build();
 
@@ -149,9 +149,9 @@ class LineVersionV3ServiceWriteIntegrationTest {
 
     // Then
     assertThat(result)
-        .extracting(LineVersionV3::getSlnid, LineVersionV3::getReferencedLineSlnid, LineVersionV3::getLineType,
+        .extracting(LineVersionV3::getSlnid, LineVersionV3::getReferencedLineSlnid, LineVersionV3::getLineCategory,
             LineVersionV3::getDescription)
-        .containsExactly(tuple(member.getSlnid(), parent.getSlnid(), LineType.TECHNICAL, "changed"));
+        .containsExactly(tuple(member.getSlnid(), parent.getSlnid(), LineCategory.TECHNICAL, "changed"));
   }
 
   @Test
@@ -291,15 +291,16 @@ class LineVersionV3ServiceWriteIntegrationTest {
   }
 
   private static LineVersionV3 newMember(String parentSlnid) {
-    return LineVersionV3TestData.sublineBuilder()
+    return memberBuilder(parentSlnid).build();
+  }
+
+  private static LineVersionV3.LineVersionV3Builder<?, ?> memberBuilder(String parentSlnid) {
+    return LineVersionV3TestData.memberBuilder()
         .slnid(null)
         .status(null)
         .referencedLineSlnid(parentSlnid)
-        .number(null)
-        .offerCategory(null)
         .validFrom(VALID_FROM)
-        .validTo(VALID_TO)
-        .build();
+        .validTo(VALID_TO);
   }
 
   private static LineVersionV3.LineVersionV3Builder<?, ?> edited(LineVersionV3 current) {

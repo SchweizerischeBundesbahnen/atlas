@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.LineVersionV3Builder;
@@ -562,8 +562,8 @@ class LineV3ShorteningServiceTest {
         .id(1000L)
         .slnid(PARENT)
         .referencedLineSlnid("parentSlnid")
-        .lineType(LineType.ORDERLY)
-        .concessionType(ConcessionType.RIGHT_FREE_LINE)
+        .lineCategory(LineCategory.ORDERLY)
+        .transportRight(TransportRight.RIGHT_FREE_LINE)
         .number("number")
         .swissLineNumber("swissLineNumber")
         .offerCategory(OfferCategory.IC)
@@ -573,9 +573,9 @@ class LineV3ShorteningServiceTest {
         .comment("comment")
         .businessOrganisation("businessOrganisation")
         .financing(Financing.RPV)
-        .cablewayNumber("cablewayNumber")
-        .cablewayType("cablewayType")
-        .cablewayName("cablewayName")
+        .cablewayInstallationNumber("cablewayInstallationNumber")
+        .cablewayInstallationType("cablewayInstallationType")
+        .cablewayInstallationName("cablewayInstallationName")
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .validFrom(date(2000, 1, 1))
         .validTo(date(2010, 12, 31));
@@ -623,7 +623,7 @@ class LineV3ShorteningServiceTest {
   }
 
   private static LineVersionV3 member(String slnid, LocalDate validFrom, LocalDate validTo, String description) {
-    return LineVersionV3TestData.sublineBuilder()
+    return LineVersionV3TestData.memberBuilder()
         .id((long) (slnid + description).hashCode())
         .version(3)
         .slnid(slnid)

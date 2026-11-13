@@ -68,7 +68,7 @@ class LineObjectTypeSpecificationTest {
   @Test
   void shouldNotFilterWhenBothTypesAreRequested() {
     //when
-    new LineObjectTypeSpecification(List.of(LineObjectType.LINE, LineObjectType.SUBLINE))
+    new LineObjectTypeSpecification(List.of(LineObjectType.LINE, LineObjectType.MEMBER))
         .toPredicate(root, query, criteriaBuilder);
 
     //then
@@ -91,12 +91,12 @@ class LineObjectTypeSpecificationTest {
   }
 
   @Test
-  void shouldFilterOnNonNullReferenceForSubline() {
+  void shouldFilterOnNonNullReferenceForMember() {
     //given
     when(root.get(LineVersionV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
 
     //when
-    new LineObjectTypeSpecification(List.of(LineObjectType.SUBLINE)).toPredicate(root, query, criteriaBuilder);
+    new LineObjectTypeSpecification(List.of(LineObjectType.MEMBER)).toPredicate(root, query, criteriaBuilder);
 
     //then
     verify(criteriaBuilder).isNotNull(referencedLineSlnidPath);

@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 class LineV3EnumsTest {
 
   @Test
-  void shouldProvideConcessionTypeValues() {
+  void shouldProvideTransportRightValues() {
     //when && then
-    assertThat(ConcessionType.values()).containsExactly(ConcessionType.FEDERAL_ZONE_CONCESSION,
-        ConcessionType.CANTONALLY_APPROVED_LINE, ConcessionType.RIGHT_FREE_LINE, ConcessionType.FEDERALLY_LICENSED_LINE,
-        ConcessionType.FEDERALLY_APPROVED_LINE, ConcessionType.STATE_TREATY);
-    assertThat(ConcessionType.valueOf("STATE_TREATY")).isEqualTo(ConcessionType.STATE_TREATY);
+    assertThat(TransportRight.values()).containsExactly(TransportRight.FEDERAL_ZONE_CONCESSION,
+        TransportRight.CANTONALLY_APPROVED_LINE, TransportRight.RIGHT_FREE_LINE, TransportRight.FEDERALLY_LICENSED_LINE,
+        TransportRight.FEDERALLY_APPROVED_LINE, TransportRight.STATE_TREATY);
+    assertThat(TransportRight.valueOf("STATE_TREATY")).isEqualTo(TransportRight.STATE_TREATY);
   }
 
   @Test
@@ -36,16 +36,16 @@ class LineV3EnumsTest {
   @Test
   void shouldProvideLineObjectTypeValues() {
     //when && then
-    assertThat(LineObjectType.values()).containsExactly(LineObjectType.LINE, LineObjectType.SUBLINE);
-    assertThat(LineObjectType.valueOf("SUBLINE")).isEqualTo(LineObjectType.SUBLINE);
+    assertThat(LineObjectType.values()).containsExactly(LineObjectType.LINE, LineObjectType.MEMBER);
+    assertThat(LineObjectType.valueOf("MEMBER")).isEqualTo(LineObjectType.MEMBER);
   }
 
   @Test
-  void shouldProvideLineTypeValues() {
+  void shouldProvideLineCategoryValues() {
     //when && then
-    assertThat(LineType.values()).containsExactly(LineType.ORDERLY, LineType.DISPOSITION, LineType.TEMPORARY,
-        LineType.OPERATIONAL, LineType.TECHNICAL, LineType.CONCESSION, LineType.ZONE);
-    assertThat(LineType.valueOf("ZONE")).isEqualTo(LineType.ZONE);
+    assertThat(LineCategory.values()).containsExactly(LineCategory.ORDERLY, LineCategory.DISPOSITION, LineCategory.TEMPORARY,
+        LineCategory.OPERATIONAL, LineCategory.TECHNICAL, LineCategory.CONCESSION, LineCategory.ZONE);
+    assertThat(LineCategory.valueOf("ZONE")).isEqualTo(LineCategory.ZONE);
   }
 
 }
