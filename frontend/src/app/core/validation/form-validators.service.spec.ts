@@ -45,6 +45,26 @@ describe('FormValidators', () => {
     });
   });
 
+  describe('requiredBoolean', () => {
+    const createBooleanField = (initialValue: boolean | null) =>
+      TestBed.runInInjectionContext(() => {
+        const model = signal<{ value: boolean | null }>({ value: initialValue });
+        const testForm = form(model, (schemaPath) => formValidators.requiredBoolean(schemaPath.value));
+        return testForm.value;
+      });
+
+    it.each([true, false])('should be valid when answered with %s', (value) => {
+      expect(createBooleanField(value)().valid()).toBe(true);
+    });
+
+    it('should be invalid and expose the translated message when unanswered', () => {
+      const field = createBooleanField(null);
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe('VALIDATION.REQUIRED');
+    });
+  });
+
   describe('maxLength', () => {
     it('should be valid when the value is within the allowed length', () => {
       const field = createStringField('12345', (path) => formValidators.maxLength(path, 5));

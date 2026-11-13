@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AtlasButtonComponent } from '../../../../core/components/button/atlas-button.component';
@@ -18,14 +18,7 @@ export interface AddToDossierData extends DialogData {
 @Component({
   selector: 'atlas-statement-select-dialog',
   templateUrl: './add-to-dossier-dialog.component.html',
-  imports: [
-    MatDialogClose,
-    ReactiveFormsModule,
-    MatDialogActions,
-    TranslatePipe,
-    AtlasButtonComponent,
-    DossierSelectComponent,
-  ],
+  imports: [MatDialogClose, MatDialogActions, TranslatePipe, AtlasButtonComponent, DossierSelectComponent],
   providers: [TranslatePipe],
 })
 export class AddToDossierDialogComponent {
@@ -36,13 +29,18 @@ export class AddToDossierDialogComponent {
   readonly data = inject<AddToDossierData>(MAT_DIALOG_DATA);
   readonly addableDossierStates = DOSSIER_EDITABLE_STATES;
 
-  form = new FormGroup({
-    dossier: new FormControl(),
-  });
+  readonly formModel = signal<{ dossier: TthDossier | null }>({ dossier: null });
+  readonly form = form(this.formModel);
 
   confirm() {
-    const updatedDossier: TthDossier = this.form.controls.dossier.value;
-    updatedDossier.statementIds.push(this.data.statement.id!);
+    const dossier = this.formModel().dossier;
+    if (!dossier) {
+      return;
+    }
+    const updatedDossier: TthDossier = {
+      ...dossier,
+      statementIds: [...dossier.statementIds, this.data.statement.id!],
+    };
 
     this.dossierInternalService.updateDossier(updatedDossier).subscribe(() => {
       this.notificationService.success('TTH.DOSSIER.NOTIFICATION.EDIT_SUCCESS');

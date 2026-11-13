@@ -1,12 +1,10 @@
-<atlas-form-search-select
+<atlas-search-select
   (changeTrigger)="selectionChange.emit($event)"
   (searchTrigger)="search($event)"
-  [controlName]="controlName()"
-  [formGroup]="form()"
-  [items$]="searchResults$"
-  [bindValueInp]="bindValue()"
+  [field]="field()"
+  [items]="searchResults()"
 >
   <ng-template #labelOptionTemplates let-item>
     {{ item | dossierSelectFormat }}
   </ng-template>
-</atlas-form-search-select>
+</atlas-search-select>

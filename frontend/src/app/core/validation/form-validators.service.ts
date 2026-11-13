@@ -13,6 +13,15 @@ export class FormValidators {
     return required(path, { message: () => this.translateService.instant('VALIDATION.REQUIRED') });
   }
 
+  // Angular's required treats false as empty, so yes/no choices only fail when unanswered
+  public requiredBoolean(path: SchemaPath<boolean | null>) {
+    return validate(path, ({ value }) =>
+      value() === null || value() === undefined
+        ? { kind: 'required', message: this.translateService.instant('VALIDATION.REQUIRED') }
+        : null
+    );
+  }
+
   public maxLength(path: SchemaPath<string>, maxLength: number) {
     return validate(path, ({ value }) => {
       if (value()?.length > maxLength) {

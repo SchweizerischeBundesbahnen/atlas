@@ -1,10 +1,11 @@
-import { Component, inject, input, OnInit, output } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Observable, of } from 'rxjs';
-import { SearchSelectComponent } from '../../../../../core/form-components/search-select/search-select.component';
+import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Field } from '@angular/forms/signals';
+import { Subject, switchMap } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { AtlasSearchSelectComponent } from '@atlas/form';
 import { TthDossier } from '../../../../../api/model/tthDossier';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
-import { map } from 'rxjs/operators';
 import { DossierSelectFormatPipe } from './dossier-select-format.pipe';
 import { SwissCanton } from '../../../../../api';
 import { DossierStatus } from '../../../../../api/model/dossierStatus';
@@ -12,33 +13,42 @@ import { DossierStatus } from '../../../../../api/model/dossierStatus';
 @Component({
   selector: 'atlas-dossier-select',
   templateUrl: './dossier-select.component.html',
-  imports: [SearchSelectComponent, ReactiveFormsModule, DossierSelectFormatPipe],
+  imports: [AtlasSearchSelectComponent, DossierSelectFormatPipe],
 })
-export class DossierSelectComponent implements OnInit {
+export class DossierSelectComponent {
   private readonly dossierInternalService = inject(DossierInternalService);
 
-  readonly form = input.required<FormGroup>();
-
-  readonly controlName = input<string>('dossier');
+  readonly field = input.required<Field<TthDossier | null>>();
   readonly canton = input<SwissCanton>();
   readonly year = input<number>();
   readonly statusRestriction = input<DossierStatus[]>();
-  readonly bindValue = input<string>('');
 
-  readonly selectionChange = output<TthDossier>();
-  searchResults$: Observable<TthDossier[]> = of([]);
+  readonly selectionChange = output<TthDossier | null>();
+  readonly searchResults = signal<TthDossier[]>([]);
 
-  ngOnInit() {
-    const initialValue = this.form().controls[this.controlName()]?.value;
-    this.search(initialValue);
+  private readonly searchQuery = new Subject<string>();
+
+  constructor() {
+    this.searchQuery
+      .pipe(
+        switchMap((searchQuery) =>
+          this.dossierInternalService.getOverview(
+            this.year(),
+            this.canton(),
+            undefined,
+            [searchQuery],
+            this.statusRestriction()
+          )
+        ),
+        map((response) => response.objects ?? []),
+        takeUntilDestroyed(inject(DestroyRef))
+      )
+      .subscribe((dossiers) => this.searchResults.set(dossiers));
   }
 
   search(searchQuery: string): void {
-    if (!searchQuery) {
-      return;
+    if (searchQuery) {
+      this.searchQuery.next(searchQuery);
     }
-    this.searchResults$ = this.dossierInternalService
-      .getOverview(this.year(), this.canton(), undefined, [searchQuery], this.statusRestriction())
-      .pipe(map((response) => response.objects ?? []));
   }
 }

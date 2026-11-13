@@ -1,13 +1,14 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Injector, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { DossierSelectComponent } from './dossier-select.component';
-import { firstValueFrom, of } from 'rxjs';
-import { FormControl, FormGroup } from '@angular/forms';
+import { of } from 'rxjs';
+import { form } from '@angular/forms/signals';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
 import { ContainerTthDossier } from '../../../../../api/model/containerTthDossier';
 import { SwissCanton } from '../../../../../api';
 import { DossierStatus } from '../../../../../api/model/dossierStatus';
+import { TthDossier } from '../../../../../api/model/tthDossier';
 import { translateServiceProvider } from '../../../../../app.testing.mocks';
 
 describe('DossierSelectComponent', () => {
@@ -35,16 +36,14 @@ describe('DossierSelectComponent', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('canton', SwissCanton.Bern);
     fixture.componentRef.setInput('statusRestriction', [DossierStatus.Added]);
-    fixture.componentRef.setInput(
-      'form',
-      new FormGroup({
-        dossier: new FormControl(),
-      })
-    );
+    const dossierForm = form(signal<{ dossier: TthDossier | null }>({ dossier: null }), {
+      injector: TestBed.inject(Injector),
+    });
+    fixture.componentRef.setInput('field', dossierForm.dossier);
     fixture.detectChanges();
   });
 
-  it('should search for dossier', async () => {
+  it('should search for dossier', () => {
     const searchResult: ContainerTthDossier = {
       objects: [
         {
@@ -69,7 +68,6 @@ describe('DossierSelectComponent', () => {
       ['testQuery'],
       [DossierStatus.Added]
     );
-    const val = await firstValueFrom(component.searchResults$);
-    expect(val).toEqual(searchResult.objects!);
+    expect(component.searchResults()).toEqual(searchResult.objects!);
   });
 });
