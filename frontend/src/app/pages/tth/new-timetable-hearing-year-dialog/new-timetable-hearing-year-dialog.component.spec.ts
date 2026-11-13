@@ -8,11 +8,6 @@ import { NewTimetableHearingYearDialogComponent } from './new-timetable-hearing-
 import { TimetableHearingYear } from '../../../api';
 import moment from 'moment/moment';
 import { of } from 'rxjs';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
-import { MockAtlasFieldErrorComponent } from '../../../app.testing.mocks';
-import { AtlasSpacerComponent } from '../../../core/components/spacer/atlas-spacer.component';
-import { DateRangeComponent } from '../../../core/form-components/date-range/date-range.component';
-import { AtlasDateIconComponent, AtlasInfoIconComponent, AtlasLabelFieldComponent } from '@atlas/form';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
 import { NotificationService } from '../../../core/notification/notification.service';
@@ -65,18 +60,7 @@ describe('NewTimetableHearingYearDialogComponent', () => {
   beforeEach(() => {
     mockTimetableHearingYearsService.getHearingYears.mockReturnValue(of(getTimetableHearingYears()));
     TestBed.configureTestingModule({
-      imports: [
-        AppTestingModule,
-        NewTimetableHearingYearDialogComponent,
-        DateRangeComponent,
-        AtlasDateIconComponent,
-        AtlasInfoIconComponent,
-        AtlasLabelFieldComponent,
-        AtlasInfoIconComponent,
-        SelectComponent,
-        AtlasSpacerComponent,
-        MockAtlasFieldErrorComponent,
-      ],
+      imports: [AppTestingModule, NewTimetableHearingYearDialogComponent],
       providers: [
         provideZonelessChangeDetection(),
         { provide: MAT_DIALOG_DATA, useValue: { title: 'Title' } },
@@ -108,7 +92,7 @@ describe('NewTimetableHearingYearDialogComponent', () => {
     const dropdownSelect = fixture.debugElement.query(By.css('mat-select'));
     expect(dropdownSelect.nativeElement).toBeTruthy();
 
-    const formDateRange = fixture.debugElement.query(By.css('atlas-form-date-range'));
+    const formDateRange = fixture.debugElement.query(By.css('atlas-date-range'));
     expect(formDateRange.nativeElement).toBeTruthy();
 
     const matDialogActions = fixture.debugElement.query(By.css('mat-dialog-actions'));
@@ -143,7 +127,7 @@ describe('NewTimetableHearingYearDialogComponent', () => {
       currentYear + 7,
       currentYear + 8,
     ]);
-    expect(newTimetableHearingYearDialogComponent.defaultYearSelection()).toEqual(currentYear + 4);
+    expect(newTimetableHearingYearDialogComponent.formModel().timetableYear).toEqual(currentYear + 4);
   });
 
   it('should get active year', () => {
@@ -183,5 +167,37 @@ describe('NewTimetableHearingYearDialogComponent', () => {
       currentYear + 7,
       currentYear + 8,
     ]);
+  });
+
+  it('should require hearing dates in the year before the timetable year', () => {
+    newTimetableHearingYearDialogComponent.formModel.set({
+      timetableYear: 2024,
+      validFrom: moment('01.06.2022', 'DD.MM.YYYY'),
+      validTo: moment('30.06.2022', 'DD.MM.YYYY'),
+    });
+
+    const form = newTimetableHearingYearDialogComponent.form;
+    expect(
+      form
+        .validFrom()
+        .errors()
+        .map((error) => error.kind)
+    ).toEqual(['oneYearBefore']);
+    expect(
+      form
+        .validTo()
+        .errors()
+        .map((error) => error.kind)
+    ).toEqual(['oneYearBefore']);
+  });
+
+  it('should accept hearing dates in the year before the timetable year', () => {
+    newTimetableHearingYearDialogComponent.formModel.set({
+      timetableYear: 2023,
+      validFrom: moment('01.06.2022', 'DD.MM.YYYY'),
+      validTo: moment('30.06.2022', 'DD.MM.YYYY'),
+    });
+
+    expect(newTimetableHearingYearDialogComponent.form().valid()).toBe(true);
   });
 });
