@@ -1,7 +1,8 @@
 <atlas-base-change-dialog
   (changeEvent)="onClick()"
   [dialogRef]="dialogRef"
-  [formGroup]="formGroup"
-  controlName="internalComment"
-  maxChars="5000"
+  [commentField]="changeStatusForm.internalComment"
+  [dirty]="changeStatusForm().dirty()"
+  fieldName="internalComment"
+  [maxChars]="maxChars"
 />

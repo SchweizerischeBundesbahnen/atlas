@@ -74,13 +74,23 @@ describe('TthChangeCantonDialogComponent', () => {
     fixture = TestBed.createComponent(TthChangeCantonDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    vi.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should not update hearing statement without canton', () => {
+    //when
+    component.onClick();
+    //then
+    expect(mockTimetableHearingStatementsService.updateHearingCanton).not.toHaveBeenCalled();
+  });
+
   it('should update hearing statement', () => {
+    //given
+    component.formModel.update((model) => ({ ...model, swissCanton: SwissCanton.Bern }));
     //when
     component.onClick();
     //then

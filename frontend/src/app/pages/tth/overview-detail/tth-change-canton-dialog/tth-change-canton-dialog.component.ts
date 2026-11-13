@@ -1,61 +1,64 @@
-import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { AtlasFieldLengthValidator } from '../../../../core/validation/field-lengths/atlas-field-length-validator';
-import { Subject } from 'rxjs';
+import { Component, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { NgOptimizedImage } from '@angular/common';
+import { form } from '@angular/forms/signals';
+import { AtlasSelectComponent } from '@atlas/form';
 import { NotificationService } from '../../../../core/notification/notification.service';
-import { TthChangeCantonFormGroup } from './model/tth-change-canton-form-group';
 import { ChangeCantonData } from './model/change-canton-data';
-import { takeUntil } from 'rxjs/operators';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { BaseChangeDialogComponent } from '../base-change-dialog/base-change-dialog.component';
 import { Cantons } from '../../../../core/cantons/Cantons';
-import { SelectComponent } from '../../../../core/form-components/select/select.component';
-import { NgOptimizedImage } from '@angular/common';
-import { Canton } from '../../../../core/cantons/Canton';
-import { ValidationService } from '../../../../core/validation/validation.service';
+import { SwissCanton } from '../../../../api';
+import { FormValidators } from '../../../../core/validation/form-validators.service';
+
+export const CANTON_CHANGE_COMMENT_MAX_LENGTH = 280;
+
+interface ChangeCantonFormModel {
+  cantonChangeComment: string;
+  swissCanton: SwissCanton | null;
+}
 
 @Component({
   selector: 'atlas-tth-change-canton-dialog',
   templateUrl: './tth-change-canton-dialog.component.html',
-  imports: [BaseChangeDialogComponent, ReactiveFormsModule, SelectComponent, NgOptimizedImage],
+  imports: [BaseChangeDialogComponent, AtlasSelectComponent, NgOptimizedImage],
 })
 export class TthChangeCantonDialogComponent {
   protected readonly dialogRef = inject(MatDialogRef<TthChangeCantonDialogComponent>);
   private readonly data: ChangeCantonData = inject(MAT_DIALOG_DATA);
   private readonly notificationService = inject(NotificationService);
   private readonly timetableHearingStatementsServiceV2 = inject(TimetableHearingStatementInternalService);
+  private readonly formValidators = inject(FormValidators);
 
-  readonly formGroup = new FormGroup<TthChangeCantonFormGroup>({
-    cantonChangeComment: new FormControl('', [AtlasFieldLengthValidator.length_280]),
-    swissCanton: new FormControl(this.data.swissCanton),
+  protected readonly maxChars = String(CANTON_CHANGE_COMMENT_MAX_LENGTH);
+  readonly formModel = signal<ChangeCantonFormModel>({
+    cantonChangeComment: '',
+    swissCanton: this.data.swissCanton ?? null,
+  });
+  readonly changeCantonForm = form(this.formModel, (schemaPath) => {
+    this.formValidators.maxLength(schemaPath.cantonChangeComment, CANTON_CHANGE_COMMENT_MAX_LENGTH);
+    this.formValidators.required(schemaPath.swissCanton);
   });
   readonly showSwissCantonDropdown = !!this.data.swissCanton;
 
-  readonly CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS = Cantons.cantons;
-  readonly extractEnumCanton = (option: Canton) => option.enumCanton;
-  readonly extractShort = (option: Canton) => option.short;
-
-  private readonly ngUnsubscribe = new Subject<void>();
+  readonly CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS: SwissCanton[] = Cantons.cantons.map((canton) => canton.enumCanton!);
+  readonly cantonShort = (swissCanton: SwissCanton) => Cantons.fromSwissCanton(swissCanton)!.short;
 
   onClick() {
-    let comment: string | undefined;
-    ValidationService.validateForm(this.formGroup);
-    if (this.formGroup.valid) {
-      if (this.formGroup.controls['cantonChangeComment'].value) {
-        comment = this.formGroup.controls['cantonChangeComment'].value;
-      }
-      this.timetableHearingStatementsServiceV2
-        .updateHearingCanton({
-          ids: this.data.tths.map((value) => Number(value.id)),
-          comment: comment,
-          swissCanton: this.formGroup.controls.swissCanton.value!,
-        })
-        .pipe(takeUntil(this.ngUnsubscribe))
-        .subscribe(() => {
-          this.notificationService.success('TTH.NOTIFICATION.CANTON_CHANGE.SUCCESS');
-          this.dialogRef.close(true);
-        });
+    this.changeCantonForm().markAsTouched();
+    if (this.changeCantonForm().invalid()) {
+      return;
     }
+    const { cantonChangeComment, swissCanton } = this.formModel();
+    this.timetableHearingStatementsServiceV2
+      .updateHearingCanton({
+        ids: this.data.tths.map((value) => Number(value.id)),
+        comment: cantonChangeComment || undefined,
+        swissCanton: swissCanton!,
+      })
+      .subscribe(() => {
+        this.notificationService.success('TTH.NOTIFICATION.CANTON_CHANGE.SUCCESS');
+        this.dialogRef.close(true);
+      });
   }
 }

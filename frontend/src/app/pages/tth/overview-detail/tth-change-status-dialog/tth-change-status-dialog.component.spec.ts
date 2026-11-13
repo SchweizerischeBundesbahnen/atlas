@@ -110,7 +110,7 @@ describe('TthChangeStatusDialogComponent', () => {
 
     const baseDialog = fixture.debugElement.query(By.css('atlas-base-change-dialog'));
     expect(baseDialog).not.toBeNull();
-    expect(baseDialog.attributes['controlName']).toBe('internalComment');
-    expect(baseDialog.attributes['maxChars']).toBe('5000');
+    expect(baseDialog.attributes['fieldName']).toBe('internalComment');
+    expect((baseDialog.componentInstance as BaseChangeDialogComponent).maxChars()).toBe('5000');
   });
 });
