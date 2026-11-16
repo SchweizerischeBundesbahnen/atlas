@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input, output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output, untracked, ViewChild } from '@angular/core';
 import { DateService } from '../../date/date.service';
 import { TableColumn } from '../table/table-column';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
@@ -47,16 +47,9 @@ export class RelationComponent<RECORD_TYPE> {
   @ViewChild(MatTable) table!: MatTable<any>;
   @ViewChild(MatSort) matSort!: MatSort;
 
-  @Input() set records(value: RECORD_TYPE[] | null) {
-    this._records = value ?? [];
-    if (this.matSort?.active && this.matSort.direction) {
-      this.sortChanged({
-        active: this.matSort.active,
-        direction: this.matSort.direction,
-      });
-    }
-  }
-
+  readonly records = input<RECORD_TYPE[], RECORD_TYPE[] | null>([], {
+    transform: (value) => value ?? [],
+  });
   readonly titleTranslationKey = input('');
   readonly relationEditable = input(true);
   readonly editable = input(false);
@@ -73,7 +66,19 @@ export class RelationComponent<RECORD_TYPE> {
   readonly editModeChanged = output<void>();
   readonly selectedIndexChanged = output<number>();
 
-  _records: RECORD_TYPE[] = [];
+  constructor() {
+    effect(() => {
+      this.records();
+      untracked(() => {
+        if (this.matSort?.active && this.matSort.direction) {
+          this.sortChanged({
+            active: this.matSort.active,
+            direction: this.matSort.direction,
+          });
+        }
+      });
+    });
+  }
 
   columnValues(): string[] {
     return this.tableColumns().map((item) => item.columnDef!);
@@ -96,12 +101,12 @@ export class RelationComponent<RECORD_TYPE> {
   }
 
   isRowSelected(row: RECORD_TYPE): boolean {
-    return this.selectedIndex() === this._records.indexOf(row);
+    return this.selectedIndex() === this.records().indexOf(row);
   }
 
   selectRecord(record: RECORD_TYPE): void {
     if (this.editable()) {
-      this.selectedIndexChanged.emit(this._records.indexOf(record));
+      this.selectedIndexChanged.emit(this.records().indexOf(record));
     }
   }
 
@@ -109,7 +114,7 @@ export class RelationComponent<RECORD_TYPE> {
     const valuePathToSort = this.getValuePathFromColumnName(sort.active);
     const nestedPath = valuePathToSort.split('.');
 
-    this._records.sort((a, b) => {
+    this.records().sort((a, b) => {
       let i = 0;
       while (i < nestedPath.length) {
         a = (a as any)[nestedPath[i]];

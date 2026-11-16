@@ -7,7 +7,7 @@
 <div class="table-form-container">
   <table
     (matSortChange)="sortChanged($event)"
-    [dataSource]="_records"
+    [dataSource]="records()"
     [ngClass]="{ admin: editable() }"
     aria-describedby="relation-table"
     class="atlas-table"
