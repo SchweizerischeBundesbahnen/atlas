@@ -16,6 +16,8 @@ export interface SelectOptionGroup {
 
 type SelectFieldType<TYPE> = TYPE | TYPE[] | null;
 
+/* The difference from this atlas-select component to the other from
+the core folder is that this one is using signals instead of reactive forms. */
 @Component({
   selector: 'atlas-select',
   templateUrl: './atlas-select.component.html',
