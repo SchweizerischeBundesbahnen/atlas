@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import {
   SPECIAL_DECISION_TYPES,
@@ -6,7 +6,6 @@ import {
   StopPointWorkflowDetailFormGroupBuilder,
 } from './stop-point-workflow-detail-form-group';
 import { Router } from '@angular/router';
-import { SloidHelper } from '../../../../../core/util/sloidHelper';
 import { LinkComponent } from '../../../../../core/form-components/link/link.component';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
@@ -25,14 +24,7 @@ import {
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { AtlasCharsetsValidator } from '../../../../../core/validation/charsets/atlas-charsets-validator';
 import { AtlasFieldLengthValidator } from '../../../../../core/validation/field-lengths/atlas-field-length-validator';
-import {
-  Country,
-  ReadServicePointVersion,
-  ReadStopPointWorkflow,
-  Status,
-  StopPointPerson,
-  WorkflowStatus,
-} from '../../../../../api';
+import { ReadServicePointVersion, ReadStopPointWorkflow, StopPointPerson, WorkflowStatus } from '../../../../../api';
 import { Pages } from '../../../../pages';
 
 @Component({
@@ -63,7 +55,7 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   readonly WorkflowStatus = WorkflowStatus;
   readonly emailValidator = [AtlasCharsetsValidator.email, AtlasFieldLengthValidator.length_100];
 
-  readonly stopPoint = input.required<ReadServicePointVersion | undefined>();
+  readonly stopPoint = input.required<ReadServicePointVersion>();
 
   readonly oldDesignation = input<string>();
 
@@ -71,38 +63,12 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
 
   readonly currentWorkflow = input<ReadStopPointWorkflow>();
 
-  readonly effectiveStopPoint = computed(() => {
-    const stopPoint = this.stopPoint();
-    if (stopPoint) {
-      return stopPoint;
-    }
-    const currentWorkflow = this.currentWorkflow();
-    if (currentWorkflow) {
-      return {
-        sloid: currentWorkflow.sloid,
-        businessOrganisation: currentWorkflow.sboid!,
-        validFrom: currentWorkflow.versionValidFrom!,
-        validTo: currentWorkflow.versionValidTo!,
-        designationOfficial: currentWorkflow.designationOfficial!,
-        country: Country.Switzerland,
-        status: Status.InReview,
-        number: {
-          number: SloidHelper.servicePointSloidToNumber(currentWorkflow.sloid),
-          checkDigit: 1,
-          numberShort: 1,
-          uicCountryCode: 85,
-        },
-      } satisfies ReadServicePointVersion;
-    }
-    return undefined;
-  });
-
   specialDecision?: StopPointPerson;
 
   ngOnInit() {
     const currentWorkflow = this.currentWorkflow();
     if (!currentWorkflow) {
-      this.stopPointWorkflowService.getExaminants(this.effectiveStopPoint()!.id!).subscribe({
+      this.stopPointWorkflowService.getExaminants(this.stopPoint().id!).subscribe({
         next: (defaultExaminants: StopPointPerson[]) => {
           defaultExaminants.forEach((examinant) => {
             this.form().controls.examinants.push(
@@ -126,7 +92,7 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   }
 
   goToSwissTopo() {
-    const stopPoint = this.effectiveStopPoint()!;
+    const stopPoint = this.stopPoint();
     const n = stopPoint.servicePointGeolocation!.lv95.north;
     const e = stopPoint.servicePointGeolocation!.lv95.east;
     window.open(
@@ -136,11 +102,11 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   }
 
   goToAtlasStopPoint() {
-    const stopPoint = this.effectiveStopPoint();
+    const stopPoint = this.stopPoint();
     const url = this.router.serializeUrl(
-      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, stopPoint?.number.number], {
+      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, stopPoint.number.number], {
         queryParams: {
-          id: stopPoint?.id,
+          id: stopPoint.id,
         },
       })
     );

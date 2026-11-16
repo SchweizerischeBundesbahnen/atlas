@@ -24,6 +24,8 @@ import { StopPointWorkflowDetailFormGroupBuilder } from './detail-form/stop-poin
 import { StopPointWorkflowService } from '../../../../api/service/workflow/stop-point-workflow.service';
 import { translateServiceProvider } from '../../../../app.testing.mocks';
 import { BoSelectionDisplayPipe } from '../../../../core/pipe/bo-selection-display.pipe';
+import { By } from '@angular/platform-browser';
+import { StopPointWorkflowDetailFormComponent } from './detail-form/stop-point-workflow-detail-form.component';
 
 describe('StopPointWorkflowDetailComponent', () => {
   const workflow: ReadStopPointWorkflow = {
@@ -54,6 +56,7 @@ describe('StopPointWorkflowDetailComponent', () => {
   let dialogServiceSpy: Mocked<Pick<DialogService, 'openWithoutResult' | 'openDialogDataWithConfirmationResult'>>;
 
   beforeEach(() => {
+    activatedRoute.snapshot.data.workflow = workflowData;
     dialogSpy = {
       open: vi.fn(),
     };
@@ -93,6 +96,47 @@ describe('StopPointWorkflowDetailComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should pass the matching service point version to the form', () => {
+    const detailForm = fixture.debugElement.query(By.directive(StopPointWorkflowDetailFormComponent))
+      .componentInstance as StopPointWorkflowDetailFormComponent;
+
+    expect(detailForm.stopPoint()).toBe(BERN_WYLEREGG);
+  });
+
+  it('should provide and refresh a workflow-derived stop point when the version is missing', () => {
+    const currentWorkflow: ReadStopPointWorkflow = {
+      ...workflow,
+      versionId: 2000,
+      designationOfficial: 'Workflow stop point',
+      sboid: BERN_WYLEREGG.businessOrganisation,
+      versionValidFrom: BERN_WYLEREGG.validFrom,
+      versionValidTo: BERN_WYLEREGG.validTo,
+    };
+    activatedRoute.snapshot.data.workflow = { ...workflowData, workflow: currentWorkflow };
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const detailForm = fixture.debugElement.query(By.directive(StopPointWorkflowDetailFormComponent))
+      .componentInstance as StopPointWorkflowDetailFormComponent;
+    expect(detailForm.stopPoint()).toEqual({
+      sloid: currentWorkflow.sloid,
+      designationOfficial: currentWorkflow.designationOfficial,
+      businessOrganisation: currentWorkflow.sboid,
+      validFrom: currentWorkflow.versionValidFrom,
+      validTo: currentWorkflow.versionValidTo,
+      country: Country.Switzerland,
+      status: Status.InReview,
+      number: { number: 8508000, checkDigit: 1, numberShort: 1, uicCountryCode: 85 },
+    });
+
+    const updatedWorkflow = { ...currentWorkflow, designationOfficial: 'Updated stop point' };
+    spWfServiceSpy.editStopPointWorkflow.mockReturnValue(of(updatedWorkflow));
+    component.update(currentWorkflow.id!, { designationOfficial: updatedWorkflow.designationOfficial });
+    fixture.detectChanges();
+
+    expect(detailForm.stopPoint().designationOfficial).toBe('Updated stop point');
   });
 
   it('should calculate old designation if version before was validated', () => {
