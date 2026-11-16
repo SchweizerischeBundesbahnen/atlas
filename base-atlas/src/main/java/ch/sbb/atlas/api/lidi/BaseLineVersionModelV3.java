@@ -3,9 +3,9 @@ package ch.sbb.atlas.api.lidi;
 import ch.sbb.atlas.api.AtlasCharacterSetsRegex;
 import ch.sbb.atlas.api.AtlasFieldLengths;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.validation.DatesValidator;
 import ch.sbb.atlas.validation.TrimmedNotBlank;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -44,7 +44,7 @@ public abstract class BaseLineVersionModelV3 implements DatesValidator {
   @Pattern(regexp = AtlasCharacterSetsRegex.ISO_8859_1)
   private String number;
 
-  @Schema(description = "Linienkurznummer - optional transitional field for the Info+ successor system", example = "61")
+  @Schema(description = "Linienkurznummer - optional field", example = "61")
   @Size(min = 1, max = AtlasFieldLengths.LENGTH_10)
   @Pattern(regexp = AtlasCharacterSetsRegex.ISO_8859_1)
   private String shortNumber;
