@@ -134,6 +134,19 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "zoneless": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "polyfills": ["src/polyfills.zoneless.ts"],
+              "fileReplacements": [
+                {
+                  "replace": "src/change-detection.ts",
+                  "with": "src/change-detection.zoneless.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -146,6 +159,9 @@
             },
             "development": {
               "buildTarget": "atlas-frontend:build:development"
+            },
+            "zoneless": {
+              "buildTarget": "atlas-frontend:build:zoneless"
             }
           },
           "defaultConfiguration": "development"
@@ -196,6 +212,12 @@
           "configurations": {
             "production": {
               "devServerTarget": "atlas-frontend:serve:production"
+            },
+            "zoneless": {
+              "devServerTarget": "atlas-frontend:serve:zoneless",
+              "env": {
+                "FAIL_ON_NG0100": true
+              }
             }
           }
         },

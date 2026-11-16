@@ -2,6 +2,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:zoneless": "ng serve --configuration zoneless",
     "build": "ng build",
     "build-prod": "ng run atlas-frontend:ngsscbuild:production",
     "docker": "sh ./prepare-docker.sh",
@@ -12,12 +13,14 @@
     "test-debug:form": "ng test form --watch=true",
     "test:atlas-frontend": "ng test atlas-frontend",
     "test-debug:atlas-frontend": "ng test atlas-frontend --watch=true",
-    "lint": "ng lint",
+    "lint": "ng lint && npm run check:zoneless",
+    "check:zoneless": "node scripts/check-zoneless.mjs",
     "format": "prettier --write {src,cypress}/**/*.{ts,html}",
     "e2e": "ng e2e",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run --browser chromium",
     "cypress:run-local": "cypress run --browser electron",
+    "e2e:tth-zoneless": "ng run atlas-frontend:cypress-run:zoneless --spec \"cypress/e2e/tth/**/*.cy.ts\"",
     "cypress:open-e2e-release": "cypress open --config specPattern=cypress/release/**/*.cy.ts",
     "cypress:run-e2e-release": "cypress run --browser chromium --config specPattern=cypress/release/**/*.cy.ts",
     "generate-api": "openapi-generator-cli generate -g typescript-angular -i ../apim-configuration/build/resources/main/local/spec.yaml -o src/app/api --type-mappings=date=Date --additional-properties apiModulePrefix=Atlas --global-property models,skipFormModel=false"
