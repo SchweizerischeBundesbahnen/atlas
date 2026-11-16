@@ -3,7 +3,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormControlDirective, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatSelect } from '@angular/material/select';
-import { Component, inputBinding, signal } from '@angular/core';
+import { Component, inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { SelectComponent, SelectOptionGroup } from './select.component';
 import { translateServiceProvider } from '../../../app.testing.mocks';
@@ -36,6 +36,8 @@ describe('SelectComponent', () => {
   let overlayContainer: OverlayContainer;
   let overlayContainerElement: HTMLElement;
 
+  let formGroupInput: ReturnType<typeof signal<FormGroup>>;
+  let controlNameInput: ReturnType<typeof signal<string | null>>;
   let controlInput: ReturnType<typeof signal<FormControl | undefined>>;
   let optionsInput: ReturnType<typeof signal<string[]>>;
   let optionsGroupInput: ReturnType<typeof signal<SelectOptionGroup<GroupedOption, number, 'items'> | undefined>>;
@@ -48,13 +50,19 @@ describe('SelectComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [translateServiceProvider],
+      providers: [provideZonelessChangeDetection(), translateServiceProvider],
     });
 
     const controlInputName: keyof SelectComponent<unknown> = 'control';
     const optionsInputName: keyof SelectComponent<unknown> = 'options';
     const multipleInputName: keyof SelectComponent<unknown> = 'multiple';
 
+    formGroupInput = signal(
+      new FormGroup({
+        testControl: new FormControl(null),
+      })
+    );
+    controlNameInput = signal<string | null>('testControl');
     controlInput = signal(new FormControl(null));
     optionsInput = signal(['selectedValueOne', 'selectedValueTwo']);
     optionsGroupInput = signal(undefined);
@@ -67,6 +75,8 @@ describe('SelectComponent', () => {
 
     fixture = TestBed.createComponent(SelectComponent, {
       bindings: [
+        inputBinding('formGroup', formGroupInput),
+        inputBinding('controlName', controlNameInput),
         inputBinding(controlInputName, controlInput),
         inputBinding(optionsInputName, optionsInput),
         inputBinding('optionsGroup', optionsGroupInput),
@@ -141,6 +151,7 @@ describe('SelectComponent', () => {
     beforeEach(() => {
       if (mode === 'standalone') {
         controlInput.set(undefined);
+        controlNameInput.set(null);
       }
     });
 
@@ -403,5 +414,65 @@ describe('SelectComponent', () => {
     form.disable();
     hostFixture.detectChanges();
     expect(select.disabled).toBe(true);
+  });
+
+  const isSelectDisabled = () =>
+    fixture.debugElement.query(By.css('mat-select')).nativeElement.classList.contains('mat-mdc-select-disabled');
+
+  it('should render the disabled state of the given reactive control', async () => {
+    controlInput.set(undefined);
+    controlNameInput.set('testControl');
+    await fixture.whenStable();
+    expect(isSelectDisabled()).toBe(false);
+
+    formGroupInput().controls['testControl'].disable();
+    await fixture.whenStable();
+    expect(isSelectDisabled()).toBe(true);
+
+    formGroupInput().controls['testControl'].enable();
+    await fixture.whenStable();
+    expect(isSelectDisabled()).toBe(false);
+  });
+
+  describe('without formGroup', () => {
+    let disabledInput: ReturnType<typeof signal<boolean>>;
+    let valueInput: ReturnType<typeof signal<string | undefined>>;
+
+    beforeEach(() => {
+      const optionsInputName: keyof SelectComponent<unknown> = 'options';
+      const disabledInputName: keyof SelectComponent<unknown> = 'disabled';
+      const valueInputName: keyof SelectComponent<unknown> = 'value';
+      disabledInput = signal(false);
+      valueInput = signal<string | undefined>(undefined);
+      fixture = TestBed.createComponent(SelectComponent, {
+        bindings: [
+          inputBinding(optionsInputName, optionsInput),
+          inputBinding(disabledInputName, disabledInput),
+          inputBinding(valueInputName, valueInput),
+        ],
+      });
+      component = fixture.componentInstance;
+    });
+
+    it('should toggle the disabled state through the disabled input', async () => {
+      await fixture.whenStable();
+      expect(isSelectDisabled()).toBe(false);
+
+      disabledInput.set(true);
+      await fixture.whenStable();
+      expect(isSelectDisabled()).toBe(true);
+
+      disabledInput.set(false);
+      await fixture.whenStable();
+      expect(isSelectDisabled()).toBe(false);
+    });
+
+    it('should render the value input', async () => {
+      valueInput.set('selectedValueTwo');
+      await fixture.whenStable();
+
+      expect(component.getFormControlName()?.value).toBe('selectedValueTwo');
+      expect(fixture.nativeElement.querySelector('.mat-mdc-select-value').textContent).toContain('selectedValueTwo');
+    });
   });
 });

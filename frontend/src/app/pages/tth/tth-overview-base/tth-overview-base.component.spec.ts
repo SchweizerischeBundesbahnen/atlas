@@ -243,7 +243,7 @@ describe('TthOverviewBaseComponent', () => {
       const yearSelect = fixture.debugElement.query(By.css('atlas-select[dataCy=selectTthYear]'));
       expect(yearSelect).toBeTruthy();
       expect(yearSelect.componentInstance.options()).toEqual([2025, 2024]);
-      expect(yearSelect.componentInstance.value()).toBe(2025);
+      expect(yearSelect.componentInstance.field()().value()).toBe(2025);
     });
 
     it('should render the canton dropdown once a hearing year was found', async () => {
@@ -256,7 +256,7 @@ describe('TthOverviewBaseComponent', () => {
 
       const cantonSelect = fixture.debugElement.query(By.css('atlas-select[dataCy=swissCanton]'));
       expect(cantonSelect).toBeTruthy();
-      expect(cantonSelect.componentInstance.value()).toBe('ZH');
+      expect(cantonSelect.componentInstance.field()().value()).toBe('ZH');
     });
 
     it('should render the empty state when no hearing year exists for the selection', async () => {
@@ -278,12 +278,12 @@ describe('TthOverviewBaseComponent', () => {
       await fixture.whenStable();
 
       const yearSelect = fixture.debugElement.query(By.css('atlas-select[dataCy=selectTthYear]'));
-      expect(yearSelect.componentInstance.value()).toBe(2025);
+      expect(yearSelect.componentInstance.field()().value()).toBe(2025);
 
       overviewToTabService.setYearSelection(2024);
       await fixture.whenStable();
 
-      expect(yearSelect.componentInstance.value()).toBe(2024);
+      expect(yearSelect.componentInstance.field()().value()).toBe(2024);
     });
   });
 

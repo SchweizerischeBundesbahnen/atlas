@@ -151,8 +151,7 @@
               <atlas-select
                 [valueExtractor]="identity"
                 (selectChanged)="collectingActions($event.value[0])"
-                [additionalLabelspace]="0"
-                [disabled]="totalCount() === 0 || !timetableYear().statementEditable"
+                [field]="collectingActionForm.action"
                 [options]="COLLECTING_ACTION_DROPDOWN_OPTIONS"
                 dataCy="collect-action-type"
                 optionTranslateLabelPrefix="TTH.DROPDOWN.COLLECTING_ACTION.OPTION."
@@ -193,8 +192,7 @@
                 <atlas-select
                   [valueExtractor]="identity"
                   (selectChanged)="collectingStatusChangeAction($event.value[0])"
-                  [additionalLabelspace]="0"
-                  [disabled]="selectedItems().length === 0"
+                  [field]="collectingActionForm.statementStatus"
                   [options]="STATUS_OPTIONS"
                   dataCy="collect-status-change-action-type"
                   optionTranslateLabelPrefix="TTH.STATEMENT_STATUS."
@@ -208,8 +206,7 @@
                 <atlas-select
                   [valueExtractor]="identity"
                   (selectChanged)="collectingCantonDeliveryAction($event.value[0])"
-                  [additionalLabelspace]="0"
-                  [disabled]="selectedItems().length === 0"
+                  [field]="collectingActionForm.canton"
                   [options]="CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS"
                   optionTranslateLabelPrefix="TTH.CANTON."
                   placeHolderLabel="TTH.DROPDOWN.COLLECTING_STATUS_CANTON_DELIVERY_CHANGE_ACTION.PLACEHOLDER"

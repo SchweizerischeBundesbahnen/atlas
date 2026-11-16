@@ -87,4 +87,13 @@ describe('TthExportAnonymizationChoiceDialogComponent', () => {
 
     expect(fixture.nativeElement.querySelector('li')).toBeNull();
   });
+
+  it('should store the choice made via the radio buttons', async () => {
+    const [, notAnonymizedRadio] = fixture.nativeElement.querySelectorAll('mat-radio-button input');
+    (notAnonymizedRadio as HTMLInputElement).click();
+    await fixture.whenStable();
+
+    expect(component.isAnonymizedExport()).toBe(false);
+    expect(fixture.nativeElement.querySelector('li')).not.toBeNull();
+  });
 });

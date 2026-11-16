@@ -31,7 +31,8 @@ import { PermissionService } from '../../../core/auth/permission/permission.serv
 import { TimetableHearingStatementInternalService } from '../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
 import { NgOptimizedImage } from '@angular/common';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
+import { AtlasSelectComponent } from '@atlas/form';
+import { disabled, form } from '@angular/forms/signals';
 import { AtlasSpacerComponent } from '../../../core/components/spacer/atlas-spacer.component';
 import { AtlasButtonComponent } from '../../../core/components/button/atlas-button.component';
 import { DownloadIconComponent } from '../../../core/form-components/download-icon/download-icon.component';
@@ -48,12 +49,20 @@ import { TthChangeStatusDialogComponent } from './tth-change-status-dialog/tth-c
 import { NewTimetableHearingYearDialogComponent } from '../new-timetable-hearing-year-dialog/new-timetable-hearing-year-dialog.component';
 import { StatementTableHandler } from '../util/statement-table-handler';
 
+interface CollectingActionModel {
+  action: string | null;
+  statementStatus: StatementStatus | null;
+  canton: string | null;
+}
+
+const EMPTY_COLLECTING_ACTION: CollectingActionModel = { action: null, statementStatus: null, canton: null };
+
 @Component({
   selector: 'atlas-timetable-hearing-overview-detail',
   templateUrl: './overview-detail.component.html',
   styleUrls: ['./overview-detail.component.scss'],
   imports: [
-    SelectComponent,
+    AtlasSelectComponent,
     AtlasSpacerComponent,
     AtlasButtonComponent,
     DownloadIconComponent,
@@ -89,6 +98,14 @@ export class OverviewDetailComponent extends StatementTableHandler {
   readonly STATUS_OPTIONS = Object.values(StatementStatus);
 
   readonly COLLECTING_ACTION_DROPDOWN_OPTIONS = ['STATUS_CHANGE', 'CANTON_DELIVERY'];
+
+  readonly collectingActionForm = form(signal<CollectingActionModel>({ ...EMPTY_COLLECTING_ACTION }), (path) => {
+    disabled(path.action, {
+      when: () => this.totalCount() === 0 || !this.timetableYear().statementEditable,
+    });
+    disabled(path.statementStatus, { when: () => this.selectedItems().length === 0 });
+    disabled(path.canton, { when: () => this.selectedItems().length === 0 });
+  });
 
   readonly showDownloadCsvButton = signal(false);
   readonly showManageTimetableHearingButton = signal(false);
@@ -446,6 +463,7 @@ export class OverviewDetailComponent extends StatementTableHandler {
   }
 
   private removeCheckBoxViewMode() {
+    this.collectingActionForm().reset({ ...EMPTY_COLLECTING_ACTION });
     this.isCheckBoxModeActive.set(false);
     this.showCollectingActionButton.set(true);
     this.statusChangeCollectingActionsEnabled.set(false);

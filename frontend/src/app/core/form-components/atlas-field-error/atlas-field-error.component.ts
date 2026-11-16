@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { EMPTY, merge } from 'rxjs';
@@ -10,7 +10,6 @@ import { ValidationService } from '../../validation/validation.service';
 @Component({
   selector: 'atlas-field-error',
   templateUrl: './atlas-field-error.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./atlas-field-error.component.scss'],
   imports: [TranslatePipe],
 })

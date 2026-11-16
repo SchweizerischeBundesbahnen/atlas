@@ -14,6 +14,9 @@ import { CdkScrollable } from '@angular/cdk/overlay';
   selector: 'atlas-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  // Intentionally Eager: the routed pages are rendered by this template's <router-outlet>, and under zone.js an
+  // OnPush root that is not marked dirty would skip every page that still relies on Eager change detection.
+  // Harmless without zone.js, where a tick only runs after a notification. Switch to OnPush once all pages are migrated.
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     LoadingSpinnerComponent,

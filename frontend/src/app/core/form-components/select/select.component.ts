@@ -1,8 +1,7 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
-  ContentChild,
+  contentChild,
   effect,
   input,
   OnChanges,
@@ -10,7 +9,8 @@ import {
   output,
   SimpleChanges,
   TemplateRef,
-  ViewChild,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatOptgroup, MatOption } from '@angular/material/core';
@@ -32,7 +32,6 @@ type SelectValue<VALUE> = VALUE | VALUE[] | null | undefined;
 @Component({
   selector: 'atlas-select',
   templateUrl: './select.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./select.component.scss'],
   imports: [
     ReactiveFormsModule,
@@ -63,6 +62,10 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
 
   readonly selectAll = input('TTH.ALL_COUNTRIES');
 
+  /**
+   * Only applies to the internal dummy form (no formGroup given). With a formGroup, the caller controls the
+   * disabled state on its own controls.
+   */
   readonly disabled = input(false);
 
   readonly multiple = input(false);
@@ -72,36 +75,49 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
   readonly control = input<FormControl<SelectValue<VALUE>>>();
   private readonly standaloneControl = new FormControl<SelectValue<VALUE>>(null);
 
-  protected readonly formControl = computed(() => this.control() ?? this.standaloneControl);
+  readonly controlName = input<string | null>(null);
+  readonly formGroup = input<FormGroup>();
 
   readonly options = input<TYPE[]>([]);
   readonly optionsGroup = input<SelectOptionGroup<TYPE, VALUE, GROUP_KEY>>();
   readonly value = input<SelectValue<VALUE>>();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  @ContentChild('matOptionPrefix') matOptionPrefix!: TemplateRef<any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  @ContentChild('matOptionGroupPrefix') matOptionGroupPrefix!: TemplateRef<any>;
+  readonly matOptionPrefix = contentChild<TemplateRef<any>>('matOptionPrefix');
+  readonly matOptionGroupPrefix = contentChild<TemplateRef<any>>('matOptionGroupPrefix');
 
   readonly selectChanged = output<{ value: VALUE[] }>();
 
-  @ViewChild('allSelected')
-  private readonly allSelected!: MatOption;
+  private readonly allSelected = viewChild<MatOption>('allSelected');
 
-  @ViewChild(MatSelect)
-  private readonly select!: MatSelect;
+  private readonly select = viewChild(MatSelect);
+
+  protected readonly formControl = computed(() => {
+    const control = this.control();
+    if (control) {
+      return control;
+    }
+
+    const formGroup = this.formGroup();
+    const controlName = this.controlName();
+    if (formGroup && controlName) {
+      const formControl = formGroup.get(controlName);
+      if (!(formControl instanceof FormControl)) {
+        throw new Error(`Select control '${controlName}' is not defined as a FormControl`);
+      }
+      return formControl;
+    }
+
+    return this.standaloneControl;
+  });
 
   constructor() {
     effect(() => {
-      const control = this.formControl();
       const disabled = this.disabled();
-      if (control === this.standaloneControl && control.disabled !== disabled) {
-        if (disabled) {
-          control.disable();
-        } else {
-          control.enable();
-        }
+      if (this.control() || (this.formGroup() && this.controlName())) {
+        return;
       }
+      const control = this.standaloneControl;
+      untracked(() => (disabled ? control.disable() : control.enable()));
     });
   }
 
@@ -124,31 +140,37 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
     };
   }
 
-  toggleAllSelection() {
-    if (this.allSelected.selected) {
+  getFormControlName(): FormControl<SelectValue<VALUE>> {
+    return this.formControl();
+  }
+
+  toggleAllSelection(): void {
+    const allSelected = this.allSelected();
+    if (allSelected?.selected) {
       const values = this.options().map((option) => this.valueExtractor()(option));
       this.formControl().setValue(values);
       this.selectChanged.emit({ value: values });
-      this.allSelected.select(false);
+      allSelected.select(false);
     } else {
       this.formControl().setValue([]);
       this.selectChanged.emit({ value: [] });
     }
   }
 
-  updateSelectAllCheckbox() {
-    if (!this.allSelected) {
+  updateSelectAllCheckbox(): void {
+    const allSelected = this.allSelected();
+    const select = this.select();
+    if (!allSelected || !select) {
       return;
     }
 
-    const options = this.select.options.filter((option) => option !== this.allSelected);
+    const options = select.options.filter((option) => option !== allSelected);
     if (options.every((option) => option.selected)) {
-      this.allSelected.select(false);
+      allSelected.select(false);
     } else {
-      this.allSelected.deselect(false);
+      allSelected.deselect(false);
     }
   }
-
   protected onMatSelectionChange(event: MatSelectChange) {
     this.selectChanged.emit({ value: Array.isArray(event.value) ? event.value : [event.value] });
   }

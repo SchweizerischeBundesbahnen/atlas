@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { DialogContentComponent } from '../../../../core/components/dialog/content/dialog-content.component';
 import { DialogFooterComponent } from '../../../../core/components/dialog/footer/dialog-footer.component';
-import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 
 @Component({
   selector: 'atlas-tth-export-anonymization-choice-dialog',
@@ -17,13 +17,14 @@ import { FormsModule } from '@angular/forms';
     MatRadioGroup,
     DialogContentComponent,
     DialogFooterComponent,
-    FormsModule,
+    FormField,
   ],
 })
 export class TthExportAnonymizationChoiceDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<TthExportAnonymizationChoiceDialogComponent>);
 
   readonly isAnonymizedExport = signal(true);
+  readonly exportForm = form(this.isAnonymizedExport);
 
   close(): void {
     this.dialogRef.close(null);

@@ -11,11 +11,7 @@
     </span>
   </div>
 
-  <mat-radio-group
-    [ngModel]="isAnonymizedExport()"
-    (ngModelChange)="isAnonymizedExport.set($event)"
-    class="d-flex flex-column"
-  >
+  <mat-radio-group [formField]="exportForm" class="d-flex flex-column">
     <div>
       <mat-radio-button [value]="true">
         {{ 'TTH.DIALOG.EXPORT_TYPE_ANONYMIZED' | translate }}

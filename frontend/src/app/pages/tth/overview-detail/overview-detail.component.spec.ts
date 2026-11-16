@@ -30,7 +30,7 @@ import {
   MockAtlasFieldErrorComponent,
   MockTableComponent,
 } from '../../../app.testing.mocks';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
+import { AtlasSelectComponent } from '@atlas/form';
 import { AtlasSpacerComponent } from '../../../core/components/spacer/atlas-spacer.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { PermissionService } from '../../../core/auth/permission/permission.service';
@@ -132,7 +132,7 @@ function baseTestConfiguration() {
     imports: [
       AppTestingModule,
       OverviewDetailComponent,
-      SelectComponent,
+      AtlasSelectComponent,
       AtlasLabelFieldComponent,
       MockAtlasFieldErrorComponent,
       AtlasSpacerComponent,
@@ -691,11 +691,11 @@ describe('TimetableHearingOverviewDetailComponent bulk collecting actions', () =
   const statementA: TimetableHearingStatementV2 = { ...timetableHearingStatement, id: 1 };
   const statementB: TimetableHearingStatementV2 = { ...timetableHearingStatement, id: 2 };
 
-  function statusChangeSelect(): SelectComponent<string, string> | null {
+  function statusChangeSelect(): { disabled: boolean } | null {
     const debugElement = fixture.debugElement
-      .queryAll(By.directive(SelectComponent))
+      .queryAll(By.directive(AtlasSelectComponent))
       .find((element) => element.componentInstance.dataCy() === 'collect-status-change-action-type');
-    return debugElement?.componentInstance ?? null;
+    return debugElement ? { disabled: debugElement.componentInstance.field()().disabled() } : null;
   }
 
   async function enterStatusChangeMode(): Promise<void> {
@@ -722,7 +722,7 @@ describe('TimetableHearingOverviewDetailComponent bulk collecting actions', () =
       imports: [
         AppTestingModule,
         OverviewDetailComponent,
-        SelectComponent,
+        AtlasSelectComponent,
         AtlasLabelFieldComponent,
         MockAtlasFieldErrorComponent,
         AtlasSpacerComponent,

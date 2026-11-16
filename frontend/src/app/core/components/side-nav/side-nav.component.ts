@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Page } from '../../model/page';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, switchMap } from 'rxjs/operators';
@@ -13,14 +13,13 @@ import { Cantons } from '../../cantons/Cantons';
 @Component({
   selector: 'atlas-side-nav',
   templateUrl: './side-nav.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./side-nav.component.scss'],
   imports: [MatListItem, RouterLink, NgClass, AsyncPipe, TranslatePipe],
   providers: [TranslatePipe],
 })
 export class SideNavComponent {
-  activePageIndex: number | null = 0;
-  activeSubPageIndex = 0;
+  readonly activePageIndex = signal<number | null>(0);
+  readonly activeSubPageIndex = signal(0);
   selectedPage = signal<Page | null>(null);
 
   readonly navParam = computed<Record<string, string>>(() => ({
@@ -72,13 +71,13 @@ export class SideNavComponent {
   private setActivePage(currentUrl: string, pages: Page[]): void {
     pages.forEach((page, index) => {
       if (currentUrl.includes(page.path)) {
-        this.activePageIndex = index;
+        this.activePageIndex.set(index);
         this.selectedPage.set(page);
         if (page.subpages) {
           page.subpages.forEach((subPage, index) => {
             if (currentUrl.includes(subPage.path)) {
-              this.activeSubPageIndex = index;
-              this.activePageIndex = null;
+              this.activeSubPageIndex.set(index);
+              this.activePageIndex.set(null);
             }
           });
         }

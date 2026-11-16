@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { InterpolatableTranslationObject, TranslateService } from '@ngx-translate/core';
 import { DateAdapter } from '@angular/material/core';
 import { Language } from './language';
@@ -9,7 +9,6 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'atlas-language-switcher',
   templateUrl: './language-switcher.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./language-switcher.component.scss'],
   imports: [RouterLink, NgClass, UpperCasePipe],
 })
@@ -20,16 +19,14 @@ export class LanguageSwitcherComponent {
   private readonly translateService = inject(TranslateService);
   private readonly dateAdapter = inject(DateAdapter<Date>);
 
+  readonly currentLanguage = computed(() => this.translateService.getCurrentLang());
+
   constructor() {
     const language =
       this.languages.find((lang) => lang === localStorage.getItem(LanguageSwitcherComponent.STORED_LANGUAGE_KEY)) ||
       this.languages.find((lang) => lang === this.translateService.getBrowserLang()) ||
       this.languages[0];
     this.setLanguage(language);
-  }
-
-  get currentLanguage(): string {
-    return this.translateService.getCurrentLang()!;
   }
 
   setLanguage(language: string): Observable<InterpolatableTranslationObject> {

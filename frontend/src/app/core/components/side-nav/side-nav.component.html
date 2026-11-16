@@ -1,6 +1,6 @@
 @for (page of pageService.enabledPages | async; track page; let pageIndex = $index) {
   <div class="list-item-wrapper" attr.data-cy="{{ page.path ? 'sidemenu-' + page.path : 'sidemenu-start' }}">
-    <a mat-list-item [routerLink]="page.path" [class.route-active]="activePageIndex === pageIndex">
+    <a mat-list-item [routerLink]="page.path" [class.route-active]="activePageIndex() === pageIndex">
       <div class="list-item-content-wrapper">
         <span class="font-bold-base link-text">{{ page.titleMenu! | translate }}</span>
         <em
@@ -19,7 +19,7 @@
           <div
             class="list-item-wrapper"
             attr.data-cy="{{ subPage.path ? 'sidemenu-' + subPage.path : 'sidemenu-start' }}"
-            [class.route-active]="!activePageIndex && activeSubPageIndex === subPageIndex"
+            [class.route-active]="!activePageIndex() && activeSubPageIndex() === subPageIndex"
           >
             <a mat-list-item [routerLink]="subPageLinks().get(subPage)">
               <div class="list-item-content-wrapper subpage">

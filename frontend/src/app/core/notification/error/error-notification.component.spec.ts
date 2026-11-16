@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ErrorNotificationComponent } from './error-notification.component';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { translateServiceProvider } from '../../../app.testing.mocks';
 import { By } from '@angular/platform-browser';
 import { NotificationService } from '../notification.service';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 const errorResponse = new HttpErrorResponse({
   status: 404,
@@ -48,6 +49,7 @@ describe('Error Notification component', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         {
           provide: MatSnackBarRef,
@@ -73,5 +75,19 @@ describe('Error Notification component', () => {
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.css('li')).nativeElement.textContent).include('TTFN.CONFLICT.NUMBER');
+  });
+
+  it('should re-render when the notification state changes', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await fixture.whenStable();
+    expect(fixture.debugElement.query(By.css('.snack-bar-error-generic-text'))).toBeNull();
+
+    TestBed.inject(NotificationService).error(new Error('client failure'));
+    await fixture.whenStable();
+
+    expect(fixture.debugElement.query(By.css('.snack-bar-error-generic-text')).nativeElement.textContent).include(
+      'ERROR.CLIENT.GENERIC'
+    );
+    consoleErrorSpy.mockRestore();
   });
 });

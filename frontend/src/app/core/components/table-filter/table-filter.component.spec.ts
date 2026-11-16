@@ -4,7 +4,7 @@ import { TableFilterComponent } from './table-filter.component';
 import { By } from '@angular/platform-browser';
 import moment from 'moment';
 import { MatChipGrid, MatChipInput, MatChipInputEvent, MatChipRow } from '@angular/material/chips';
-import { Component, input, inputBinding, output, signal } from '@angular/core';
+import { Component, input, inputBinding, output, provideZonelessChangeDetection, signal } from '@angular/core';
 import {
   MatDatepickerControl,
   MatDatepickerInput,
@@ -95,6 +95,7 @@ describe('TableFilterComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         provideNativeDateAdapter(),
         provideHttpClient(),
@@ -369,5 +370,46 @@ describe('TableFilterComponent', () => {
 
     expect(booleanFilter.getActiveSearch()).toBe(false);
     expect(component.searchEvent.emit).toHaveBeenCalledTimes(2);
+  });
+
+  it('should render disabled state when filters are disabled outside of a template event', async () => {
+    const chipSelect = new TableFilterChip(0, 'col-6');
+    const multiSelectFilter = new TableFilterMultiSelect('', '', ['one', 'two'], 1, 'col-3');
+    filterConfigurationsInput.set([[chipSelect], [multiSelectFilter]]);
+    await fixture.whenStable();
+
+    const chipGrid = () => fixture.debugElement.query(By.directive(MockMatChipGridComponent));
+    const atlasSelect = () =>
+      fixture.debugElement.query(By.directive(MockAtlasSelectComponent)).componentInstance as MockAtlasSelectComponent;
+    expect(chipGrid().componentInstance.disabled()).toBe(false);
+    expect(atlasSelect().disabled()).toBe(false);
+
+    chipSelect.disabled = true;
+    multiSelectFilter.disabled = true;
+    await fixture.whenStable();
+
+    expect(chipGrid().componentInstance.disabled()).toBe(true);
+    expect(chipGrid().parent!.nativeElement.classList).toContain('disabled');
+    expect(atlasSelect().disabled()).toBe(true);
+  });
+
+  it('should render active searches set outside of a template event', async () => {
+    const chipSelect = new TableFilterChip(0, 'col-6');
+    const multiSelectFilter = new TableFilterMultiSelect('', '', ['one', 'two'], 1, 'col-3');
+    filterConfigurationsInput.set([[chipSelect], [multiSelectFilter]]);
+    await fixture.whenStable();
+    expect(fixture.debugElement.queryAll(By.directive(MatChipRow))).toHaveLength(0);
+
+    chipSelect.addSearchFromString('Bern');
+    multiSelectFilter.activeSearch = ['two'];
+    await fixture.whenStable();
+
+    const chipRows = fixture.debugElement.queryAll(By.directive(MatChipRow));
+    expect(chipRows).toHaveLength(1);
+    expect(chipRows[0].nativeElement.textContent).toContain('Bern');
+    const atlasSelect: MockAtlasSelectComponent = fixture.debugElement.query(
+      By.directive(MockAtlasSelectComponent)
+    ).componentInstance;
+    expect(atlasSelect.value()).toEqual(['two']);
   });
 });

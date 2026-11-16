@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, linkedSignal, OnInit, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -12,14 +12,15 @@ import { Cantons } from '../../../core/cantons/Cantons';
 import { TthUtils } from '../util/tth-utils';
 import { Pages } from '../../pages';
 import { OverviewTabHeadingComponent } from '../overview-tab/overview-tab-heading/overview-tab-heading.component';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
+import { AtlasSelectComponent } from '@atlas/form';
+import { form } from '@angular/forms/signals';
 import { TableService } from '../../../core/components/table/table.service';
 import { filter } from 'rxjs/operators';
 import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-tth-overview-base',
-  imports: [OverviewTabHeadingComponent, SelectComponent, NgOptimizedImage, RouterOutlet],
+  imports: [OverviewTabHeadingComponent, AtlasSelectComponent, NgOptimizedImage, RouterOutlet],
   templateUrl: './tth-overview-base.component.html',
 })
 export class TthOverviewBaseComponent implements OnInit {
@@ -48,6 +49,14 @@ export class TthOverviewBaseComponent implements OnInit {
   readonly yearDropdownOptions = signal<number[]>([]);
 
   readonly defaultDropdownCantonSelection = signal<string | undefined>(this.CANTON_DROPDOWN_OPTIONS[0]);
+
+  /** Mirrors the shared hearing context; a user selection writes here and is then propagated via the change handlers. */
+  readonly selectionForm = form(
+    linkedSignal<{ year: number | null; canton: string | null }>(() => ({
+      year: this.yearSelection(),
+      canton: this.defaultDropdownCantonSelection() ?? null,
+    }))
+  );
 
   ngOnInit(): void {
     this.init();

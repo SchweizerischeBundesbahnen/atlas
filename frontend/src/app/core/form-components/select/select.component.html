@@ -27,7 +27,7 @@
     }
     @for (option of options(); track option) {
       <mat-option [value]="valueExtractor()(option)" (onSelectionChange)="updateSelectAllCheckbox()">
-        <ng-container *ngTemplateOutlet="matOptionPrefix; context: getAsObject(option)" />
+        <ng-container *ngTemplateOutlet="matOptionPrefix() ?? null; context: getAsObject(option)" />
         @if (optionTranslateLabelPrefix(); as optionTranslateLabelPrefix) {
           {{ optionTranslateLabelPrefix + displayExtractor()(option) | translate }}
         } @else {
@@ -39,7 +39,7 @@
     @if (optionsGroup(); as optionsGroup) {
       @for (optionGroup of optionsGroup.options; track optionGroup) {
         <mat-optgroup>
-          <ng-template *ngTemplateOutlet="matOptionGroupPrefix; context: getAsObject(optionGroup)" />
+          <ng-template *ngTemplateOutlet="matOptionGroupPrefix() ?? null; context: getAsObject(optionGroup)" />
           @for (list of optionGroup[optionsGroup.groupValueExtractorProperty]; track list) {
             <mat-option [value]="optionsGroup.valueExtractor(list)">
               {{ optionsGroup.valueExtractor(list) }}

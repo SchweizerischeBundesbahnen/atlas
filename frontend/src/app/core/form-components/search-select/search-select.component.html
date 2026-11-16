@@ -16,10 +16,10 @@
     typeToSearchText="{{ 'COMMON.TYPE_TO_SEARCH' | translate }}"
   >
     <ng-template let-item="item" ng-label-tmp>
-      <ng-container *ngTemplateOutlet="labelOptionTemplates; context: { $implicit: item }" />
+      <ng-container *ngTemplateOutlet="labelOptionTemplates() ?? null; context: { $implicit: item }" />
     </ng-template>
     <ng-template let-item="item" ng-option-tmp>
-      <ng-container *ngTemplateOutlet="labelOptionTemplates; context: { $implicit: item }" />
+      <ng-container *ngTemplateOutlet="labelOptionTemplates() ?? null; context: { $implicit: item }" />
     </ng-template>
   </ng-select>
 

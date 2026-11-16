@@ -8,7 +8,8 @@ import { FormatPipe } from './pipe/format.pipe';
 import { translateServiceProvider } from '../../../app.testing.mocks';
 import { TranslatePipe } from '@ngx-translate/core';
 import { mock } from 'vitest-mock-extended';
-import { inputBinding, signal } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
+import { TableService } from './table.service';
 
 describe('TableComponent', () => {
   /*eslint-disable */
@@ -22,6 +23,7 @@ describe('TableComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: TranslatePipe,
           useValue: mock<TranslatePipe>(),
@@ -213,5 +215,43 @@ describe('TableComponent', () => {
 
     firstRow.triggerEventHandler('mouseleave', {});
     expect(component.rowHoverEnded.emit).toHaveBeenCalledWith(tableDataInput()[0]);
+  });
+
+  it('should render checkbox state when the selection model is changed programmatically', async () => {
+    const selection = component.checkBoxSelection();
+    tableColumnsInput.set([
+      { headerTitle: '', value: 'name', columnDef: 'select', checkbox: { changeSelectionCallback: () => {} } },
+    ]);
+    await fixture.whenStable();
+
+    const checkedRows = () =>
+      fixture.debugElement
+        .queryAll(By.css('td mat-checkbox input'))
+        .filter((checkbox) => checkbox.nativeElement.checked).length;
+    expect(checkedRows()).toBe(0);
+
+    selection.select(tableDataInput()[0]);
+    await fixture.whenStable();
+    expect(checkedRows()).toBe(1);
+
+    selection.clear();
+    await fixture.whenStable();
+    expect(checkedRows()).toBe(0);
+  });
+
+  it('should render the page index when it is reset on the table service', async () => {
+    const tableService = TestBed.inject(TableService);
+    totalCountInput.set(100);
+    tableService.pageIndex = 2;
+    await fixture.whenStable();
+
+    const paginatorRange = () =>
+      fixture.debugElement.query(By.css('.mat-mdc-paginator-range-label')).nativeElement.textContent.trim();
+    expect(paginatorRange()).toContain('21');
+
+    tableService.pageIndex = 0;
+    await fixture.whenStable();
+    expect(paginatorRange()).toContain('1');
+    expect(paginatorRange()).not.toContain('21');
   });
 });
