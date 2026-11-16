@@ -184,7 +184,7 @@ export class UserAdministrationUserOverviewComponent {
     this.loadUsers({ page: 0, size: 10 });
   }
 
-  readonly getCantonAbbreviation = (canton: SwissCanton) => Cantons.fromSwissCanton(canton)?.short;
+  readonly getCantonAbbreviation = (canton: SwissCanton) => String(Cantons.fromSwissCanton(canton)?.short ?? '');
 
   applicationChanged(applicationTypes: ApplicationType[]) {
     this.selectedApplicationOptions.set(applicationTypes);

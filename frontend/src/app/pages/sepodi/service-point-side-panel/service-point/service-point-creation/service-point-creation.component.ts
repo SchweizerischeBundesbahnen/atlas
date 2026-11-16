@@ -59,7 +59,7 @@ export class ServicePointCreationComponent implements DetailFormComponent, OnDes
 
   readonly form: FormGroup<ServicePointDetailFormGroup>;
   protected countryOptions: Country[] = [];
-  protected readonly getCountryEnum = Countries.getCountryEnum;
+  protected readonly getCountryEnum = (country: Country) => String(Countries.getCountryEnum(country) ?? '');
   protected readonly servicePointTypeChanged$: Subject<ServicePointType | null | undefined> = new Subject<
     ServicePointType | null | undefined
   >();
