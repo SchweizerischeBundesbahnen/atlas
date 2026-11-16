@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, ViewChild, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, ViewChild, input, computed } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatStep, MatStepLabel, MatStepper, MatStepperIcon } from '@angular/material/stepper';
 import { PrmMeanOfTransportHelper } from '../../../util/prm-mean-of-transport-helper';
@@ -37,7 +37,8 @@ export class CreateStopPointComponent implements DetailFormComponent {
 
   @ViewChild('stepper') stepper!: MatStepper;
 
-  @Input() form!: FormGroup<StopPointDetailFormGroup>;
+  readonly formInput = input.required<FormGroup<StopPointDetailFormGroup>>();
+  readonly dirty = computed(() => this.formInput().dirty);
   readonly isAuthorizedToCreateStopPoint = input.required<boolean>();
 
   selectedMeansOfTransport!: MeanOfTransport[];
@@ -73,7 +74,7 @@ export class CreateStopPointComponent implements DetailFormComponent {
 
   initForm() {
     this.isDataEditable = true;
-    this.form.enable();
+    this.formInput().enable();
     this.stepper.next();
   }
 
@@ -87,9 +88,9 @@ export class CreateStopPointComponent implements DetailFormComponent {
         if (isConfirmed) {
           this.resetDataForm();
           if (!this.isReduced) {
-            StopPointFormGroupBuilder.addCompleteRecordingValidation(this.form);
+            StopPointFormGroupBuilder.addCompleteRecordingValidation(this.formInput());
           } else {
-            StopPointFormGroupBuilder.removeCompleteRecordingValidation(this.form);
+            StopPointFormGroupBuilder.removeCompleteRecordingValidation(this.formInput());
           }
           this.initForm();
         }
@@ -97,11 +98,11 @@ export class CreateStopPointComponent implements DetailFormComponent {
   }
 
   resetDataForm() {
-    const previousSelectedNumber = this.form.controls.number.value;
-    const previousSelectedSloid = this.form.controls.sloid.value;
-    this.form.reset();
-    this.form.controls.meansOfTransport.setValue(this.selectedMeansOfTransport);
-    this.form.controls.number.setValue(previousSelectedNumber);
-    this.form.controls.sloid.setValue(previousSelectedSloid);
+    const previousSelectedNumber = this.formInput().controls.number.value;
+    const previousSelectedSloid = this.formInput().controls.sloid.value;
+    this.formInput().reset();
+    this.formInput().controls.meansOfTransport.setValue(this.selectedMeansOfTransport);
+    this.formInput().controls.number.setValue(previousSelectedNumber);
+    this.formInput().controls.sloid.setValue(previousSelectedSloid);
   }
 }

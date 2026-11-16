@@ -70,7 +70,7 @@ describe('StopPointWorkflowDetailFormComponent', () => {
     fixture = TestBed.createComponent(StopPointWorkflowDetailFormComponent);
     component = fixture.componentInstance;
 
-    component.stopPoint = BERN_WYLEREGG;
+    fixture.componentRef.setInput('stopPoint', BERN_WYLEREGG);
     fixture.componentRef.setInput('form', StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(workflow));
     fixture.detectChanges();
     router = TestBed.inject(Router);
@@ -110,5 +110,38 @@ describe('StopPointWorkflowDetailFormComponent', () => {
     component.goToAtlasStopPoint();
     expect(router.serializeUrl).toHaveBeenCalled();
     expect(window.open).toHaveBeenCalledWith(url, '_blank');
+  });
+
+  it('should derive a missing stop point from the workflow without overwriting the input', () => {
+    fixture = TestBed.createComponent(StopPointWorkflowDetailFormComponent);
+    component = fixture.componentInstance;
+    const currentWorkflow: ReadStopPointWorkflow = {
+      ...workflow,
+      designationOfficial: 'Workflow stop point',
+      sboid: BERN_WYLEREGG.businessOrganisation,
+      versionValidFrom: BERN_WYLEREGG.validFrom,
+      versionValidTo: BERN_WYLEREGG.validTo,
+    };
+    fixture.componentRef.setInput('form', StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(currentWorkflow));
+    fixture.componentRef.setInput('currentWorkflow', currentWorkflow);
+    fixture.componentRef.setInput('stopPoint', undefined);
+    stopPointWorkflowService.getExaminants.mockClear();
+    fixture.detectChanges();
+
+    expect(component.effectiveStopPoint()).toMatchObject({
+      sloid: currentWorkflow.sloid,
+      designationOfficial: 'Workflow stop point',
+      businessOrganisation: currentWorkflow.sboid,
+    });
+    expect(component.stopPoint()).toBeUndefined();
+    expect(stopPointWorkflowService.getExaminants).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('currentWorkflow', { ...currentWorkflow, designationOfficial: 'Updated stop point' });
+    fixture.detectChanges();
+    expect(component.effectiveStopPoint()?.designationOfficial).toBe('Updated stop point');
+
+    fixture.componentRef.setInput('stopPoint', BERN_WYLEREGG);
+    fixture.detectChanges();
+    expect(component.effectiveStopPoint()).toBe(BERN_WYLEREGG);
   });
 });

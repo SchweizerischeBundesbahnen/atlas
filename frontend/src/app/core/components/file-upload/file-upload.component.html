@@ -2,8 +2,8 @@
   class="file-upload-container d-flex flex-column align-items-center"
   atlasFileDrop
   (filesDropped)="onFilesDropped($event)"
-  (click)="maxFileCount() !== uploadedFiles.length && selectFilesFromSystem()"
-  (keydown.space)="maxFileCount() !== uploadedFiles.length && selectFilesFromSystem()"
+  (click)="maxFileCount() !== uploadedFiles().length && selectFilesFromSystem()"
+  (keydown.space)="maxFileCount() !== uploadedFiles().length && selectFilesFromSystem()"
 >
   <div class="file-upload-description">
     {{ 'COMMON.FILEUPLOAD.DROPZONE' | translate }}
@@ -37,7 +37,7 @@
       "
       buttonType="create"
       wrapperStyleClass="mb-3"
-      [disabled]="maxFileCount() === uploadedFiles.length"
+      [disabled]="maxFileCount() === uploadedFiles().length"
     >
       <ng-template #rightIcon>
         <atlas-upload-icon class="ps-2" />
@@ -53,7 +53,7 @@
     style="display: none"
     (change)="onFileInputChanged($event)"
   />
-  @for (file of uploadedFiles; track file) {
+  @for (file of uploadedFiles(); track file) {
     <atlas-file
       [file]="file"
       [ngStyle]="{ width: '100%' }"

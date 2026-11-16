@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import {
   SPECIAL_DECISION_TYPES,
@@ -63,7 +63,7 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   readonly WorkflowStatus = WorkflowStatus;
   readonly emailValidator = [AtlasCharsetsValidator.email, AtlasFieldLengthValidator.length_100];
 
-  @Input() stopPoint!: ReadServicePointVersion;
+  readonly stopPoint = input.required<ReadServicePointVersion | undefined>();
 
   readonly oldDesignation = input<string>();
 
@@ -71,12 +71,14 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
 
   readonly currentWorkflow = input<ReadStopPointWorkflow>();
 
-  specialDecision?: StopPointPerson;
-
-  ngOnInit() {
+  readonly effectiveStopPoint = computed(() => {
+    const stopPoint = this.stopPoint();
+    if (stopPoint) {
+      return stopPoint;
+    }
     const currentWorkflow = this.currentWorkflow();
-    if (!this.stopPoint && currentWorkflow) {
-      this.stopPoint = {
+    if (currentWorkflow) {
+      return {
         sloid: currentWorkflow.sloid,
         businessOrganisation: currentWorkflow.sboid!,
         validFrom: currentWorkflow.versionValidFrom!,
@@ -90,11 +92,17 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
           numberShort: 1,
           uicCountryCode: 85,
         },
-      };
+      } satisfies ReadServicePointVersion;
     }
+    return undefined;
+  });
 
+  specialDecision?: StopPointPerson;
+
+  ngOnInit() {
+    const currentWorkflow = this.currentWorkflow();
     if (!currentWorkflow) {
-      this.stopPointWorkflowService.getExaminants(this.stopPoint.id!).subscribe({
+      this.stopPointWorkflowService.getExaminants(this.effectiveStopPoint()!.id!).subscribe({
         next: (defaultExaminants: StopPointPerson[]) => {
           defaultExaminants.forEach((examinant) => {
             this.form().controls.examinants.push(
@@ -118,8 +126,9 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   }
 
   goToSwissTopo() {
-    const n = this.stopPoint.servicePointGeolocation!.lv95.north;
-    const e = this.stopPoint.servicePointGeolocation!.lv95.east;
+    const stopPoint = this.effectiveStopPoint()!;
+    const n = stopPoint.servicePointGeolocation!.lv95.north;
+    const e = stopPoint.servicePointGeolocation!.lv95.east;
     window.open(
       `https://map.geo.admin.ch/?lang=de&topic=ech&bgLayer=ch.swisstopo.pixelkarte-farbe&layers=ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill,ch.swisstopo-vd.ortschaftenverzeichnis_plz,ch.swisstopo.amtliches-strassenverzeichnis,ch.bav.haltestellen-oev&layers_opacity=1,0.75,0.85,1&layers_timestamp=2024,,,&E=${e}&N=${n}&zoom=10&layers_visibility=false,true,false,true&crosshair=marker&E=${e}&N=${n}`,
       '_blank'
@@ -127,10 +136,11 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   }
 
   goToAtlasStopPoint() {
+    const stopPoint = this.effectiveStopPoint();
     const url = this.router.serializeUrl(
-      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, this.stopPoint?.number.number], {
+      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, stopPoint?.number.number], {
         queryParams: {
-          id: this.stopPoint?.id,
+          id: stopPoint?.id,
         },
       })
     );

@@ -1,3 +1,5 @@
+@let stopPoint = effectiveStopPoint()!;
+
 @if (currentWorkflow()?.previousWorkflowId) {
   <div class="mb-2">
     <atlas-link

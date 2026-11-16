@@ -1,4 +1,4 @@
-@if (processedRecord | async; as record) {
+@if (processedRecord() | async; as record) {
   @if (!short()) {
     <div>
       <span>{{ 'DETAIL_USER_EDITION.CREATION_DATE' | translate: { creationDate: record.creationDate } }}</span>

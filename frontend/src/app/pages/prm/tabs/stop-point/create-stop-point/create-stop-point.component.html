@@ -32,7 +32,7 @@
         </div>
       </div>
     </mat-step>
-    <mat-step [stepControl]="form" state="edit">
+    <mat-step [stepControl]="formInput()" state="edit">
       <ng-template matStepLabel>{{ 'PRM.STOP_POINTS.POPULATE_DATA' | translate }}</ng-template>
       @if (isDataEditable) {
         <div class="d-flex mb-2">
@@ -50,13 +50,13 @@
           <atlas-stop-point-reduced-form
             [isNew]="true"
             [selectedMeansOfTransport]="selectedMeansOfTransport"
-            [form]="form"
+            [form]="formInput()"
           />
         } @else {
           <atlas-stop-point-complete-form
             [isNew]="true"
             [selectedMeansOfTransport]="selectedMeansOfTransport"
-            [form]="form"
+            [form]="formInput()"
           />
         }
       }
