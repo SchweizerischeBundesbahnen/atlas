@@ -37,6 +37,7 @@
 
         <div class="d-flex flex-column col-5 ps-3">
           <atlas-select
+            [valueExtractor]="identity"
             (selectChanged)="applicationChanged($event.value); filterChanged()"
             [value]="selectedApplicationOptions()"
             label="USER_ADMIN.APPLICATIONS"
@@ -61,6 +62,7 @@
       <div class="d-flex flex-row">
         <div class="d-flex flex-column col-5 ps-1">
           <atlas-select
+            [valueExtractor]="identity"
             (selectChanged)="cantonChanged($event.value); filterChanged()"
             [value]="selectedCantonOptions()"
             label="COMMON.CANTONS"
@@ -74,6 +76,7 @@
 
         <div class="d-flex flex-column col-5 ps-3">
           <atlas-select
+            [valueExtractor]="identity"
             (selectChanged)="applicationChanged($event.value); filterChanged()"
             [value]="selectedApplicationOptions()"
             label="USER_ADMIN.APPLICATIONS"

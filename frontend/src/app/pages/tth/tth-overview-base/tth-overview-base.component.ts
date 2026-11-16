@@ -12,6 +12,7 @@ import { SelectComponent } from '../../../core/form-components/select/select.com
 import { NgOptimizedImage } from '@angular/common';
 import { TableService } from '../../../core/components/table/table.service';
 import { filter } from 'rxjs/operators';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-tth-overview-base',
@@ -20,6 +21,8 @@ import { filter } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TthOverviewBaseComponent implements OnInit {
+  protected readonly identity = identity;
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

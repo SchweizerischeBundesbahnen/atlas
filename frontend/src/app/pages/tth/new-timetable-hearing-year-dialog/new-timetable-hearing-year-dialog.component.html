@@ -24,9 +24,9 @@
     </div>
 
     <atlas-select
+      [valueExtractor]="identity"
       dataCy="timetableYear"
-      [formGroup]="form"
-      controlName="timetableYear"
+      [control]="form.controls.timetableYear"
       [value]="defaultYearSelection"
       [options]="YEAR_OPTIONS"
     />

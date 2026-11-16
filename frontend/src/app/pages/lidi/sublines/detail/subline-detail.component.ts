@@ -13,7 +13,7 @@ import {
   SublineType,
   SublineVersionV2,
 } from '../../../../api';
-import { catchError, EMPTY, Observable, of } from 'rxjs';
+import { identity, catchError, EMPTY, Observable, of } from 'rxjs';
 import { NotificationService } from '../../../../core/notification/notification.service';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -80,6 +80,8 @@ import { DialogData } from '../../../../core/components/dialog/dialog.data';
   ],
 })
 export class SublineDetailComponent implements OnInit, DetailFormComponent, DetailWithCancelEdit {
+  protected readonly identity = identity;
+
   protected readonly Pages = Pages;
 
   TYPE_OPTIONS: SublineType[] = [];

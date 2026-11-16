@@ -13,7 +13,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ServicePointDetailFormGroup } from './form-group/service-point-detail-form-group';
 import { ServicePointType } from '../service-point-type';
 import { TranslationSortingService } from '../../../../../core/translation/translation-sorting.service';
-import { Observable, of, Subject, Subscription, take } from 'rxjs';
+import { identity, Observable, of, Subject, Subscription, take } from 'rxjs';
 import {
   ApplicationRole,
   ApplicationType,
@@ -71,6 +71,8 @@ import { StationGroup } from './form-group/station-form-group';
   ],
 })
 export class ServicePointFormComponent implements OnInit, OnDestroy {
+  protected readonly identity = identity;
+
   private readonly translationSortingService = inject(TranslationSortingService);
   private readonly dialogService = inject(DialogService);
   private readonly locationGeoInternalService = inject(LocationGeoInternalService);

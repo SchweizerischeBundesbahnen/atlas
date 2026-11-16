@@ -27,9 +27,9 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-select
+      [valueExtractor]="identity"
       [required]="true"
-      [formGroup]="form()"
-      controlName="referencePointType"
+      [control]="form().controls.referencePointType"
       dataCy="referencePointType"
       label="PRM.REFERENCE_POINTS.TYPE"
       optionTranslateLabelPrefix="PRM.REFERENCE_POINTS.TYPES."

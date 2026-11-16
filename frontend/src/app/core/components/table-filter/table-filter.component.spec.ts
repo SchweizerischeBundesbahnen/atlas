@@ -57,9 +57,9 @@ class MockAtlasSelectComponent {
   readonly optionTranslateLabelPrefix = input<string>();
   readonly multiple = input(false);
   readonly dataCy = input.required<string>();
-  readonly controlName = input<string | null>(null);
-  readonly formGroup = input.required<FormGroup>();
+  readonly control = input<FormControl>();
   readonly options = input<any[]>([]);
+  readonly valueExtractor = input.required<(option: unknown) => unknown>();
   readonly value = input<any>();
   readonly additionalLabelspace = input(true);
   readonly required = input(false);

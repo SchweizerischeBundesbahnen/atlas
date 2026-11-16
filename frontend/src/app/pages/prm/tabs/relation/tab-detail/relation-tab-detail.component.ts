@@ -11,7 +11,7 @@ import {
 } from '../../../../../api';
 import { PrmMeanOfTransportHelper } from '../../../util/prm-mean-of-transport-helper';
 import { Pages } from '../../../../pages';
-import { catchError, EMPTY, finalize, Observable, of, switchMap, take } from 'rxjs';
+import { identity, catchError, EMPTY, finalize, Observable, of, switchMap, take } from 'rxjs';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { NotificationService } from '../../../../../core/notification/notification.service';
@@ -55,6 +55,8 @@ import { ReferencePointInternalService } from '../../../../../api/service/prm/re
   ],
 })
 export class RelationTabDetailComponent implements OnInit, DetailFormComponent {
+  protected readonly identity = identity;
+
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly referencePointInternalService = inject(ReferencePointInternalService);

@@ -8,8 +8,8 @@
     @if (newRecord()) {
       <div class="d-flex flex-column col-3 pe-3 pb-3">
         <atlas-select
-          [formGroup]="form()"
-          controlName="lineType"
+          [valueExtractor]="identity"
+          [control]="form().controls.lineType"
           dataCy="type"
           label="LIDI.TYPE"
           optionTranslateLabelPrefix="LIDI.LINE.TYPES."
@@ -24,15 +24,14 @@
     @if (isLineConcessionTypeRequired()) {
       <div class="d-flex flex-column col-3 pe-3">
         <atlas-select
-          [formGroup]="form()"
-          controlName="lineConcessionType"
+          [valueExtractor]="identity"
+          [control]="form().controls.lineConcessionType"
           dataCy="lineConcessionType"
           label="LIDI.LINE_CONCESSION.TYPE"
           optionTranslateLabelPrefix="LIDI.LINE_CONCESSION."
           [options]="LINE_CONCESSION_TYPE_OPTIONS"
           [required]="isLineConcessionTypeRequired()"
           [additionalLabelspace]="22"
-          [isOptional]="false"
         />
       </div>
       <div class="d-flex flex-column col-3 pe-3">
@@ -153,8 +152,8 @@
     </div>
     <div class="d-flex flex-column col-4">
       <atlas-select
-        [formGroup]="form()"
-        controlName="offerCategory"
+        [valueExtractor]="offerCategoryOptionGroup.valueExtractor"
+        [control]="form().controls.offerCategory"
         dataCy="offerCategory"
         label="LIDI.OFFER_CATEGORY.TYPE"
         [optionsGroup]="offerCategoryOptionGroup"

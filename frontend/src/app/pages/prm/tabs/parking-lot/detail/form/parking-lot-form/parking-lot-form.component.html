@@ -30,8 +30,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-select
-      [formGroup]="form()"
-      controlName="placesAvailable"
+      [valueExtractor]="identity"
+      [control]="form().controls.placesAvailable"
       dataCy="placesAvailable"
       label="PRM.PARKING_LOTS.PLACES_AVAILABLE"
       infoIconTitle="PRM.PARKING_LOTS.PLACES_AVAILABLE_INFO"
@@ -42,8 +42,8 @@
   </div>
   <div class="d-flex flex-column col-6 ps-3">
     <atlas-select
-      [formGroup]="form()"
-      controlName="prmPlacesAvailable"
+      [valueExtractor]="identity"
+      [control]="form().controls.prmPlacesAvailable"
       dataCy="prmPlacesAvailable"
       label="PRM.PARKING_LOTS.PRM_PLACES_AVAILABLE"
       infoIconTitle="PRM.PARKING_LOTS.PRM_PLACES_AVAILABLE_INFO"

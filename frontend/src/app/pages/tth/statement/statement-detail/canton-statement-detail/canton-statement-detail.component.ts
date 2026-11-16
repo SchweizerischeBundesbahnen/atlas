@@ -15,7 +15,7 @@ import { Cantons } from '../../../../../core/cantons/Cantons';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Canton } from '../../../../../core/cantons/Canton';
 import { map, takeUntil } from 'rxjs/operators';
-import { catchError, EMPTY, Observable, of, Subject } from 'rxjs';
+import { identity, catchError, EMPTY, Observable, of, Subject } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
 import { ValidationService } from '../../../../../core/validation/validation.service';
 import { TthUtils } from '../../../util/tth-utils';
@@ -84,6 +84,8 @@ export class CantonStatementDetailComponent
   extends StatementDetailBaseComponent
   implements OnInit, DetailFormComponent
 {
+  protected readonly identity = identity;
+
   @ViewChild(StatementTextComponent) statementText!: StatementTextComponent;
   YEAR_OPTIONS: number[] = [];
   CANTON_OPTIONS: Canton[] = [];

@@ -55,11 +55,10 @@
               <atlas-select
                 [additionalLabelspace]="0"
                 [displayExtractor]="extractShort"
-                [formGroup]="form"
+                [control]="form.controls.swissCanton"
                 [options]="CANTON_OPTIONS"
                 [required]="true"
                 [valueExtractor]="extractEnumCanton"
-                controlName="swissCanton"
                 dataCy="swissCanton"
                 label="TTH.SELECT_CANTON"
                 optionTranslateLabelPrefix="TTH.CANTON."
@@ -134,11 +133,11 @@
           <div class="d-flex flex-row col-12 mb-5">
             <div class="d-flex flex-column col-6 pe-3">
               <atlas-select
+                [valueExtractor]="identity"
                 [additionalLabelspace]="0"
-                [formGroup]="form"
+                [control]="form.controls.statementStatus"
                 [options]="STATUS_OPTIONS"
                 [required]="true"
-                controlName="statementStatus"
                 dataCy="statementStatus"
                 label="TTH.STATEMENT.STATUS"
                 optionTranslateLabelPrefix="TTH.STATEMENT_STATUS."
@@ -146,11 +145,11 @@
             </div>
             <div class="d-flex flex-column col-6 ps-3">
               <atlas-select
+                [valueExtractor]="identity"
                 [additionalLabelspace]="0"
-                [formGroup]="form"
+                [control]="form.controls.timetableYear"
                 [options]="YEAR_OPTIONS"
                 [required]="true"
-                controlName="timetableYear"
                 dataCy="detailSelectTthYear"
                 label="TTH.SELECT_YEAR"
               />

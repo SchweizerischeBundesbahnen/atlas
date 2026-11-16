@@ -8,6 +8,8 @@ import { DateRangeComponent } from '../../../../../core/form-components/date-ran
 import { BusinessOrganisationSelectComponent } from '../../../../../core/form-components/bo-select/business-organisation-select.component';
 import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LineDetailFormGroup } from '../line-detail-form-group';
+import { identity } from 'rxjs';
 
 interface Category {
   value: OfferCategory;
@@ -35,7 +37,9 @@ interface OfferCategoryGroup {
   ],
 })
 export class LineDetailFormComponent {
-  readonly form = input.required<FormGroup>();
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<LineDetailFormGroup>>();
 
   readonly newRecord = input(false);
   readonly boSboidRestriction = input<string[]>([]);
@@ -115,7 +119,7 @@ export class LineDetailFormComponent {
     },
   ];
 
-  offerCategoryOptionGroup: SelectOptionGroup = {
+  offerCategoryOptionGroup: SelectOptionGroup<Category, OfferCategory, 'category'> = {
     options: this.OFFER_CATEGORY_GROUP,
     groupValueExtractorProperty: 'category',
     valueExtractor: (category: Category) => category.value,

@@ -30,8 +30,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-select
-      [formGroup]="form()"
-      controlName="wheelchairToilet"
+      [valueExtractor]="identity"
+      [control]="form().controls.wheelchairToilet"
       dataCy="wheelchairToilet"
       label="PRM.TOILETS.WHEELCHAIR_TOILET"
       optionTranslateLabelPrefix="PRM.ENUMS.STANDARD_ATTRIBUTE_TYPES."

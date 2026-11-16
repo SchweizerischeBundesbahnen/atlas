@@ -8,8 +8,8 @@
       <div class="col-12 d-flex justify-content-between">
         <div class="d-flex flex-column col-3 pe-3">
           <atlas-select
-            [formGroup]="form"
-            controlName="applicationType"
+            [valueExtractor]="identity"
+            [control]="form.controls.applicationType"
             label="{{ 'PAGES.BULK_IMPORT.APPLICATION' | translate }}"
             optionTranslateLabelPrefix="PAGES.BULK_IMPORT."
             [options]="OPTIONS_APPLICATION_TYPE"
@@ -17,8 +17,8 @@
         </div>
         <div class="d-flex flex-column col-3 pe-3">
           <atlas-select
-            [formGroup]="form"
-            controlName="objectType"
+            [valueExtractor]="identity"
+            [control]="form.controls.objectType"
             label="{{ 'PAGES.BULK_IMPORT.OBJECT' | translate }}"
             optionTranslateLabelPrefix="PAGES.BULK_IMPORT."
             [options]="OPTIONS_OBJECT_TYPE"
@@ -26,8 +26,8 @@
         </div>
         <div class="d-flex flex-column col-3 pe-3">
           <atlas-select
-            [formGroup]="form"
-            controlName="importType"
+            [valueExtractor]="identity"
+            [control]="form.controls.importType"
             label="{{ 'PAGES.BULK_IMPORT.SCENARIO' | translate }}"
             optionTranslateLabelPrefix="PAGES.BULK_IMPORT."
             [options]="OPTIONS_SCENARIO"

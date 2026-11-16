@@ -3,7 +3,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BulkImportFormGroup, BulkImportFormGroupBuilder } from '../detail/bulk-import-form-group';
 import { ApplicationType, BusinessObjectType, ImportType } from '../../../api';
 import { PermissionService } from '../../../core/auth/permission/permission.service';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { identity, catchError, EMPTY, finalize } from 'rxjs';
 import {
   ALLOWED_FILE_TYPES_BULK_IMPORT,
   OPTIONS_APPLICATION_TYPE,
@@ -67,6 +67,8 @@ const VALID_COMBINATIONS: [ApplicationType, BusinessObjectType, ImportType][] = 
   providers: [TranslatePipe],
 })
 export class BulkImportOverviewComponent implements OnInit {
+  protected readonly identity = identity;
+
   protected readonly OPTIONS_SCENARIO = OPTIONS_SCENARIO;
   protected readonly OPTIONS_APPLICATION_TYPE = OPTIONS_APPLICATION_TYPE;
   protected readonly ALLOWED_FILE_TYPES_BULK_IMPORT = ALLOWED_FILE_TYPES_BULK_IMPORT;

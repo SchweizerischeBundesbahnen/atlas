@@ -77,9 +77,9 @@
     @if ('operatingPointType' in form.controls.spTypeGroup.controls) {
       <div class="col-12 d-flex mt-2">
         <atlas-select
+          [valueExtractor]="identity"
           class="col-12"
-          [formGroup]="form.controls.spTypeGroup"
-          controlName="operatingPointType"
+          [control]="form.controls.spTypeGroup.controls.operatingPointType"
           dataCy="operatingPointType"
           label="SEPODI.SERVICE_POINTS.OPERATING_POINT_TYPE"
           optionTranslateLabelPrefix="SEPODI.SERVICE_POINTS.OPERATING_POINT_TYPES."
@@ -105,9 +105,9 @@
         @if (form.controls.spTypeGroup.controls.stopPointGroup) {
           <div class="d-flex col-12 mb-3 mt-2">
             <atlas-select
+              [valueExtractor]="identity"
               class="col-5 pe-3"
-              [formGroup]="form.controls.spTypeGroup.controls.stopPointGroup"
-              controlName="stopPointType"
+              [control]="form.controls.spTypeGroup.controls.stopPointGroup.controls.stopPointType"
               dataCy="stopPointType"
               label="SEPODI.SERVICE_POINTS.STOP_POINT_TYPE"
               optionTranslateLabelPrefix="SEPODI.SERVICE_POINTS.STOP_POINT_TYPES."
@@ -222,8 +222,8 @@
       {{ 'SEPODI.SERVICE_POINTS.CATEGORIES' | translate }}
     </div>
     <atlas-select
-      [formGroup]="form"
-      controlName="categories"
+      [valueExtractor]="identity"
+      [control]="form.controls.categories"
       dataCy="categories"
       [additionalLabelspace]="0"
       optionTranslateLabelPrefix="SEPODI.SERVICE_POINTS.CATEGORY."

@@ -1,6 +1,6 @@
 <div class="tab-detail-container">
   @if (isNew) {
-    <atlas-create-stop-point [form]="form" [isAuthorizedToCreateStopPoint]="isAuthorizedToCreateStopPoint" />
+    <atlas-create-stop-point [formInput]="form" [isAuthorizedToCreateStopPoint]="isAuthorizedToCreateStopPoint" />
   }
   @if (!isNew) {
     <div class="col-12 d-flex mt-3 flex-row">

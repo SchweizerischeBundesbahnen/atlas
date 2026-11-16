@@ -11,7 +11,7 @@ import {
 import { Cantons } from '../../../core/cantons/Cantons';
 import { TableColumn } from '../../../core/components/table/table-column';
 import { Pages } from '../../pages';
-import { take } from 'rxjs';
+import { identity, take } from 'rxjs';
 import { OverviewToTabShareDataService } from '../overview-tab/service/overview-to-tab-share-data.service';
 import { TthUtils } from '../util/tth-utils';
 import { TablePagination } from '../../../core/components/table/table-pagination';
@@ -66,6 +66,8 @@ import { StatementTableHandler } from '../util/statement-table-handler';
   ],
 })
 export class OverviewDetailComponent extends StatementTableHandler {
+  protected readonly identity = identity;
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly timetableHearingStatementsService = inject(TimetableHearingStatementInternalService);

@@ -1,8 +1,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form()"
-      controlName="vehicleAccess"
+      [valueExtractor]="identity"
+      [control]="form().controls.vehicleAccess"
       dataCy="vehicleAccess"
       label="PRM.PLATFORMS.REDUCED.VEHICLE_ACCESS"
       infoIconTitle="PRM.PLATFORMS.REDUCED.VEHICLE_ACCESS_INFO"
@@ -12,8 +12,8 @@
       class="mb-3"
     />
     <atlas-select
-      [formGroup]="form()"
-      controlName="shuttle"
+      [valueExtractor]="identity"
+      [control]="form().controls.shuttle"
       dataCy="shuttle"
       label="PRM.PLATFORMS.SHUTTLE"
       infoIconTitle="PRM.PLATFORMS.SHUTTLE_INFO"
@@ -37,8 +37,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form()"
-      controlName="tactileSystem"
+      [valueExtractor]="identity"
+      [control]="form().controls.tactileSystem"
       dataCy="tactileSystem"
       label="PRM.PLATFORMS.REDUCED.TACTILE_SYSTEM"
       infoIconTitle="PRM.PLATFORMS.REDUCED.TACTILE_SYSTEM_INFO"
@@ -51,8 +51,8 @@
   <div class="d-flex flex-column col-6 pe-3">
     @if (meansOfTransport().includes(MeanOfTransport.Tram) || meansOfTransport().includes(MeanOfTransport.Bus)) {
       <atlas-select
-        [formGroup]="form()"
-        controlName="attentionField"
+        [valueExtractor]="identity"
+        [control]="form().controls.attentionField"
         dataCy="attentionField"
         label="PRM.PLATFORMS.REDUCED.ATTENTION_FIELD"
         infoIconTitle="PRM.PLATFORMS.REDUCED.ATTENTION_FIELD_INFO"
@@ -92,9 +92,9 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-12">
     <atlas-select
-      [formGroup]="form()"
+      [valueExtractor]="identity"
+      [control]="form().controls.infoOpportunities"
       [multiple]="true"
-      controlName="infoOpportunities"
       dataCy="infoOpportunities"
       label="PRM.PLATFORMS.REDUCED.INFO_OPPORTUNITIES"
       infoIconTitle="PRM.PLATFORMS.REDUCED.INFO_OPPORTUNITIES_INFO"

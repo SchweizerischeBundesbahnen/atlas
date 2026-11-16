@@ -14,6 +14,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { AtlasInfoIconComponent } from '@atlas/form';
 import { AtlasFieldErrorComponent } from '../../../../../../../core/form-components/atlas-field-error/atlas-field-error.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-platform-reduced-form',
@@ -33,6 +34,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class PlatformReducedFormComponent implements OnInit {
+  protected readonly identity = identity;
+
   readonly form = input.required<FormGroup<ReducedPlatformFormGroup>>();
   readonly meansOfTransport = input<MeanOfTransport[]>([]);
   readonly isNew = input(false);

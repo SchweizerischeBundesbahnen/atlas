@@ -6,6 +6,7 @@
   <atlas-detail-page-content>
     <div class="d-flex">
       <atlas-select
+        [valueExtractor]="identity"
         dataCy="select-country"
         class="col-6 pe-3"
         label="COMMON.COUNTRY"
@@ -14,8 +15,7 @@
         [displayExtractor]="getCountryEnum"
         [options]="countryOptions"
         [required]="true"
-        [formGroup]="form"
-        [controlName]="'country'"
+        [control]="form.controls.country"
       />
 
       <atlas-text-field

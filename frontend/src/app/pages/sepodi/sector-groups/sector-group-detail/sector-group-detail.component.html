@@ -111,8 +111,7 @@
         <div class="d-flex flex-column col-6">
           @if (allSectorVersionsOfTrafficPoint.length > 0) {
             <atlas-select
-              [formGroup]="form"
-              controlName="sectorSloids"
+              [control]="form.controls.sectorSloids"
               dataCy="sectorSloids"
               label="SEPODI.SECTORS.SECTORS"
               [options]="allSectorVersionsOfTrafficPoint"

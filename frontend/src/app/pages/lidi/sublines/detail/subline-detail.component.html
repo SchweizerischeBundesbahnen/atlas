@@ -109,8 +109,8 @@
         @if (TYPE_OPTIONS.length > 0) {
           <div class="d-flex flex-column col-3 pe-3">
             <atlas-select
-              [formGroup]="form"
-              controlName="sublineType"
+              [valueExtractor]="identity"
+              [control]="form.controls.sublineType"
               dataCy="type"
               label="LIDI.SUBLINE_TYPE"
               optionTranslateLabelPrefix="LIDI.SUBLINE.TYPES."
@@ -123,8 +123,8 @@
           @if (form.controls.sublineType.value === 'CONCESSION') {
             <div class="d-flex flex-column col-3 pe-3">
               <atlas-select
-                [formGroup]="form"
-                controlName="sublineConcessionType"
+                [valueExtractor]="identity"
+                [control]="form.controls.sublineConcessionType"
                 dataCy="sublineConcessionType"
                 label="LIDI.LINE_CONCESSION.TYPE"
                 optionTranslateLabelPrefix="LIDI.LINE_CONCESSION."

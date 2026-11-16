@@ -12,6 +12,7 @@ import { TextFieldComponent } from '../../../../../../core/form-components/text-
 import { DateRangeComponent } from '../../../../../../core/form-components/date-range/date-range.component';
 import { SelectComponent } from '../../../../../../core/form-components/select/select.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-stop-point-complete-form',
@@ -32,6 +33,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe, TranslationSortingService],
 })
 export class StopPointCompleteFormComponent implements OnInit {
+  protected readonly identity = identity;
+
   readonly form = input.required<FormGroup<StopPointDetailFormGroup>>();
   readonly selectedMeansOfTransport = input<MeanOfTransport[]>();
   readonly isNew = input(false);
