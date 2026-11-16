@@ -12,12 +12,10 @@ import {
 } from '../../../../../api';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { Cantons } from '../../../../../core/cantons/Cantons';
-import { ReactiveFormsModule } from '@angular/forms';
 import { Canton } from '../../../../../core/cantons/Canton';
 import { map } from 'rxjs/operators';
 import { identity, catchError, EMPTY, Observable, of } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
-import { ValidationService } from '../../../../../core/validation/validation.service';
 import { TthUtils } from '../../../util/tth-utils';
 import { OpenStatementInMailService } from '../../open-statement-in-mail.service';
 import { StatementShareService } from '../../../overview-detail/statement-share-service';
@@ -31,9 +29,7 @@ import { DetailPageContainerComponent } from '../../../../../core/components/det
 import { DetailPageContentComponent } from '../../../../../core/components/detail-page-content/detail-page-content.component';
 import { NgOptimizedImage } from '@angular/common';
 import { UserDetailInfoComponent } from '../../../../../core/components/user-edit-info/user-detail-info.component';
-import { SelectComponent } from '../../../../../core/form-components/select/select.component';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
-import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
 import { DetailFooterComponent } from '../../../../../core/components/detail-footer/detail-footer.component';
 import { TransformCantonToShorthandPipe } from '../../../../../core/cantons/display-canton.pipe';
@@ -41,15 +37,16 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { StatementTextComponent } from '../../statement-text/statement-text.component';
 import { StatementPersonalInformationComponent } from '../../statement-personal-information/statement-personal-information.component';
 import { StatementDataComponent } from '../../statement-data/statement-data.component';
-import { AtlasLabelFieldComponent } from '@atlas/form';
+import { AtlasCommentComponent, AtlasLabelFieldComponent, AtlasSelectComponent } from '@atlas/form';
 import { FileComponent } from '../../../../../core/components/file-upload/file/file.component';
 import { FileUploadComponent } from '../../../../../core/components/file-upload/file-upload.component';
 import { StatementDetailBaseComponent } from '../statement-detail-base.component';
 import { TimetableHearingYearInternalService } from '../../../../../api/service/tth/timetable-hearing-year-internal.service';
 import { DialogData } from '../../../../../core/components/dialog/dialog.data';
-import { StatementDialogComponent } from '../../statement-dialog/statement.dialog.component';
+import { StatementDialogComponent, StatementDialogData } from '../../statement-dialog/statement.dialog.component';
 import { StatementDataProtectionCheckDialogComponent } from './data-protection-check/statement-data-protection-check.dialog.component';
 import { Pages } from '../../../../pages';
+import { StatementDetailForm } from '../statement-detail-form';
 
 @Component({
   selector: 'atlas-statement-detail',
@@ -59,11 +56,10 @@ import { Pages } from '../../../../pages';
     ScrollToTopDirective,
     DetailPageContainerComponent,
     DetailPageContentComponent,
-    ReactiveFormsModule,
     UserDetailInfoComponent,
-    SelectComponent,
+    AtlasSelectComponent,
     AtlasSpacerComponent,
-    CommentComponent,
+    AtlasCommentComponent,
     AtlasButtonComponent,
     DetailFooterComponent,
     TransformCantonToShorthandPipe,
@@ -86,21 +82,12 @@ export class CantonStatementDetailComponent
   readonly YEAR_OPTIONS = signal<number[]>([]);
   readonly CANTON_OPTIONS = signal<Canton[]>([]);
   readonly STATUS_OPTIONS = Object.values(StatementStatus);
-  initialValueForCanton: SwissCanton | null | undefined;
-  readonly isNew = signal(true);
   readonly isStatementEditable = signal<boolean | undefined>(true);
   readonly uploadedFiles = signal<File[]>([]);
   isDuplicating = false;
 
-  /**
-   * Reactive mirror of {@link form}.enabled. FormGroup.enable()/disable() mutate the control in
-   * place without notifying anyone, so OnPush children cannot observe the edit state. They read
-   * this signal instead.
-   */
-  readonly editMode = signal(false);
-
   readonly isHearingStatusArchived = computed(() => TthUtils.isHearingStatusArchived(this.hearingStatus()!));
-  readonly cantonShort = this.fromForm((form) => Cantons.fromSwissCanton(form.getRawValue().swissCanton!)!.short);
+  readonly cantonShort = computed(() => Cantons.fromSwissCanton(this.formModel().swissCanton ?? undefined)?.short);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly loadingSpinnerService = inject(LoadingSpinnerService);
@@ -153,29 +140,30 @@ export class CantonStatementDetailComponent
   }
 
   cantonSelectionChanged() {
-    this.form.controls.editor.setValue(this.statement()?.editor);
-    this.form.controls.oldSwissCanton.setValue(this.initialValueForCanton);
-
-    this.dialogService
-      .openCustomDataWithConfirmationResult(this.form, StatementDialogComponent)
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          const hearingStatement = this.form.value as TimetableHearingStatementV2;
-          this.navigateToStatementDetail(hearingStatement);
-        } else {
-          this.form.controls.cantonTransferComment.setValue(this.statement()?.cantonTransferComment);
-        }
-      });
+    const dialogData: StatementDialogData = {
+      statementForm: this.statementForm,
+      toApiModel: () => ({
+        ...StatementDetailForm.toApiModel(this.formModel(), this.statement()),
+        oldSwissCanton: this.statement()!.swissCanton,
+      }),
+    };
+    this.dialogService.openCustomDataWithConfirmationResult(dialogData, StatementDialogComponent).subscribe((confirmed) => {
+      if (confirmed) {
+        this.navigateToStatementDetail(dialogData.toApiModel());
+      } else {
+        this.statementForm.cantonTransferComment().value.set(this.statement()?.cantonTransferComment ?? '');
+      }
+    });
   }
 
   save() {
-    if (!this.isNew() && this.initialValueForCanton != this.form.value.swissCanton) {
+    if (!this.isNew() && this.statement()?.swissCanton !== this.formModel().swissCanton) {
       this.cantonSelectionChanged();
     } else {
-      ValidationService.validateForm(this.form);
-      if (this.form.valid) {
-        const hearingStatement = this.form.value as TimetableHearingStatementV2;
-        this.setFormEnabled(false);
+      this.statementForm().markAsTouched();
+      if (this.statementForm().valid()) {
+        const hearingStatement = StatementDetailForm.toApiModel(this.formModel(), this.statement());
+        this.editMode.set(false);
         if (this.isNew()) {
           this.createStatement(hearingStatement);
         } else {
@@ -186,28 +174,18 @@ export class CantonStatementDetailComponent
   }
 
   toggleEdit() {
-    if (this.form.enabled) {
+    if (this.editMode()) {
       this.showConfirmationDialog();
     } else if (!this.isHearingStatusArchived()) {
-      // No event emit to have tu select component show actual data
-      this.setFormEnabled(true, { emitEvent: false });
+      this.editMode.set(true);
     }
-  }
-
-  private setFormEnabled(enabled: boolean, options?: { emitEvent?: boolean }) {
-    if (enabled) {
-      this.form.enable(options);
-    } else {
-      this.form.disable(options);
-    }
-    this.editMode.set(this.form.enabled);
   }
 
   removeDocument(fileName: string) {
-    const documents = this.form.value.documents as { fileName: string }[];
-    const indexOfFile = documents.findIndex((document) => document.fileName === fileName);
-    this.form.controls.documents.removeAt(indexOfFile);
-    this.form.markAsDirty();
+    this.statementForm
+      .documents()
+      .value.update((documents) => documents.filter((document) => document.fileName !== fileName));
+    this.statementForm.documents().markAsDirty();
   }
 
   openAsMail() {
@@ -231,7 +209,7 @@ export class CantonStatementDetailComponent
       .subscribe((timetableHearingYears) => {
         const years = timetableHearingYears.map((year) => year.timetableYear);
         if (!this.isNew()) {
-          const savedYear = this.form.controls.timetableYear.value!;
+          const savedYear = this.formModel().timetableYear!;
           if (years.indexOf(savedYear) === -1) {
             years.push(savedYear);
           }
@@ -239,7 +217,7 @@ export class CantonStatementDetailComponent
         years.sort((n1, n2) => n1 - n2);
         this.YEAR_OPTIONS.set(years);
         if (this.isNew()) {
-          this.form.controls.timetableYear.setValue(years[0]);
+          this.statementForm.timetableYear().value.set(years[0]);
         }
       });
   }
@@ -259,8 +237,8 @@ export class CantonStatementDetailComponent
       }
       this.CANTON_OPTIONS.set(cantonOptions);
       const defaultCanton = Cantons.getSwissCantonEnum(this.route.snapshot.params.canton);
-      if (cantonOptions.includes(Cantons.fromSwissCanton(defaultCanton)!)) {
-        this.form.controls.swissCanton.setValue(defaultCanton);
+      if (defaultCanton && cantonOptions.includes(Cantons.fromSwissCanton(defaultCanton)!)) {
+        this.statementForm.swissCanton().value.set(defaultCanton);
       }
     } else {
       this.CANTON_OPTIONS.set(Cantons.cantons);
@@ -269,18 +247,11 @@ export class CantonStatementDetailComponent
 
   private initForm() {
     this.duplicateStatement();
-    const form = this.getFormGroup(this.statement());
+    this.resetForm(this.statement());
+    this.editMode.set(this.isNew() && !this.isHearingStatusArchived());
     if (this.isDuplicating) {
-      form.markAsDirty();
+      this.statementForm().markAsDirty();
     }
-    if (!this.isNew()) {
-      this.initialValueForCanton = form.value.swissCanton;
-    }
-    if (!this.isNew() || this.isHearingStatusArchived()) {
-      form.disable();
-    }
-    this.setForm(form);
-    this.editMode.set(form.enabled);
   }
 
   duplicateStatement() {
@@ -295,8 +266,7 @@ export class CantonStatementDetailComponent
 
   private initStatusOptions() {
     if (this.isNew()) {
-      this.form.controls.statementStatus.setValue(StatementStatus.Received);
-      this.form.controls.statementStatus.disable();
+      this.statementForm.statementStatus().value.set(StatementStatus.Received);
     }
   }
 
@@ -332,7 +302,7 @@ export class CantonStatementDetailComponent
   private handleError() {
     return () => {
       this.loadingSpinnerService.loading.next(false);
-      this.setFormEnabled(true);
+      this.editMode.set(true);
       return EMPTY;
     };
   }
@@ -343,7 +313,7 @@ export class CantonStatementDetailComponent
         if (this.isNew()) {
           this.backToOverview();
         } else {
-          this.setFormEnabled(false);
+          this.editMode.set(false);
           this.load(this.statement());
         }
       }
@@ -351,7 +321,7 @@ export class CantonStatementDetailComponent
   }
 
   private confirmLeave(): Observable<boolean> {
-    if (this.form.dirty) {
+    if (this.dirty()) {
       return this.dialogService.openDialogDataWithConfirmationResult({
         title: 'DIALOG.DISCARD_CHANGES_TITLE',
         message: 'DIALOG.LEAVE_SITE',

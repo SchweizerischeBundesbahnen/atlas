@@ -1,0 +1,35 @@
+<atlas-search-select
+  (changeTrigger)="ttfnSelectionChanged.emit($event)"
+  (searchTrigger)="search($event)"
+  bindValue="ttfnid"
+  [field]="field()"
+  [items]="timetableFieldNumbers()"
+>
+  <div class="d-flex flex-column">
+    <atlas-label-field
+      fieldLabel="TTFN.TTFN"
+      [required]="required()"
+      [fieldExamples]="
+        formModus()
+          ? [
+              {
+                label: 'TTFN.NUMBER',
+              },
+              {
+                label: '-',
+              },
+              {
+                label: 'TTFN.DESCRIPTION_OUTWARD',
+              },
+            ]
+          : []
+      "
+    />
+  </div>
+
+  <ng-template #labelOptionTemplates let-item>
+    <div class="text-truncate">
+      {{ item | ttfnSelectDisplay }}
+    </div>
+  </ng-template>
+</atlas-search-select>

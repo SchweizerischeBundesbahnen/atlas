@@ -48,6 +48,23 @@ export class FormValidators {
     });
   }
 
+  // Non-numeric values are left to the numeric validator
+  public numberRange(path: SchemaPath<string>, min: number, max: number) {
+    return validate(path, ({ value }) => {
+      if (!/^\d+$/u.test(value())) {
+        return null;
+      }
+      const number = Number(value());
+      if (number < min) {
+        return { kind: 'min', message: this.translateService.instant('VALIDATION.MIN', { min }) };
+      }
+      if (number > max) {
+        return { kind: 'max', message: this.translateService.instant('VALIDATION.MAX', { max }) };
+      }
+      return null;
+    });
+  }
+
   public ttfnNumber(path: SchemaPath<string>) {
     return pattern(path, /^[.0-9SN]*$/u, {
       message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: '.0-9SN' }),

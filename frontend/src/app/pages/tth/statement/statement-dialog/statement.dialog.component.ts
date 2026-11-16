@@ -1,47 +1,45 @@
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogRef } from '@angular/material/dialog';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FieldTree } from '@angular/forms/signals';
+import { AtlasCommentComponent } from '@atlas/form';
 import { TimetableHearingStatementV2 } from '../../../../api';
-import { Subject } from 'rxjs';
 import { NotificationService } from '../../../../core/notification/notification.service';
-import { StatementDetailFormGroup } from '../statement-detail/statement-detail-form-group';
-import { takeUntil } from 'rxjs/operators';
+import { StatementDetailFormModel } from '../statement-detail/statement-detail-form';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
-import { CommentComponent } from '../../../../core/form-components/comment/comment.component';
 import { AtlasButtonComponent } from '../../../../core/components/button/atlas-button.component';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ValidationService } from '../../../../core/validation/validation.service';
+
+export interface StatementDialogData {
+  statementForm: FieldTree<StatementDetailFormModel>;
+  toApiModel: () => TimetableHearingStatementV2;
+}
 
 @Component({
   selector: 'atlas-dialog',
   templateUrl: './statement.dialog.component.html',
-  imports: [CommentComponent, ReactiveFormsModule, MatDialogActions, AtlasButtonComponent, TranslatePipe],
+  imports: [AtlasCommentComponent, MatDialogActions, AtlasButtonComponent, TranslatePipe],
   providers: [TranslatePipe],
 })
 export class StatementDialogComponent {
-  protected readonly form: FormGroup<StatementDetailFormGroup> = inject(MAT_DIALOG_DATA);
+  protected readonly data: StatementDialogData = inject(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<StatementDialogComponent, boolean>);
   private readonly timetableHearingStatementsService = inject(TimetableHearingStatementInternalService);
   private readonly notificationService = inject(NotificationService);
 
-  private readonly ngUnsubscribe = new Subject<void>();
-
   changeCantonAndAddComment() {
-    const hearingStatement = this.form.value as TimetableHearingStatementV2;
-    ValidationService.validateForm(this.form);
-    if (this.form.valid) {
-      this.updateStatement(this.form.value!.id!, hearingStatement);
+    this.data.statementForm().markAsTouched();
+    if (this.data.statementForm().valid()) {
+      const hearingStatement = this.data.toApiModel();
+      this.updateStatement(hearingStatement.id!, hearingStatement);
       this.dialogRef.close(true);
     }
   }
 
   private updateStatement(id: number, statement: TimetableHearingStatementV2) {
-    this.timetableHearingStatementsService
-      .updateHearingStatement(id, statement)
-      .pipe(takeUntil(this.ngUnsubscribe))
-      .subscribe(() => {
-        this.notificationService.success('TTH.STATEMENT.NOTIFICATION.EDIT_SUCCESS');
-      });
+    // Not bound to the dialog lifetime: the dialog closes before the request completes
+    this.timetableHearingStatementsService.updateHearingStatement(id, statement).subscribe(() => {
+      this.notificationService.success('TTH.STATEMENT.NOTIFICATION.EDIT_SUCCESS');
+    });
   }
 
   goBackToStatementDetailEditMode() {

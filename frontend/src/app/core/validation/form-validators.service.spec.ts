@@ -112,6 +112,28 @@ describe('FormValidators', () => {
     });
   });
 
+  describe('numberRange', () => {
+    it.each(['', '1000', '99999', 'abc'])('should be valid for %s', (value) => {
+      const field = createStringField(value, (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(true);
+    });
+
+    it('should be invalid and expose the translated message when below min', () => {
+      const field = createStringField('999', (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(`VALIDATION.MIN|${JSON.stringify({ min: 1000 })}`);
+    });
+
+    it('should be invalid and expose the translated message when above max', () => {
+      const field = createStringField('100000', (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(`VALIDATION.MAX|${JSON.stringify({ max: 99999 })}`);
+    });
+  });
+
   describe('ttfnNumber', () => {
     it('should be valid for digits only', () => {
       const field = createStringField('12345', (path) => formValidators.ttfnNumber(path));

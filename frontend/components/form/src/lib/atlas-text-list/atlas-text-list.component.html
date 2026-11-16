@@ -1,0 +1,49 @@
+<div class="d-flex flex-column col-12">
+  @if (enabled()) {
+    <div class="d-flex flex-row col-12">
+      <div class="d-flex flex-grow-1">
+        <atlas-text-field
+          [field]="itemField()"
+          [fieldName]="fieldName()"
+          [fieldLabel]="fieldLabel()"
+          [infoIconTitle]="infoIconTitle()"
+          [infoIconLink]="infoIconLink()"
+          [required]="required()"
+          [fieldExamples]="fieldExamples()"
+          [placeholder]="limitReached() ? placeHolderText() : ''"
+          (keyup.enter)="addItem()"
+          [paddingBottom]="false"
+        >
+          <ng-template #customChildInputPostfixTemplate>
+            <i style="font-size: 1.5rem" class="bi bi-plus-lg cursor-pointer color-primary-500" (click)="addItem()"></i>
+          </ng-template>
+        </atlas-text-field>
+      </div>
+    </div>
+    <div class="d-flex">
+      <atlas-field-error [field]="field()" />
+    </div>
+  } @else {
+    <span [ngClass]="required() ? 'required-indicator' : ''" class="font-bold-lg mb-1">{{
+      fieldLabel() | translate
+    }}</span>
+  }
+  <div class="d-flex flex-row">
+    @if (items().length === 0 && !enabled()) {
+      -
+    }
+    <mat-chip-set [disabled]="!enabled()">
+      @for (value of items(); track value; let i = $index) {
+        <mat-chip (removed)="removeItem(i)" class="font-bold-sm">
+          {{ value }}
+          @if (enabled()) {
+            <button matChipRemove>
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          }
+        </mat-chip>
+      }
+    </mat-chip-set>
+    <ng-content />
+  </div>
+</div>
