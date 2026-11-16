@@ -30,6 +30,7 @@ import { authInterceptor, provideAuth, withAppInitializerAuthCheck } from 'angul
 import { ServiceWorkerService } from './service-worker.service';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
 import { NG_STATUS_CLASSES } from '@angular/forms/signals/compat';
+import { SessionRecoveryService } from './core/auth/session-recovery.service';
 
 if (environment.production) {
   enableProdMode();
@@ -70,6 +71,9 @@ export const appConfig: ApplicationConfig = {
     // Signal forms only add ng-touched/ng-invalid/... classes on request; the @atlas/form styles (e.g. the red border of
     // invalid fields) rely on them like the reactive form components did
     provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
+    provideAppInitializer(() => {
+      inject(SessionRecoveryService).start();
+    }),
     provideAuth(environment.authConfig, withAppInitializerAuthCheck()),
     provideAppInitializer(() => {
       inject(ServiceWorkerService);
