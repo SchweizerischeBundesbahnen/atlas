@@ -26,10 +26,11 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslatedPaginator } from './core/components/table/translated-paginator';
 import { MAT_CHIPS_DEFAULT_OPTIONS } from '@angular/material/chips';
 import { ENTER } from '@angular/cdk/keycodes';
-import { authInterceptor, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
+import { provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
 import { ServiceWorkerService } from './service-worker.service';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
 import { NG_STATUS_CLASSES } from '@angular/forms/signals/compat';
+import { atlasAuthInterceptors } from './core/auth/auth-retry.interceptor';
 import { SessionRecoveryService } from './core/auth/session-recovery.service';
 
 if (environment.production) {
@@ -67,7 +68,7 @@ export const appConfig: ApplicationConfig = {
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    provideHttpClient(withFetch(), withInterceptorsFromDi(), withInterceptors([authInterceptor()])),
+    provideHttpClient(withFetch(), withInterceptorsFromDi(), withInterceptors(atlasAuthInterceptors())),
     // Signal forms only add ng-touched/ng-invalid/... classes on request; the @atlas/form styles (e.g. the red border of
     // invalid fields) rely on them like the reactive form components did
     provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
