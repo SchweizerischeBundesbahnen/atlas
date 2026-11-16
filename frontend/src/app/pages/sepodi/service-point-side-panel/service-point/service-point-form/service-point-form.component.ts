@@ -2,8 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ContentChild,
+  effect,
   inject,
-  Input,
   input,
   OnDestroy,
   OnInit,
@@ -13,7 +13,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ServicePointDetailFormGroup } from './form-group/service-point-detail-form-group';
 import { ServicePointType } from '../service-point-type';
 import { TranslationSortingService } from '../../../../../core/translation/translation-sorting.service';
-import { identity, Observable, of, Subject, Subscription, take } from 'rxjs';
+import { identity, Observable, of, Subscription, take } from 'rxjs';
 import {
   ApplicationRole,
   ApplicationType,
@@ -25,7 +25,7 @@ import {
   StopPointType,
 } from '../../../../../api';
 import { LocationInformation } from '../location-information';
-import { map, takeUntil } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { GeographyComponent } from '../../../geography/geography.component';
 import { Countries } from '../../../../../core/country/Countries';
@@ -88,35 +88,11 @@ export class ServicePointFormComponent implements OnInit, OnDestroy {
   isNew = false;
   private _isMeanOfTransportOnDemandSelected: boolean = false;
 
+  readonly form = input.required<FormGroup<ServicePointDetailFormGroup>>();
+  readonly currentVersion = input<ReadServicePointVersion>();
   readonly selectableStopPointTypes = input.required<StopPointType[]>();
 
   readonly selectedServicePointTypeChange = output<ServicePointType | null | undefined>();
-
-  @Input() set form(form: FormGroup<ServicePointDetailFormGroup>) {
-    this._form = form;
-    this._currentSelectedServicePointType = form.controls.selectedType.value;
-    this.formDestroy$.next();
-    this.initTypeChangeInformationDialog(form.controls.selectedType);
-  }
-
-  get form(): FormGroup<ServicePointDetailFormGroup> | undefined {
-    return this._form;
-  }
-
-  @Input() set currentVersion(version: ReadServicePointVersion | undefined) {
-    this._currentVersion = version;
-    this.locationInformation$ = of({
-      isoCountryCode: version?.servicePointGeolocation?.isoCountryCode,
-      canton: version?.servicePointGeolocation?.swissLocation?.canton,
-      municipalityName: version?.servicePointGeolocation?.swissLocation?.localityMunicipality?.municipalityName,
-      localityName: version?.servicePointGeolocation?.swissLocation?.localityMunicipality?.localityName,
-      swissDistrictName: version?.servicePointGeolocation?.swissLocation?.district?.districtName,
-    });
-  }
-
-  get currentVersion(): ReadServicePointVersion | undefined {
-    return this._currentVersion;
-  }
 
   get isMeanOfTransportOnDemandSelected(): boolean {
     return this._isMeanOfTransportOnDemandSelected;
@@ -126,17 +102,34 @@ export class ServicePointFormComponent implements OnInit, OnDestroy {
     this._isMeanOfTransportOnDemandSelected = value;
   }
 
-  private _currentVersion?: ReadServicePointVersion;
-  private _form?: FormGroup<ServicePointDetailFormGroup>;
   private _currentSelectedServicePointType: ServicePointType | null | undefined;
   private langChangeSubscription?: Subscription;
   private readonly geographyChangedEventSubscription?: Subscription;
-  private readonly formDestroy$ = new Subject<void>();
 
   boSboidRestriction: string[] = [];
 
+  constructor() {
+    effect((onCleanup) => {
+      const selectedTypeCtrl = this.form().controls.selectedType;
+      this._currentSelectedServicePointType = selectedTypeCtrl.value;
+      const subscription = this.initTypeChangeInformationDialog(selectedTypeCtrl);
+      onCleanup(() => subscription.unsubscribe());
+    });
+
+    effect(() => {
+      const version = this.currentVersion();
+      this.locationInformation$ = of({
+        isoCountryCode: version?.servicePointGeolocation?.isoCountryCode,
+        canton: version?.servicePointGeolocation?.swissLocation?.canton,
+        municipalityName: version?.servicePointGeolocation?.swissLocation?.localityMunicipality?.municipalityName,
+        localityName: version?.servicePointGeolocation?.swissLocation?.localityMunicipality?.localityName,
+        swissDistrictName: version?.servicePointGeolocation?.swissLocation?.district?.districtName,
+      });
+    });
+  }
+
   ngOnInit(): void {
-    this.isNew = !this.currentVersion?.id;
+    this.isNew = !this.currentVersion()?.id;
     this.initSortedOperatingPointTypes();
     this.initBoSboidRestriction();
     if (!this.isNew) {
@@ -160,8 +153,6 @@ export class ServicePointFormComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.langChangeSubscription?.unsubscribe();
     this.geographyChangedEventSubscription?.unsubscribe();
-    this.formDestroy$.next();
-    this.formDestroy$.unsubscribe();
   }
 
   private initSortedOperatingPointTypes(): void {
@@ -179,7 +170,7 @@ export class ServicePointFormComponent implements OnInit, OnDestroy {
   };
 
   onStopPointChange(stopPointType: StopPointType) {
-    const meansOfTransportForm = (this.form?.controls?.spTypeGroup as FormGroup<StationGroup>).controls.stopPointGroup
+    const meansOfTransportForm = (this.form().controls.spTypeGroup as FormGroup<StationGroup>).controls.stopPointGroup
       ?.controls.meansOfTransport;
     if (stopPointType === StopPointType.OnDemand) {
       meansOfTransportForm?.setValue([MeanOfTransport.OnDemand]);
@@ -190,7 +181,7 @@ export class ServicePointFormComponent implements OnInit, OnDestroy {
   }
 
   private initTypeChangeInformationDialog(selectedTypeCtrl: FormControl<ServicePointType | null | undefined>) {
-    selectedTypeCtrl.valueChanges.pipe(takeUntil(this.formDestroy$)).subscribe((newType) => {
+    return selectedTypeCtrl.valueChanges.subscribe((newType) => {
       if (this.isNew) {
         this._currentSelectedServicePointType = newType;
         this.selectedServicePointTypeChange.emit(this._currentSelectedServicePointType);

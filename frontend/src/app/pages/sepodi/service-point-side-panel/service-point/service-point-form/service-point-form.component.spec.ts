@@ -25,6 +25,7 @@ import { LocationGeoInternalService } from '../../../../../api/service/location/
 import { ServicePointFormGroupBuilder } from './form-group/service-point-detail-form-group';
 import { BERN_WYLEREGG } from '../../../../../../test/data/service-point';
 import { StationGroup } from './form-group/station-form-group';
+import { ServicePointType } from '../service-point-type';
 
 @Component({
   template: ``,
@@ -57,6 +58,8 @@ describe('ServicePointFormComponent', () => {
   };
 
   beforeEach(() => {
+    isAdmin = true;
+    permission = {} as Permission;
     translationSortingServiceSpy = {
       sort: vi.fn(),
       translateService: { onLangChange: { subscribe: vi.fn() } },
@@ -82,14 +85,18 @@ describe('ServicePointFormComponent', () => {
         },
         { provide: PermissionService, useValue: permissionServiceMock },
       ],
+    }).overrideComponent(ServicePointFormComponent, {
+      set: { template: '', imports: [] },
     });
 
     fixture = TestBed.createComponent(ServicePointFormComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('form', ServicePointFormGroupBuilder.buildFormGroup(BERN_WYLEREGG, EMPTY));
+    fixture.componentRef.setInput('selectableStopPointTypes', Object.values(StopPointType));
   });
 
   it('should update locationInformation when coordinates changed', async () => {
-    component['_currentVersion'] = { id: 5 } as ReadServicePointVersion;
+    fixture.componentRef.setInput('currentVersion', { id: 5 } as ReadServicePointVersion);
     component.geographyComponent = TestBed.createComponent(MockGeographyComponent)
       .componentInstance as GeographyComponent;
 
@@ -120,8 +127,8 @@ describe('ServicePointFormComponent', () => {
   });
 
   it('should show all bos on edit', () => {
-    component['_currentVersion'] = { id: 5 } as ReadServicePointVersion;
-    component.ngOnInit();
+    fixture.componentRef.setInput('currentVersion', { id: 5 } as ReadServicePointVersion);
+    fixture.detectChanges();
 
     expect(component.isNew).toBe(false);
     expect(component.boSboidRestriction).toHaveLength(0);
@@ -129,7 +136,7 @@ describe('ServicePointFormComponent', () => {
 
   it('should show all bos new for admin', () => {
     isAdmin = true;
-    component.ngOnInit();
+    fixture.detectChanges();
 
     expect(component.isNew).toBe(true);
     expect(component.boSboidRestriction).toHaveLength(0);
@@ -148,7 +155,7 @@ describe('ServicePointFormComponent', () => {
       ],
     };
 
-    component.ngOnInit();
+    fixture.detectChanges();
 
     expect(component.isNew).toBe(true);
     expect(component.boSboidRestriction).toHaveLength(1);
@@ -156,11 +163,11 @@ describe('ServicePointFormComponent', () => {
 
   it('should select is StopPoint OnDemand', () => {
     //given
-    component.form = ServicePointFormGroupBuilder.buildFormGroup(BERN_WYLEREGG, EMPTY);
+    fixture.detectChanges();
     //when
     component.onStopPointChange(StopPointType.OnDemand);
     //then
-    const meansOfTransportForm = (component.form?.controls?.spTypeGroup as FormGroup<StationGroup>).controls
+    const meansOfTransportForm = (component.form().controls.spTypeGroup as FormGroup<StationGroup>).controls
       .stopPointGroup?.controls.meansOfTransport;
     expect(component.isMeanOfTransportOnDemandSelected).toBe(true);
     expect(meansOfTransportForm?.value).toHaveLength(1);
@@ -169,13 +176,115 @@ describe('ServicePointFormComponent', () => {
 
   it('should not select is StopPoint OnDemand', () => {
     //given
-    component.form = ServicePointFormGroupBuilder.buildFormGroup(BERN_WYLEREGG, EMPTY);
+    fixture.detectChanges();
     //when
     component.onStopPointChange(StopPointType.Orderly);
     //then
-    const meansOfTransportForm = (component.form?.controls?.spTypeGroup as FormGroup<StationGroup>).controls
+    const meansOfTransportForm = (component.form().controls.spTypeGroup as FormGroup<StationGroup>).controls
       .stopPointGroup?.controls.meansOfTransport;
     expect(component.isMeanOfTransportOnDemandSelected).toBe(false);
     expect(meansOfTransportForm?.value).not.toEqual([MeanOfTransport.OnDemand]);
+  });
+
+  it('should refresh location information when the version changes and clear missing geolocation', async () => {
+    fixture.componentRef.setInput('currentVersion', BERN_WYLEREGG);
+    fixture.detectChanges();
+
+    expect(await firstValueFrom(component.locationInformation$!)).toEqual({
+      isoCountryCode: 'CH',
+      canton: SwissCanton.Bern,
+      municipalityName: 'Bern',
+      localityName: 'Bern',
+      swissDistrictName: 'Bern-Mittelland',
+    });
+
+    fixture.componentRef.setInput('currentVersion', {
+      ...BERN_WYLEREGG,
+      servicePointGeolocation: { isoCountryCode: 'CU' },
+    });
+    fixture.detectChanges();
+
+    expect(await firstValueFrom(component.locationInformation$!)).toEqual({
+      isoCountryCode: 'CU',
+      canton: undefined,
+      municipalityName: undefined,
+      localityName: undefined,
+      swissDistrictName: undefined,
+    });
+
+    fixture.componentRef.setInput('currentVersion', undefined);
+    fixture.detectChanges();
+
+    expect(await firstValueFrom(component.locationInformation$!)).toEqual({
+      isoCountryCode: undefined,
+      canton: undefined,
+      municipalityName: undefined,
+      localityName: undefined,
+      swissDistrictName: undefined,
+    });
+  });
+
+  it('should emit type changes for new service points without confirmation', () => {
+    fixture.detectChanges();
+    const emitSpy = vi.spyOn(component.selectedServicePointTypeChange, 'emit');
+
+    component.form().controls.selectedType.setValue(ServicePointType.OperatingPoint);
+
+    expect(emitSpy).toHaveBeenCalledExactlyOnceWith(ServicePointType.OperatingPoint);
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).not.toHaveBeenCalled();
+  });
+
+  it('should unsubscribe from the previous form and initialize the replacement form type', () => {
+    fixture.componentRef.setInput('currentVersion', BERN_WYLEREGG);
+    fixture.detectChanges();
+    const previousForm = component.form();
+    const emitSpy = vi.spyOn(component.selectedServicePointTypeChange, 'emit');
+    const replacementForm = ServicePointFormGroupBuilder.buildEmptyFormGroup(EMPTY);
+    replacementForm.controls.selectedType.setValue(ServicePointType.ServicePoint);
+
+    fixture.componentRef.setInput('form', replacementForm);
+    fixture.detectChanges();
+    previousForm.controls.selectedType.setValue(ServicePointType.OperatingPoint);
+
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).not.toHaveBeenCalled();
+
+    replacementForm.controls.selectedType.setValue(ServicePointType.StopPoint);
+
+    expect(emitSpy).toHaveBeenCalledExactlyOnceWith(ServicePointType.StopPoint);
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('should preserve type change confirmation when the result is %s', (confirmed) => {
+    fixture.componentRef.setInput('currentVersion', BERN_WYLEREGG);
+    fixture.detectChanges();
+    const selectedTypeCtrl = component.form().controls.selectedType;
+    const previousType = selectedTypeCtrl.value;
+    const emitSpy = vi.spyOn(component.selectedServicePointTypeChange, 'emit');
+    dialogServiceSpy.openDialogDataWithConfirmationResult.mockReturnValue(of(confirmed));
+
+    selectedTypeCtrl.setValue(ServicePointType.OperatingPoint);
+
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).toHaveBeenCalledTimes(1);
+    if (confirmed) {
+      expect(emitSpy).toHaveBeenCalledExactlyOnceWith(ServicePointType.OperatingPoint);
+      expect(selectedTypeCtrl.value).toBe(ServicePointType.OperatingPoint);
+    } else {
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(selectedTypeCtrl.value).toBe(previousType);
+    }
+  });
+
+  it('should unsubscribe from type changes when destroyed', () => {
+    fixture.componentRef.setInput('currentVersion', BERN_WYLEREGG);
+    fixture.detectChanges();
+    const selectedTypeCtrl = component.form().controls.selectedType;
+    const emitSpy = vi.spyOn(component.selectedServicePointTypeChange, 'emit');
+
+    fixture.destroy();
+    selectedTypeCtrl.setValue(ServicePointType.OperatingPoint);
+
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).not.toHaveBeenCalled();
   });
 });

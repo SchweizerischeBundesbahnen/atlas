@@ -1,4 +1,4 @@
-@if (form) {
+@if (form(); as form) {
   <div class="col-12 d-flex mt-3">
     <div class="d-flex flex-column col-6 pe-3">
       <atlas-text-field
@@ -159,7 +159,7 @@
 
   <ng-content select="[geography]" />
 
-  @if (form.value.servicePointGeolocation?.spatialReference && currentVersion) {
+  @if (form.value.servicePointGeolocation?.spatialReference && currentVersion()) {
     <div>
       <div class="font-bold-2xl mt-5">
         {{ 'SEPODI.GEOLOCATION.ADMINISTRATION' | translate }}
