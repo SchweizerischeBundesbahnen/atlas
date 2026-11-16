@@ -111,6 +111,16 @@ describe('DossierDetailComponent', () => {
       expect(component.dossierForm.topic().invalid()).toBe(true);
     });
 
+    it('should not save dossier without statements', () => {
+      component.dossierForm.topic().value.set('Takt Bern Salem');
+      component.setSelectedStatements([]);
+
+      component.save();
+
+      expect(dossierInternalService.createDossier).not.toHaveBeenCalled();
+      expect(component.dossierForm.statementIds().invalid()).toBe(true);
+    });
+
     it('should open statement select dialog', () => {
       component.openAddStatementsDialog();
 

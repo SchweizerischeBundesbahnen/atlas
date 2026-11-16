@@ -21,7 +21,7 @@ export class StatementPersonalInformationComponent {
 
   readonly editMode = computed(() => !this.statementForm().statementSender.emails().disabled());
   readonly emailSchema: SchemaFn<string> = (path) => {
-    this.formValidators.email(path);
+    this.formValidators.atlasEmailAddress(path);
     this.formValidators.maxLength(path, STATEMENT_SENDER_MAX_LENGTH);
   };
 

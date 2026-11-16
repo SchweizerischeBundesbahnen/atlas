@@ -2,7 +2,7 @@ import { Injector, provideZonelessChangeDetection, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { DossierSelectComponent } from './dossier-select.component';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { form } from '@angular/forms/signals';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
 import { ContainerTthDossier } from '../../../../../api/model/containerTthDossier';
@@ -69,5 +69,17 @@ describe('DossierSelectComponent', () => {
       [DossierStatus.Added]
     );
     expect(component.searchResults()).toEqual(searchResult.objects!);
+  });
+
+  it('should keep searching after a failed search', () => {
+    const dossier: TthDossier = { id: 2, topic: 'Dossier 2', swissCanton: SwissCanton.Bern, statementIds: [], questions: [] };
+    dossierInternalService.getOverview.mockReturnValueOnce(throwError(() => new Error('server error')));
+    component.search('failing');
+    expect(component.searchResults()).toEqual([]);
+
+    dossierInternalService.getOverview.mockReturnValueOnce(of({ objects: [dossier] }));
+    component.search('working');
+
+    expect(component.searchResults()).toEqual([dossier]);
   });
 });

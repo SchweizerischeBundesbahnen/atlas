@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TimetableHearingStatementV2 } from '../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { TableComponent } from '../../../../core/components/table/table.component';
@@ -7,7 +8,7 @@ import { Router } from '@angular/router';
 import { Pages } from '../../../pages';
 import { Cantons } from '../../../../core/cantons/Cantons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
+import { catchError, EMPTY, forkJoin, Observable, of, Subject, switchMap } from 'rxjs';
 import { StatementTableHandler } from '../../util/statement-table-handler';
 
 @Component({
@@ -43,6 +44,8 @@ export class StatementSelectComponent extends StatementTableHandler {
 
   readonly statements = signal<TimetableHearingStatementV2[]>([]);
 
+  private readonly loadRequests = new Subject<number[]>();
+
   readonly tableColumns = computed<TableColumn<TimetableHearingStatementV2>[]>(() => {
     if (this.showRemoveOption()) {
       return this.defaultTableColumns;
@@ -52,11 +55,18 @@ export class StatementSelectComponent extends StatementTableHandler {
 
   constructor() {
     super();
-    // The selected statement ids are the only reload trigger. loadStatementsToTable() runs
-    // untracked so that writing `statements` can never re-enter this effect.
+    // switchMap drops the response of an outdated selection, so a slow request cannot overwrite a newer one
+    this.loadRequests
+      .pipe(
+        switchMap((statementIds) => this.fetchStatements(statementIds).pipe(catchError(() => EMPTY))),
+        takeUntilDestroyed()
+      )
+      .subscribe((statements) => this.statements.set(statements));
+
+    // The selected statement ids are the only reload trigger
     effect(() => {
-      this.selectedStatements();
-      untracked(() => this.loadStatementsToTable());
+      const statementIds = this.selectedStatements();
+      untracked(() => this.loadRequests.next(statementIds));
     });
   }
 
@@ -77,16 +87,10 @@ export class StatementSelectComponent extends StatementTableHandler {
       .then();
   }
 
-  loadStatementsToTable(): void {
-    const selectedStatementIds = this.selectedStatements();
-    if (selectedStatementIds.length === 0) {
-      this.statements.set([]);
-      return;
+  private fetchStatements(statementIds: number[]): Observable<TimetableHearingStatementV2[]> {
+    if (statementIds.length === 0) {
+      return of([]);
     }
-    forkJoin(
-      selectedStatementIds.map((id) => this.timetableHearingStatementInternalService.getStatement(id))
-    ).subscribe((statements) => {
-      this.statements.set(statements);
-    });
+    return forkJoin(statementIds.map((id) => this.timetableHearingStatementInternalService.getStatement(id)));
   }
 }

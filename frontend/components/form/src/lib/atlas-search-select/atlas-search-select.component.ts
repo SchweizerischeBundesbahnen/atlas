@@ -20,17 +20,20 @@ import { AtlasFieldErrorComponent } from '../atlas-field-error/atlas-field-error
   ],
   templateUrl: './atlas-search-select.component.html',
 })
-export class AtlasSearchSelectComponent<TYPE> {
+/**
+ * TYPE is the item type, VALUE the value stored in the field (an item property when bindValue is set).
+ */
+export class AtlasSearchSelectComponent<TYPE, VALUE = TYPE> {
   readonly items = input<TYPE[]>([]);
   readonly multiple = input(false);
   readonly placeholderTextKey = input('');
   readonly bindValue = input('');
-  readonly field = input.required<Field<TYPE | TYPE[] | null>>();
+  readonly field = input.required<Field<VALUE | VALUE[] | null>>();
 
   protected readonly searchTrigger = output<string>();
   protected readonly searchTriggerSubject = new Subject<string>();
 
-  protected readonly changeTrigger = output<TYPE | null>();
+  protected readonly changeTrigger = output<VALUE | null>();
 
   protected readonly labelOptionTemplates = contentChild.required<TemplateRef<unknown>>('labelOptionTemplates');
 
@@ -40,7 +43,7 @@ export class AtlasSearchSelectComponent<TYPE> {
     });
   }
 
-  protected onSelectionChange(value: TYPE | null) {
+  protected onSelectionChange(value: VALUE | null) {
     this.field()().value.set(value);
     this.field()().markAsDirty();
     this.field()().markAsTouched();

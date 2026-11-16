@@ -109,9 +109,9 @@ export class CantonDossierDetailComponent
     this.formValidators.required(schemaPath.topic);
     this.formValidators.maxLength(schemaPath.topic, DOSSIER_TOPIC_MAX_LENGTH);
     this.formValidators.blankOrEmptySpaceSurrounding(schemaPath.topic);
-    this.formValidators.required(schemaPath.statementIds);
+    this.formValidators.atLeastOneSelected(schemaPath.statementIds);
     this.formValidators.maxLength(schemaPath.boContactMail, DOSSIER_BO_CONTACT_MAIL_MAX_LENGTH);
-    this.formValidators.email(schemaPath.boContactMail);
+    this.formValidators.atlasEmailAddress(schemaPath.boContactMail);
     this.formValidators.maxLength(schemaPath.question, DOSSIER_TEXT_MAX_LENGTH);
     this.formValidators.maxLength(schemaPath.answerToCanton, DOSSIER_TEXT_MAX_LENGTH);
     this.formValidators.maxLength(schemaPath.internalComment, DOSSIER_TEXT_MAX_LENGTH);

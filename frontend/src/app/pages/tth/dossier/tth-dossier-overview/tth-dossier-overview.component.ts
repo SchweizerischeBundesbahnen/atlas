@@ -1,5 +1,6 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { catchError, EMPTY } from 'rxjs';
+import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, Subscription } from 'rxjs';
 import { DossierInternalService } from '../../../../api/service/tth/dossier-internal.service';
 import { TableComponent } from '../../../../core/components/table/table.component';
 import { TableColumn } from '../../../../core/components/table/table-column';
@@ -46,6 +47,8 @@ export class TthDossierOverviewComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly userService = inject(UserService);
   private readonly translateService = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private overviewSubscription?: Subscription;
 
   readonly cantonShort = this.overviewToTabService.cantonShort;
   readonly timetableYear = this.overviewToTabService.timetableYear;
@@ -97,7 +100,9 @@ export class TthDossierOverviewComponent {
   }
 
   getOverview(pagination: TablePagination) {
-    this.dossierInternalService
+    // Cancel the previous request so a slow, outdated response cannot overwrite the current page
+    this.overviewSubscription?.unsubscribe();
+    this.overviewSubscription = this.dossierInternalService
       .getOverview(
         this.timetableYear().timetableYear,
         Cantons.getSwissCantonFromShort(this.cantonShort()),
@@ -108,7 +113,7 @@ export class TthDossierOverviewComponent {
         pagination.size,
         addElementsToArrayWhenNotUndefined(pagination.sort, 'id,ASC')
       )
-      .pipe(catchError(this.handleError()))
+      .pipe(catchError(this.handleError()), takeUntilDestroyed(this.destroyRef))
       .subscribe((container) => {
         this.tthDossiers.set(container.objects ?? []);
         this.totalCount.set(container.totalCount ?? 0);

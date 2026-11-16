@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Field } from '@angular/forms/signals';
-import { Subject, switchMap } from 'rxjs';
+import { catchError, of, Subject, switchMap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AtlasSearchSelectComponent } from '@atlas/form';
 import { TthDossier } from '../../../../../api/model/tthDossier';
@@ -31,16 +31,15 @@ export class DossierSelectComponent {
   constructor() {
     this.searchQuery
       .pipe(
+        // A failed search must not complete the stream, otherwise later searches would be ignored
         switchMap((searchQuery) =>
-          this.dossierInternalService.getOverview(
-            this.year(),
-            this.canton(),
-            undefined,
-            [searchQuery],
-            this.statusRestriction()
-          )
+          this.dossierInternalService
+            .getOverview(this.year(), this.canton(), undefined, [searchQuery], this.statusRestriction())
+            .pipe(
+              map((response) => response.objects ?? []),
+              catchError(() => of([]))
+            )
         ),
-        map((response) => response.objects ?? []),
         takeUntilDestroyed(inject(DestroyRef))
       )
       .subscribe((dossiers) => this.searchResults.set(dossiers));

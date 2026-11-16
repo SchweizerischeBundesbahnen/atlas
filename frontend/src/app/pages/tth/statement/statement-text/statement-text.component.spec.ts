@@ -5,13 +5,9 @@ import { StatementTextComponent } from './statement-text.component';
 import { translateServiceProvider } from '../../../../app.testing.mocks';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { FormControl, FormGroup } from '@angular/forms';
+import { createStatementForm, statement } from '../statement-test-util';
 
-const formGroup = new FormGroup({
-  statementAnonymous: new FormControl(true),
-  statement: new FormControl('Statement original text'),
-  anonymousStatement: new FormControl('Anonymous statement'),
-});
+const anonymizedStatement = { ...statement, anonymousStatement: 'Anonymous statement' };
 
 describe('StatementText', () => {
   let component: StatementTextComponent;
@@ -31,7 +27,8 @@ describe('StatementText', () => {
     fixture = TestBed.createComponent(StatementTextComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('isNew', false);
-    fixture.componentRef.setInput('form', formGroup);
+    fixture.componentRef.setInput('statementForm', createStatementForm(anonymizedStatement));
+    fixture.componentRef.setInput('statement', anonymizedStatement);
     fixture.detectChanges();
   });
 
@@ -52,5 +49,19 @@ describe('StatementText', () => {
 
     component.toggleOriginalText();
     expect(component.showOriginalText()).toBe(false);
+  });
+
+  it('should not toggle the display while the anonymous text is edited', () => {
+    component.statementForm().anonymousStatement().value.set('');
+
+    expect(component.hasAnonymousText()).toBe(true);
+    expect(component.showOriginalText()).toBe(false);
+  });
+
+  it('should show the original text for a statement without anonymous text', () => {
+    fixture.componentRef.setInput('statement', statement);
+
+    expect(component.hasAnonymousText()).toBe(false);
+    expect(component.showOriginalText()).toBe(true);
   });
 });

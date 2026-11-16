@@ -121,8 +121,39 @@ describe('AtlasSelectComponent', () => {
   });
 });
 
+describe('AtlasSelectComponent with valueExtractor', () => {
+  interface Option {
+    id: string;
+    label: string;
+  }
+  const options: Option[] = [
+    { id: 'one', label: 'One' },
+    { id: 'two', label: 'Two' },
+  ];
 
+  let overlayContainer: OverlayContainer;
 
+  afterEach(() => overlayContainer.ngOnDestroy());
 
+  it('should store the extracted values when selecting all options', () => {
+    TestBed.configureTestingModule({ providers: [translateServiceProvider] });
+    const field = TestBed.runInInjectionContext(() => form(signal<{ value: string[] | null }>({ value: null })).value);
+    const fixture = TestBed.createComponent(AtlasSelectComponent<Option, string>, {
+      bindings: [
+        inputBinding('field', () => field),
+        inputBinding('options', () => options),
+        inputBinding('valueExtractor', () => (option: Option) => option.id),
+        inputBinding('multiple', () => true),
+        inputBinding('isSelectAllEnabled', () => true),
+      ],
+    });
+    overlayContainer = TestBed.inject(OverlayContainer);
+    fixture.detectChanges();
 
+    (fixture.debugElement.query(By.css('.mat-mdc-select-trigger')).nativeElement as HTMLElement).click();
+    const [selectAllOption] = Array.from(overlayContainer.getContainerElement().querySelectorAll('mat-option'));
+    (selectAllOption as HTMLElement).click();
 
+    expect(field().value()).toEqual(['one', 'two']);
+  });
+});

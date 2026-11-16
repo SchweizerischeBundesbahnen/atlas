@@ -4,6 +4,10 @@ import { email, pattern, required, SchemaPath, SchemaPathTree, validate, validat
 import { Moment } from 'moment';
 import { DATE_PATTERN } from '../date/date.service';
 
+// Same as the backend's AtlasCharacterSetsRegex.EMAIL_ADDRESS
+const ATLAS_EMAIL_ADDRESS_PATTERN =
+  /^[\w!#$%&’*+/=?`{|}~^-]+(?:\.[\w!#$%&’*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}$/u;
+
 @Service()
 export class FormValidators {
   private readonly translateService = inject(TranslateService);
@@ -38,6 +42,14 @@ export class FormValidators {
   // Angular's email validator skips empty values, including null
   public email<T extends string | null>(path: SchemaPath<T>) {
     return email(path as SchemaPath<string>, {
+      message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: 'E-Mail Format' }),
+    });
+  }
+
+  // For fields the backend validates with AtlasCharacterSetsRegex.EMAIL_ADDRESS, which is stricter than Angular's
+  // email validator (top-level domain required, 2-6 letters). pattern skips empty values, including null
+  public atlasEmailAddress<T extends string | null>(path: SchemaPath<T>) {
+    return pattern(path as SchemaPath<string>, ATLAS_EMAIL_ADDRESS_PATTERN, {
       message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: 'E-Mail Format' }),
     });
   }

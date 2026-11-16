@@ -5,7 +5,7 @@ import { StatementPersonalInformationComponent } from './statement-personal-info
 import { translateServiceProvider } from '../../../../app.testing.mocks';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { statement, statementFormGroup } from '../statement-test-util';
+import { createStatementForm, statement } from '../statement-test-util';
 
 describe('StatementPersonalInformation', () => {
   let component: StatementPersonalInformationComponent;
@@ -23,7 +23,7 @@ describe('StatementPersonalInformation', () => {
 
     fixture = TestBed.createComponent(StatementPersonalInformationComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('form', statementFormGroup);
+    fixture.componentRef.setInput('statementForm', createStatementForm());
     fixture.componentRef.setInput('statement', statement);
     fixture.detectChanges();
   });
@@ -33,6 +33,10 @@ describe('StatementPersonalInformation', () => {
   });
 
   it('should get email', () => {
-    expect(component.emails).toEqual('fan@yb.ch\n' + 'fan@nap.ch');
+    expect(component.emails()).toEqual('fan@yb.ch\n' + 'fan@nap.ch');
+  });
+
+  it('should derive the edit mode from the disabled state of the form', () => {
+    expect(component.editMode()).toBe(true);
   });
 });

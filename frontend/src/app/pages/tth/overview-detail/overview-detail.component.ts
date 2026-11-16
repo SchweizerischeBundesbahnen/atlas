@@ -11,7 +11,7 @@ import {
 import { Cantons } from '../../../core/cantons/Cantons';
 import { TableColumn } from '../../../core/components/table/table-column';
 import { Pages } from '../../pages';
-import { identity, take } from 'rxjs';
+import { identity, Subscription, take } from 'rxjs';
 import { OverviewToTabShareDataService } from '../overview-tab/service/overview-to-tab-share-data.service';
 import { TthUtils } from '../util/tth-utils';
 import { TablePagination } from '../../../core/components/table/table-pagination';
@@ -78,6 +78,7 @@ export class OverviewDetailComponent extends StatementTableHandler {
   private readonly permissionService = inject(PermissionService);
   private readonly matDialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private overviewSubscription?: Subscription;
 
   readonly timeTableHearingStatements = signal<TimetableHearingStatementV2[]>([]);
   readonly totalCount = signal(0);
@@ -196,7 +197,9 @@ export class OverviewDetailComponent extends StatementTableHandler {
   getOverview(pagination: TablePagination) {
     const selectedCantonEnum = this.getSelectedCantonToBeSearchFromNavigation();
 
-    this.timetableHearingStatementsService
+    // Cancel the previous request so a slow, outdated response cannot overwrite the current page
+    this.overviewSubscription?.unsubscribe();
+    this.overviewSubscription = this.timetableHearingStatementsService
       .getStatements(
         this.timetableYear().timetableYear,
         selectedCantonEnum,

@@ -97,6 +97,29 @@ describe('FormValidators', () => {
     });
   });
 
+  describe('atlasEmailAddress', () => {
+    it('should be valid for a correct email address', () => {
+      const field = createStringField('muster@sbb.ch', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(true);
+    });
+
+    it('should be invalid for an email address without top-level domain', () => {
+      const field = createStringField('muster@localhost', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(
+        `VALIDATION.PATTERN|${JSON.stringify({ allowedChars: 'E-Mail Format' })}`
+      );
+    });
+
+    it('should be valid for an empty value', () => {
+      const field = createStringField('', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(true);
+    });
+  });
+
   describe('numeric', () => {
     it('should be valid for digits only', () => {
       const field = createStringField('12345', (path) => formValidators.numeric(path));

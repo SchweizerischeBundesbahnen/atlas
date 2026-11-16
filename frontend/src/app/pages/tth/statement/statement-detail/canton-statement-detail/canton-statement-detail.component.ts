@@ -99,7 +99,7 @@ export class CantonStatementDetailComponent
   private readonly statementShareService = inject(StatementShareService);
   private readonly tableService = inject(TableService);
 
-  readonly extractEnumCanton = (option: Canton) => option.enumCanton;
+  readonly extractEnumCanton = (option: Canton) => option.enumCanton!;
 
   readonly extractShort = (option: Canton) => option.short;
 

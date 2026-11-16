@@ -8,7 +8,6 @@ import {
   TransportCompany,
 } from '../../../../../api';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -26,6 +25,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { mock, mockClear } from 'vitest-mock-extended';
 import { Pages } from '../../../../pages';
+import { StatementDialogData } from '../../statement-dialog/statement.dialog.component';
 
 const existingStatement: TimetableHearingStatementV2 = {
   id: 1,
@@ -137,20 +137,21 @@ describe('StatementDetailComponent for existing statement', () => {
   });
 
   it('should load existing Statement form successfully', () => {
-    expect(component.form.controls.statement.value).toBe(existingStatement.statement);
+    expect(component.statementForm.statement().value()).toBe(existingStatement.statement);
   });
 
   it('should switch to edit mode successfully', () => {
-    expect(component.form.enabled).toBe(false);
+    expect(component.statementForm().disabled()).toBe(true);
 
     component.toggleEdit();
-    expect(component.form.enabled).toBe(true);
+    expect(component.editMode()).toBe(true);
+    expect(component.statementForm().disabled()).toBe(false);
   });
 
   it('should not enable form when hearingStatus is Archived', () => {
     component.hearingStatus.set(HearingStatus.Archived);
 
-    expect(component.form.enabled).toBeFalsy();
+    expect(component.statementForm().disabled()).toBe(true);
   });
 
   it('should not enable form when hearingStatus is Archived and clicking on toggleEdit', () => {
@@ -161,7 +162,8 @@ describe('StatementDetailComponent for existing statement', () => {
     component.toggleEdit();
 
     //then
-    expect(component.form.enabled).toBeFalsy();
+    expect(component.editMode()).toBe(false);
+    expect(component.statementForm().disabled()).toBe(true);
   });
 
   it('should go to next statement', () => {
@@ -181,35 +183,49 @@ describe('StatementDetailComponent for existing statement', () => {
   it('should update statement', () => {
     mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
     component.toggleEdit();
-    expect(component.form.enabled).toBe(true);
+    expect(component.editMode()).toBe(true);
 
-    component.form.controls.timetableYear.setValue(2025);
-    component.form.controls.statementStatus.setValue(StatementStatus.Received);
-    component.form.controls.statement.setValue('New comment');
-    component.form.controls.statementSender.controls.emails.setValue(['test@bav.ch']);
+    component.statementForm.timetableYear().value.set(2025);
+    component.statementForm.statementStatus().value.set(StatementStatus.Received);
+    component.statementForm.statement().value.set('New comment');
+    component.statementForm.statementSender.emails().value.set(['test@bav.ch']);
     component.save();
     expect(mockTimetableHearingStatementsService.updateHearingStatement).toHaveBeenCalledTimes(1);
+    expect(mockTimetableHearingStatementsService.updateHearingStatement.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ id: 1, timetableYear: 2025, statement: 'New comment' })
+    );
   });
 
-  it('should cantonSelectionChanged', () => {
+  it('should ask for a transfer comment when the canton changed on save', () => {
     //given
-    mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    component.toggleEdit();
+    component.statementForm.swissCanton().value.set(SwissCanton.Zurich);
     //when
-    component.cantonSelectionChanged();
+    component.save();
     //then
-    expect(component.form.controls.editor.getRawValue()).toBe(existingStatement.editor);
-    expect(component.form.controls.oldSwissCanton.getRawValue()).toBe(component.initialValueForCanton);
+    expect(mockTimetableHearingStatementsService.updateHearingStatement).not.toHaveBeenCalled();
+    const dialogData = dialogService.openCustomDataWithConfirmationResult.mock.calls[0][0] as StatementDialogData;
+    expect(dialogData.toApiModel()).toEqual(
+      expect.objectContaining({
+        editor: existingStatement.editor,
+        swissCanton: SwissCanton.Zurich,
+        oldSwissCanton: SwissCanton.Bern,
+      })
+    );
+    expect(router.navigate).toHaveBeenCalledWith(['..', 1], expect.any(Object));
   });
 
   it('should removeDocument', () => {
     //given
-    mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
-    expect(component.form.controls.documents.controls.length).toBe(2);
+    component.toggleEdit();
+    expect(component.documents().length).toBe(2);
 
     //when
     component.removeDocument('fileName.pdf');
     //then
-    expect(component.form.controls.documents.controls.length).toBe(1);
+    expect(component.documents().map((document) => document.fileName)).toEqual(['fileName']);
+    expect(component.statementForm.documents().dirty()).toBe(true);
   });
 
   it('should downloadLocalFile', () => {
@@ -334,9 +350,9 @@ describe('StatementDetailComponent for new statement', () => {
       vi.spyOn(router, 'navigate').mockResolvedValue(true);
       mockTimetableHearingStatementsService.createStatement.mockReturnValue(of(existingStatement));
 
-      component.form.controls.swissCanton.setValue(SwissCanton.Bern);
-      component.form.controls.statement.setValue('my yb busses');
-      component.form.controls.statementSender.controls.emails.setValue(['fan@yb.ch']);
+      component.statementForm.swissCanton().value.set(SwissCanton.Bern);
+      component.statementForm.statement().value.set('my yb busses');
+      component.statementForm.statementSender.emails().value.set(['fan@yb.ch']);
       fixture.detectChanges();
 
       component.save();
@@ -385,7 +401,6 @@ function setupTestBed(activatedRoute: { snapshot: { data: { statement: undefined
     providers: [
       provideZonelessChangeDetection(),
       translateServiceProvider,
-      { provide: FormBuilder },
       {
         provide: LoadingSpinnerService,
         useValue: { loading: new BehaviorSubject(false) },

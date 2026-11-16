@@ -33,7 +33,10 @@ the core folder is that this one is using signals instead of reactive forms. */
   ],
   providers: [TranslatePipe],
 })
-export class AtlasSelectComponent<TYPE> {
+/**
+ * TYPE is the option type, VALUE the value stored in the field (derived from an option via valueExtractor).
+ */
+export class AtlasSelectComponent<TYPE, VALUE = TYPE> {
   readonly label = input<string>();
   readonly infoIconTitle = input<string>();
   readonly required = input(false);
@@ -50,20 +53,20 @@ export class AtlasSelectComponent<TYPE> {
     valueExtractor: (option) => option,
     groupValueExtractorProperty: '',
   });
-  readonly valueExtractor = input<(option: TYPE) => any>((option) => option);
+  readonly valueExtractor = input<(option: TYPE) => VALUE>((option) => option as unknown as VALUE);
   readonly displayExtractor = input<(option: TYPE) => any>((option) => option);
 
   readonly isSelectAllEnabled = input(false);
   readonly selectAll = input('TTH.ALL_COUNTRIES');
 
-  readonly field = input.required<Field<SelectFieldType<TYPE>>>();
+  readonly field = input.required<Field<SelectFieldType<VALUE>>>();
 
   readonly matOptionPrefix = contentChild<TemplateRef<any>>('matOptionPrefix');
   readonly matOptionGroupPrefix = contentChild<TemplateRef<any>>('matOptionGroupPrefix');
 
   private readonly allSelected = viewChild<MatOption>('allSelected');
 
-  readonly selectChanged = output<{ value: TYPE[] }>();
+  readonly selectChanged = output<{ value: VALUE[] }>();
 
   private isAllSelected = false;
 
@@ -79,9 +82,9 @@ export class AtlasSelectComponent<TYPE> {
   protected toggleAllSelection(): void {
     const allSelected = this.allSelected();
     if (allSelected?.selected) {
-      const options = this.options();
-      this.updateField(options);
-      this.selectChanged.emit({ value: options });
+      const values = this.options().map(this.valueExtractor());
+      this.updateField(values);
+      this.selectChanged.emit({ value: values });
       allSelected.select();
       this.isAllSelected = true;
     } else {
@@ -105,14 +108,14 @@ export class AtlasSelectComponent<TYPE> {
     }
   }
 
-  private updateField(value: SelectFieldType<TYPE>): void {
+  private updateField(value: SelectFieldType<VALUE>): void {
     const fieldState = this.field()();
     fieldState.value.set(value);
     fieldState.markAsDirty();
     fieldState.markAsTouched();
   }
 
-  private toArray(value: SelectFieldType<TYPE>): TYPE[] {
+  private toArray(value: SelectFieldType<VALUE>): VALUE[] {
     if (Array.isArray(value)) {
       return value;
     }

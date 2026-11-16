@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { StatementSelectComponent } from './statement-select.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { SwissCanton, TimetableHearingStatementV2 } from '../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { FormatPipe } from '../../../../core/components/table/pipe/format.pipe';
@@ -138,5 +138,22 @@ describe('StatementSelectComponent', () => {
     await fixture.whenStable();
 
     expect(component.tableColumns().length).toEqual(withRemove - 1);
+  });
+
+  it('should ignore the response of an outdated selection', async () => {
+    await fixture.whenStable();
+    const slowResponse = new Subject<TimetableHearingStatementV2>();
+    const newerStatement = { ...statement, id: 1002 };
+    timetableHearingStatementInternalService.getStatement.mockReturnValueOnce(slowResponse);
+    timetableHearingStatementInternalService.getStatement.mockReturnValueOnce(of(newerStatement));
+
+    component.selectedStatements.set([1001]);
+    await fixture.whenStable();
+    component.selectedStatements.set([1002]);
+    await fixture.whenStable();
+    slowResponse.next({ ...statement, id: 1001 });
+    slowResponse.complete();
+
+    expect(component.statements()).toEqual([newerStatement]);
   });
 });

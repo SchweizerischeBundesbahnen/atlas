@@ -7,7 +7,7 @@ import { TableService } from '../../../../core/components/table/table.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OverviewToTabShareDataService } from '../../overview-tab/service/overview-to-tab-share-data.service';
 import { HearingStatus, SwissCanton } from '../../../../api';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Cantons } from '../../../../core/cantons/Cantons';
 import { TthDossier } from '../../../../api/model/tthDossier';
 import { PermissionService } from '../../../../core/auth/permission/permission.service';
@@ -214,6 +214,18 @@ describe('TthDossierOverviewComponent', () => {
         expect.any(Array)
       );
       expect(component.totalCount()).toBe(0);
+    });
+
+    it('should ignore the response of an outdated page request', () => {
+      const outdatedResponse = new Subject<{ objects: TthDossier[]; totalCount: number }>();
+      dossierService.getOverview.mockReturnValueOnce(outdatedResponse as never);
+      dossierService.getOverview.mockReturnValueOnce(of({ objects: [], totalCount: 7 }) as never);
+
+      component.getOverview({ page: 0, size: 10 });
+      component.getOverview({ page: 1, size: 10 });
+      outdatedResponse.next({ objects: [], totalCount: 99 });
+
+      expect(component.totalCount()).toBe(7);
     });
 
     it('should update tthDossiers and totalCount on success', () => {
