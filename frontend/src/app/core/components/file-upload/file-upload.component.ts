@@ -78,7 +78,9 @@ export class FileUploadComponent {
   }
 
   get combinedFileSize() {
-    return this.uploadedFiles().map((file) => file.size).reduce((sum, current) => sum + current, 0);
+    return this.uploadedFiles()
+      .map((file) => file.size)
+      .reduce((sum, current) => sum + current, 0);
   }
 
   private validateFile(file: File) {
@@ -97,11 +99,11 @@ export class FileUploadComponent {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.FILE_COUNT');
       return false;
     }
-    if (this.uploadedFiles().filter((i) => i.name === file.name).length > 0) {
+    if (this.uploadedFiles().some((i) => i.name === file.name)) {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_ADDED');
       return false;
     }
-    if (this.alreadySavedFileNames().filter((i) => i === file.name).length > 0) {
+    if (this.alreadySavedFileNames().some((i) => i === file.name)) {
       this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_SAVED');
       return false;
     }

@@ -226,6 +226,39 @@ describe('SelectComponent', () => {
       expect(getSelect().value).toEqual(['selectedValueTwo']);
     });
 
+    it.each([
+      ['Enter', 13],
+      [' ', 32],
+    ])('should update the select-all checkbox when selecting options with %s', (key, keyCode) => {
+      multipleInput.set(true);
+      isSelectAllEnabledInput.set(true);
+      fixture.detectChanges();
+      const emitSpy = vi.spyOn(component.selectChanged, 'emit');
+
+      openSelect();
+      const renderedOptions = getRenderedOptions();
+      const pressKey = (key: string, keyCode: number) => {
+        getSelect().panel.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
+        fixture.detectChanges();
+      };
+
+      pressKey('Home', 36);
+      pressKey('ArrowDown', 40);
+      pressKey(key, keyCode);
+      expect(renderedOptions[0].getAttribute('aria-selected')).toBe('false');
+
+      pressKey('ArrowDown', 40);
+      pressKey(key, keyCode);
+      expect(renderedOptions[0].getAttribute('aria-selected')).toBe('true');
+      expect(getSelect().value).toEqual(['selectedValueOne', 'selectedValueTwo']);
+      expect(emitSpy).toHaveBeenCalledTimes(2);
+      expect(emitSpy).toHaveBeenLastCalledWith({ value: ['selectedValueOne', 'selectedValueTwo'] });
+
+      pressKey(key, keyCode);
+      expect(renderedOptions[0].getAttribute('aria-selected')).toBe('false');
+      expect(getSelect().value).toEqual(['selectedValueOne']);
+    });
+
     it('should use the extractor inputs for options and select-all', () => {
       multipleInput.set(true);
       isSelectAllEnabledInput.set(true);

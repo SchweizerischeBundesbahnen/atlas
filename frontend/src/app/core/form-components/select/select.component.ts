@@ -88,6 +88,9 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
   @ViewChild('allSelected')
   private readonly allSelected!: MatOption;
 
+  @ViewChild(MatSelect)
+  private readonly select!: MatSelect;
+
   constructor() {
     effect(() => {
       const control = this.formControl();
@@ -138,8 +141,8 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
       return;
     }
 
-    const value = this.formControl().value;
-    if (Array.isArray(value) && value.length === this.options().length) {
+    const options = this.select.options.filter((option) => option !== this.allSelected);
+    if (options.every((option) => option.selected)) {
       this.allSelected.select(false);
     } else {
       this.allSelected.deselect(false);

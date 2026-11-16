@@ -31,7 +31,7 @@
       >
     }
     @for (option of options(); track option) {
-      <mat-option [value]="valueExtractor()(option)" (click)="updateSelectAllCheckbox()">
+      <mat-option [value]="valueExtractor()(option)" (onSelectionChange)="updateSelectAllCheckbox()">
         <ng-container *ngTemplateOutlet="matOptionPrefix; context: getAsObject(option)" />
         @if (optionTranslateLabelPrefix(); as optionTranslateLabelPrefix) {
           {{ optionTranslateLabelPrefix + displayExtractor()(option) | translate }}
