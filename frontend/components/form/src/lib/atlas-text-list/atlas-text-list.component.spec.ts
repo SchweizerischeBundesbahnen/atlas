@@ -17,6 +17,7 @@ describe('AtlasTextListComponent', () => {
     });
 
   const getInput = (): HTMLInputElement | null => fixture.nativeElement.querySelector('input[data-cy=input]');
+  const getAddButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('button[aria-label="COMMON.ADD"]');
   const getChips = (): string[] =>
     Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('mat-chip')).map((chip) => chip.textContent!.trim());
 
@@ -86,12 +87,25 @@ describe('AtlasTextListComponent', () => {
     expect(getChips()).toEqual(['b@sbb.ch']);
   });
 
-  it('should disable the input when the item limit is reached', () => {
+  it('should add the typed item via the add button', () => {
+    createComponent([]);
+    const input = getInput()!;
+    input.value = 'b@sbb.ch';
+    input.dispatchEvent(new Event('input'));
+
+    getAddButton().click();
+    fixture.detectChanges();
+
+    expect(listField().value()).toEqual(['b@sbb.ch']);
+  });
+
+  it('should disable the input and the add button when the item limit is reached', () => {
     createComponent(['a@sbb.ch'], 2);
 
     typeAndEnter('b@sbb.ch');
 
     expect(getInput()!.disabled).toBe(true);
+    expect(getAddButton().disabled).toBe(true);
   });
 
   it('should only show the label and chips when the list is disabled', () => {

@@ -15,7 +15,15 @@
           [paddingBottom]="false"
         >
           <ng-template #customChildInputPostfixTemplate>
-            <i style="font-size: 1.5rem" class="bi bi-plus-lg cursor-pointer color-primary-500" (click)="addItem()"></i>
+            <button
+              type="button"
+              class="atlas-icon-btn cursor-pointer p-0"
+              [attr.aria-label]="'COMMON.ADD' | translate"
+              [disabled]="limitReached()"
+              (click)="addItem()"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
           </ng-template>
         </atlas-text-field>
       </div>
