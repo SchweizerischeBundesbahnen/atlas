@@ -4,7 +4,6 @@ import ch.sbb.atlas.api.lidi.CreateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.LineVersionModelV3;
 import ch.sbb.atlas.api.lidi.ReferencedLineModelV3;
 import ch.sbb.atlas.api.lidi.UpdateLineVersionModelV3;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import lombok.experimental.UtilityClass;
 
@@ -15,21 +14,21 @@ public class LineVersionV3Mapper {
     return LineVersionModelV3.builder()
         .id(version.getId())
         .slnid(version.getSlnid())
-        .type(resolveType(version))
         .number(version.getNumber())
+        .shortNumber(version.getShortNumber())
         .description(version.getDescription())
         .longName(version.getLongName())
         .swissLineNumber(version.getSwissLineNumber())
         .linienId(version.getLinienId())
-        .lineType(version.getLineType())
+        .lineCategory(version.getLineCategory())
         .businessOrganisation(version.getBusinessOrganisation())
         .meansOfTransport(version.getMeansOfTransport())
-        .concessionType(version.getConcessionType())
+        .transportRight(version.getTransportRight())
         .offerCategory(version.getOfferCategory())
         .financing(version.getFinancing())
-        .cablewayNumber(version.getCablewayNumber())
-        .cablewayType(version.getCablewayType())
-        .cablewayName(version.getCablewayName())
+        .cablewayInstallationNumber(version.getCablewayInstallationNumber())
+        .cablewayInstallationType(version.getCablewayInstallationType())
+        .cablewayInstallationName(version.getCablewayInstallationName())
         .comment(version.getComment())
         .fotComment(version.getFotComment())
         .referencedLine(toReferencedLine(parent))
@@ -47,9 +46,10 @@ public class LineVersionV3Mapper {
   public static LineVersionV3 toEntity(CreateLineVersionModelV3 model) {
     return LineVersionV3.builder()
         .referencedLineSlnid(model.getReferencedLineSlnid())
-        .lineType(model.getLineType())
-        .concessionType(model.getConcessionType())
+        .lineCategory(model.getLineCategory())
+        .transportRight(model.getTransportRight())
         .number(model.getNumber())
+        .shortNumber(model.getShortNumber())
         .offerCategory(model.getOfferCategory())
         .description(model.getDescription())
         .longName(model.getLongName())
@@ -58,9 +58,9 @@ public class LineVersionV3Mapper {
         .businessOrganisation(model.getBusinessOrganisation())
         .meansOfTransport(model.getMeansOfTransport())
         .financing(model.getFinancing())
-        .cablewayNumber(model.getCablewayNumber())
-        .cablewayType(model.getCablewayType())
-        .cablewayName(model.getCablewayName())
+        .cablewayInstallationNumber(model.getCablewayInstallationNumber())
+        .cablewayInstallationType(model.getCablewayInstallationType())
+        .cablewayInstallationName(model.getCablewayInstallationName())
         .comment(model.getComment())
         .fotComment(model.getFotComment())
         .validFrom(model.getValidFrom())
@@ -73,9 +73,10 @@ public class LineVersionV3Mapper {
         .id(current.getId())
         .slnid(current.getSlnid())
         .referencedLineSlnid(current.getReferencedLineSlnid())
-        .lineType(current.getLineType())
-        .concessionType(model.getConcessionType())
+        .lineCategory(current.getLineCategory())
+        .transportRight(model.getTransportRight())
         .number(model.getNumber())
+        .shortNumber(model.getShortNumber())
         .offerCategory(model.getOfferCategory())
         .description(model.getDescription())
         .longName(model.getLongName())
@@ -84,9 +85,9 @@ public class LineVersionV3Mapper {
         .businessOrganisation(model.getBusinessOrganisation())
         .meansOfTransport(model.getMeansOfTransport())
         .financing(model.getFinancing())
-        .cablewayNumber(model.getCablewayNumber())
-        .cablewayType(model.getCablewayType())
-        .cablewayName(model.getCablewayName())
+        .cablewayInstallationNumber(model.getCablewayInstallationNumber())
+        .cablewayInstallationType(model.getCablewayInstallationType())
+        .cablewayInstallationName(model.getCablewayInstallationName())
         .comment(model.getComment())
         .fotComment(model.getFotComment())
         .validFrom(model.getValidFrom())
@@ -95,24 +96,13 @@ public class LineVersionV3Mapper {
         .build();
   }
 
-  public static LineObjectType resolveType(LineVersionV3 version) {
-    return version.getReferencedLineSlnid() == null ? LineObjectType.LINE : LineObjectType.SUBLINE;
-  }
-
-  /**
-   * Members never carry number, swissLineNumber, offerCategory and concessionType themselves; those values are read from the
-   * referenced line and exposed here.
-   */
   private static ReferencedLineModelV3 toReferencedLine(LineVersionV3 parent) {
     if (parent == null) {
       return null;
     }
     return ReferencedLineModelV3.builder()
-        .number(parent.getNumber())
-        .swissLineNumber(parent.getSwissLineNumber())
-        .offerCategory(parent.getOfferCategory())
-        .concessionType(parent.getConcessionType())
         .lineSlnid(parent.getSlnid())
+        .transportRight(parent.getTransportRight())
         .build();
   }
 

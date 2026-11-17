@@ -8,10 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.sbb.atlas.api.lidi.CreateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.UpdateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.business.organisation.service.SharedBusinessOrganisationService;
 import ch.sbb.atlas.kafka.model.user.admin.ApplicationRole;
 import ch.sbb.atlas.kafka.model.user.admin.ApplicationType;
@@ -74,7 +74,7 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
   @WithMockJwtAuthentication(role = MockRole.STANDARD, sbbuid = WRITER_UID)
   void shouldNotCreateLineWithRestrictedFieldsAsWriter() throws Exception {
     // Given
-    CreateLineVersionModelV3 model = lineModel().financing(Financing.RPV).cablewayNumber("3521").build();
+    CreateLineVersionModelV3 model = lineModel().financing(Financing.RPV).cablewayInstallationNumber("3521").build();
 
     // When
     ResultActions result = create(model);
@@ -98,9 +98,9 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
     assertThat(lineVersionV3Repository.findAll()).singleElement()
         .satisfies(version -> {
           assertThat(version.getFinancing()).isNull();
-          assertThat(version.getCablewayNumber()).isNull();
-          assertThat(version.getCablewayType()).isNull();
-          assertThat(version.getCablewayName()).isNull();
+          assertThat(version.getCablewayInstallationNumber()).isNull();
+          assertThat(version.getCablewayInstallationType()).isNull();
+          assertThat(version.getCablewayInstallationName()).isNull();
           assertThat(version.getFotComment()).isNull();
         });
   }
@@ -154,7 +154,7 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
 
     // Then
     result.andExpect(status().isOk());
-    assertThat(lineVersionV3Repository.findById(saved.getId()).orElseThrow().getCablewayNumber()).isEqualTo("3521");
+    assertThat(lineVersionV3Repository.findById(saved.getId()).orElseThrow().getCablewayInstallationNumber()).isEqualTo("3521");
   }
 
   @Test
@@ -162,11 +162,11 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
   void shouldNotUpdateCablewayFieldAsWriter() throws Exception {
     // Given
     LineVersionV3 saved = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.cableway());
-    UpdateLineVersionModelV3 model = updateModelOf(saved).cablewayName("Renamed cableway").build();
+    UpdateLineVersionModelV3 model = updateModelOf(saved).cablewayInstallationName("Renamed cableway").build();
 
     // When & Then
     update(saved.getId(), model).andExpect(status().isForbidden());
-    assertThat(lineVersionV3Repository.findById(saved.getId()).orElseThrow().getCablewayName())
+    assertThat(lineVersionV3Repository.findById(saved.getId()).orElseThrow().getCablewayInstallationName())
         .isEqualTo("Luftseilbahn Wengen - Maennlichen");
   }
 
@@ -188,7 +188,7 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
     CreateLineVersionModelV3 model = lineModel()
         .meansOfTransport(Set.of(LineMeanOfTransport.CABLE_RAILWAY))
         .financing(Financing.RPV)
-        .cablewayNumber("3521")
+        .cablewayInstallationNumber("3521")
         .fotComment(STORED_FOT_COMMENT)
         .build();
 
@@ -200,7 +200,7 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
     assertThat(lineVersionV3Repository.findAll()).singleElement()
         .satisfies(version -> {
           assertThat(version.getFinancing()).isEqualTo(Financing.RPV);
-          assertThat(version.getCablewayNumber()).isEqualTo("3521");
+          assertThat(version.getCablewayInstallationNumber()).isEqualTo("3521");
           assertThat(version.getFotComment()).isEqualTo(STORED_FOT_COMMENT);
         });
   }
@@ -271,8 +271,8 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
 
   private CreateLineVersionModelV3.CreateLineVersionModelV3Builder<?, ?> lineModel() {
     return CreateLineVersionModelV3.builder()
-        .lineType(LineType.ORDERLY)
-        .concessionType(ConcessionType.CANTONALLY_APPROVED_LINE)
+        .lineCategory(LineCategory.ORDERLY)
+        .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .number("L1")
         .offerCategory(OfferCategory.B)
         .swissLineNumber("90.100")
@@ -286,7 +286,7 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
   private UpdateLineVersionModelV3.UpdateLineVersionModelV3Builder<?, ?> updateModelOf(LineVersionV3 version) {
     return UpdateLineVersionModelV3.builder()
         .etagVersion(version.getVersion())
-        .concessionType(version.getConcessionType())
+        .transportRight(version.getTransportRight())
         .number(version.getNumber())
         .swissLineNumber(version.getSwissLineNumber())
         .offerCategory(version.getOfferCategory())
@@ -294,9 +294,9 @@ class LineControllerV3FieldPermissionApiTest extends BaseControllerApiTest {
         .description(version.getDescription())
         .businessOrganisation(version.getBusinessOrganisation())
         .financing(version.getFinancing())
-        .cablewayNumber(version.getCablewayNumber())
-        .cablewayType(version.getCablewayType())
-        .cablewayName(version.getCablewayName())
+        .cablewayInstallationNumber(version.getCablewayInstallationNumber())
+        .cablewayInstallationType(version.getCablewayInstallationType())
+        .cablewayInstallationName(version.getCablewayInstallationName())
         .fotComment(version.getFotComment())
         .meansOfTransport(version.getMeansOfTransport())
         .validFrom(version.getValidFrom())

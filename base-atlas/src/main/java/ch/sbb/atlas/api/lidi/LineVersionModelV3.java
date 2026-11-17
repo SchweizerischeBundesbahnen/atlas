@@ -3,11 +3,10 @@ package ch.sbb.atlas.api.lidi;
 import ch.sbb.atlas.api.AtlasCharacterSetsRegex;
 import ch.sbb.atlas.api.AtlasFieldLengths;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.api.model.BaseVersionModel;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.AccessMode;
@@ -42,12 +41,14 @@ public class LineVersionModelV3 extends BaseVersionModel {
   @Schema(description = "SLNID", accessMode = AccessMode.READ_ONLY, example = "ch:1:slnid:1028629")
   private String slnid;
 
-  @Schema(description = "Discriminator derived from the presence of a referenced line", accessMode = AccessMode.READ_ONLY)
-  private LineObjectType type;
-
   @Schema(description = "Number", accessMode = AccessMode.READ_ONLY, example = "90.583")
   @Size(max = AtlasFieldLengths.LENGTH_50)
   private String number;
+
+  @Schema(description = "Linienkurznummer - optional transitional field for the Info+ successor system",
+      accessMode = AccessMode.READ_ONLY, example = "61")
+  @Size(max = AtlasFieldLengths.LENGTH_10)
+  private String shortNumber;
 
   @Schema(description = "Description", accessMode = AccessMode.READ_ONLY, example = "Val-Surses-Bus")
   @Size(min = 2, max = AtlasFieldLengths.LENGTH_255)
@@ -68,8 +69,8 @@ public class LineVersionModelV3 extends BaseVersionModel {
   @Pattern(regexp = AtlasCharacterSetsRegex.ALPHA_NUMERIC_WITH_COLON)
   private String linienId;
 
-  @Schema(description = "LineType", accessMode = AccessMode.READ_ONLY)
-  private LineType lineType;
+  @Schema(description = "LineCategory", accessMode = AccessMode.READ_ONLY)
+  private LineCategory lineCategory;
 
   @Schema(description = "BusinessOrganisation SBOID", accessMode = AccessMode.READ_ONLY, example = "ch:1:sboid:1100048")
   @Size(min = 1, max = AtlasFieldLengths.LENGTH_50)
@@ -80,8 +81,8 @@ public class LineVersionModelV3 extends BaseVersionModel {
       accessMode = AccessMode.READ_ONLY)
   private Set<LineMeanOfTransport> meansOfTransport;
 
-  @Schema(description = "ConcessionType", accessMode = AccessMode.READ_ONLY)
-  private ConcessionType concessionType;
+  @Schema(description = "TransportRight", accessMode = AccessMode.READ_ONLY)
+  private TransportRight transportRight;
 
   @Schema(description = "OfferCategory", accessMode = AccessMode.READ_ONLY)
   private OfferCategory offerCategory;
@@ -93,18 +94,18 @@ public class LineVersionModelV3 extends BaseVersionModel {
   @Schema(description = "Anlagennummer - only populated for cableway means of transport", accessMode = AccessMode.READ_ONLY,
       example = "3521")
   @Size(max = AtlasFieldLengths.LENGTH_50)
-  private String cablewayNumber;
+  private String cablewayInstallationNumber;
 
   @Schema(description = "Anlage-Typ - only populated for cableway means of transport", accessMode = AccessMode.READ_ONLY,
       example = "Pendelbahn")
   @Size(max = AtlasFieldLengths.LENGTH_50)
-  private String cablewayType;
+  private String cablewayInstallationType;
 
   @Schema(description = "Anlage-Name - only populated for cableway means of transport", accessMode = AccessMode.READ_ONLY,
       example = "Luftseilbahn Wengen - Maennlichen")
   @Size(max = AtlasFieldLengths.LENGTH_255)
   @Pattern(regexp = AtlasCharacterSetsRegex.ISO_8859_1)
-  private String cablewayName;
+  private String cablewayInstallationName;
 
   @Schema(description = "Comment", accessMode = AccessMode.READ_ONLY, example = "Die Linie wird von einem Bus bedient.")
   @Size(max = AtlasFieldLengths.LENGTH_1500)

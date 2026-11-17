@@ -2,43 +2,40 @@ package ch.sbb.line.directory.module.line.exception;
 
 import static ch.sbb.atlas.api.model.ErrorResponse.DisplayInfo.builder;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
 import ch.sbb.atlas.api.model.ErrorResponse;
 import ch.sbb.atlas.api.model.ErrorResponse.Detail;
 import ch.sbb.atlas.model.exception.AtlasException;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.Fields;
 import java.util.Set;
 import java.util.TreeSet;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
-@RequiredArgsConstructor
-public class LineV3MemberTypeMismatchException extends AtlasException {
+/**
+ * Every line without a referenced line carries its own TransportRight. Lines with a referenced line inherit it and expose it
+ * read-only in the referencedLine object.
+ */
+public class LineV3TransportRightMandatoryException extends AtlasException {
 
-  private static final String CODE = "LIDI.SUBLINE.TYPE.MISSMATCH";
-  private static final String MESSAGE = "LineType {0} does not match LineType {1} of the referenced line";
-
-  private final LineType memberType;
-  private final LineType referencedLineType;
+  private static final String ERROR_CODE = "LIDI.LINE.ERROR.MANDATORY.TRANSPORT_RIGHT";
+  private static final String MESSAGE = "Field {0} is mandatory for a line without referencedLineSlnid";
 
   @Override
   public ErrorResponse getErrorResponse() {
     return ErrorResponse.builder()
         .status(HttpStatus.BAD_REQUEST.value())
-        .message("LineType does not correspond to LineType of the referenced line")
-        .error("LineType does not correspond to LineType of the referenced line")
+        .message("TransportRight is mandatory for a line without referencedLineSlnid")
+        .error("Mandatory field missing on line without referencedLineSlnid")
         .details(new TreeSet<>(getErrorDetails()))
         .build();
   }
 
   private Set<Detail> getErrorDetails() {
     return Set.of(Detail.builder()
-        .field(Fields.lineType)
+        .field(Fields.transportRight)
         .message(MESSAGE)
         .displayInfo(builder()
-            .code(CODE)
-            .with(Fields.lineType, memberType.name())
-            .with("referencedLineType", referencedLineType.name())
+            .code(ERROR_CODE)
+            .with("field", Fields.transportRight)
             .build()).build());
   }
 

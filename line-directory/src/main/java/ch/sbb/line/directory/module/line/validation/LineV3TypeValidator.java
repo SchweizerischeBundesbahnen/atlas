@@ -1,6 +1,6 @@
 package ch.sbb.line.directory.module.line.validation;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.atlas.service.OverviewDisplayBuilder;
 import ch.sbb.line.directory.exception.SlnidNotFoundException;
@@ -8,16 +8,15 @@ import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.Fields;
 import ch.sbb.line.directory.module.line.exception.LineV3ConflictException;
 import ch.sbb.line.directory.module.line.exception.LineV3MandatoryFieldException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberFieldNotAllowedException;
-import ch.sbb.line.directory.module.line.exception.LineV3MemberTypeMismatchException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineFieldNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3ReferencingLineCategoryMismatchException;
+import ch.sbb.line.directory.module.line.exception.LineV3SwissLineNumberNotAllowedException;
+import ch.sbb.line.directory.module.line.exception.LineV3TransportRightMandatoryException;
 import ch.sbb.line.directory.module.line.exception.LineV3TypeNotAllowedException;
-import ch.sbb.line.directory.module.line.exception.LineV3TypeOrderlyException;
 import ch.sbb.line.directory.module.line.exception.ReferencedLineHasParentException;
 import ch.sbb.line.directory.module.line.exception.ReferencedLineRevokedException;
 import ch.sbb.line.directory.module.line.service.LineVersionV3ReadService;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
@@ -28,44 +27,34 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LineV3TypeValidator {
 
-  private static final Set<LineType> ALLOWED_LINE_TYPES = Set.of(LineType.ORDERLY, LineType.DISPOSITION, LineType.TEMPORARY,
-      LineType.OPERATIONAL);
-  private static final Map<LineType, Set<LineType>> ALLOWED_MEMBER_TYPES = new EnumMap<>(LineType.class);
-
-  static {
-    ALLOWED_MEMBER_TYPES.put(LineType.ORDERLY, Set.of(LineType.CONCESSION, LineType.TECHNICAL));
-    ALLOWED_MEMBER_TYPES.put(LineType.DISPOSITION, Set.of(LineType.DISPOSITION));
-    ALLOWED_MEMBER_TYPES.put(LineType.TEMPORARY, Set.of(LineType.TEMPORARY));
-    ALLOWED_MEMBER_TYPES.put(LineType.OPERATIONAL, Set.of(LineType.OPERATIONAL));
-  }
+  static final Set<LineCategory> ALLOWED_LINE_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.ZONE);
+  static final Set<LineCategory> ALLOWED_REFERENCING_LINE_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.CONCESSION,
+      LineCategory.TECHNICAL, LineCategory.DISPOSITION, LineCategory.TEMPORARY, LineCategory.OPERATIONAL);
+  static final Set<LineCategory> SWISS_LINE_NUMBER_CATEGORIES = Set.of(LineCategory.ORDERLY, LineCategory.ZONE,
+      LineCategory.CONCESSION);
 
   private final LineVersionV3ReadService lineVersionV3ReadService;
 
-  public void validateLineType(LineVersionV3 line) {
-    if (!ALLOWED_LINE_TYPES.contains(line.getLineType())) {
-      throw new LineV3TypeNotAllowedException(line.getLineType());
+  public void validateLineCategory(LineVersionV3 line) {
+    if (!ALLOWED_LINE_CATEGORIES.contains(line.getLineCategory())) {
+      throw new LineV3TypeNotAllowedException(line.getLineCategory());
     }
     validateMandatoryLineFields(line);
-
-    boolean isOrderly = line.getLineType() == LineType.ORDERLY;
-    boolean isBothSet = line.getConcessionType() != null && line.getSwissLineNumber() != null;
-    boolean isNoneSet = line.getConcessionType() == null && line.getSwissLineNumber() == null;
-
-    if (isOrderly && !isBothSet) {
-      throw new LineV3TypeOrderlyException(line.getLineType());
-    }
-    if (!isOrderly && !isNoneSet) {
-      throw new LineV3TypeOrderlyException(line.getLineType());
+    validateSwissLineNumberCategory(line);
+    if (line.getTransportRight() == null) {
+      throw new LineV3TransportRightMandatoryException();
     }
   }
 
-  public void validateMemberType(LineVersionV3 member) {
-    validateReferencedLine(member);
-    validateMemberFieldsNotSet(member);
+  public void validateReferencingLineCategory(LineVersionV3 referencingLine) {
+    validateReferencedLine(referencingLine);
+    validateMandatoryLineFields(referencingLine);
+    validateSwissLineNumberCategory(referencingLine);
+    validateReferencingLineFieldsNotSet(referencingLine);
   }
 
   public void validateSwissLineNumberUniqueness(LineVersionV3 version) {
-    if (version.getReferencedLineSlnid() != null || version.getLineType() != LineType.ORDERLY) {
+    if (version.getSwissLineNumber() == null) {
       return;
     }
     List<LineVersionV3> overlaps = lineVersionV3ReadService.findSwissLineNumberOverlaps(version);
@@ -74,22 +63,29 @@ public class LineV3TypeValidator {
     }
   }
 
-  private void validateReferencedLine(LineVersionV3 member) {
+  private void validateReferencedLine(LineVersionV3 referencingLine) {
     List<LineVersionV3> referencedLineVersions = lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(
-        member.getReferencedLineSlnid());
+        referencingLine.getReferencedLineSlnid());
     if (referencedLineVersions.isEmpty()) {
-      throw new SlnidNotFoundException(member.getReferencedLineSlnid());
+      throw new SlnidNotFoundException(referencingLine.getReferencedLineSlnid());
     }
     LineVersionV3 referencedLine = OverviewDisplayBuilder.getPrioritizedVersion(referencedLineVersions);
     if (referencedLine.getReferencedLineSlnid() != null) {
-      throw new ReferencedLineHasParentException(member.getReferencedLineSlnid());
+      throw new ReferencedLineHasParentException(referencingLine.getReferencedLineSlnid());
     }
     if (referencedLine.getStatus() == Status.REVOKED) {
-      throw new ReferencedLineRevokedException(member.getReferencedLineSlnid());
+      throw new ReferencedLineRevokedException(referencingLine.getReferencedLineSlnid());
     }
-    Set<LineType> allowedMemberTypes = ALLOWED_MEMBER_TYPES.getOrDefault(referencedLine.getLineType(), Set.of());
-    if (!allowedMemberTypes.contains(member.getLineType())) {
-      throw new LineV3MemberTypeMismatchException(member.getLineType(), referencedLine.getLineType());
+    boolean isAllowedCombination = ALLOWED_LINE_CATEGORIES.contains(referencedLine.getLineCategory())
+        && ALLOWED_REFERENCING_LINE_CATEGORIES.contains(referencingLine.getLineCategory());
+    if (!isAllowedCombination) {
+      throw new LineV3ReferencingLineCategoryMismatchException(referencingLine.getLineCategory(), referencedLine.getLineCategory());
+    }
+  }
+
+  private static void validateSwissLineNumberCategory(LineVersionV3 version) {
+    if (version.getSwissLineNumber() != null && !SWISS_LINE_NUMBER_CATEGORIES.contains(version.getLineCategory())) {
+      throw new LineV3SwissLineNumberNotAllowedException(version.getLineCategory(), SWISS_LINE_NUMBER_CATEGORIES);
     }
   }
 
@@ -106,22 +102,9 @@ public class LineV3TypeValidator {
     }
   }
 
-  private static void validateMemberFieldsNotSet(LineVersionV3 member) {
-    Set<String> forbiddenFields = new TreeSet<>();
-    if (member.getNumber() != null) {
-      forbiddenFields.add(Fields.number);
-    }
-    if (member.getSwissLineNumber() != null) {
-      forbiddenFields.add(Fields.swissLineNumber);
-    }
-    if (member.getOfferCategory() != null) {
-      forbiddenFields.add(Fields.offerCategory);
-    }
-    if (member.getConcessionType() != null) {
-      forbiddenFields.add(Fields.concessionType);
-    }
-    if (!forbiddenFields.isEmpty()) {
-      throw new LineV3MemberFieldNotAllowedException(forbiddenFields);
+  private static void validateReferencingLineFieldsNotSet(LineVersionV3 referencingLine) {
+    if (referencingLine.getTransportRight() != null) {
+      throw new LineV3ReferencingLineFieldNotAllowedException(Set.of(Fields.transportRight));
     }
   }
 

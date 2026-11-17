@@ -39,7 +39,7 @@ class LineVersionV3ValidationServiceTest {
   private LineVersionV3ValidationService validationService;
 
   @Test
-  void shouldApplyLineTypeAndUniquenessAndSboidRulesOnLine() {
+  void shouldApplyLineCategoryAndUniquenessAndSboidRulesOnLine() {
     // Given
     LineVersionV3 line = LineVersionV3TestData.line();
 
@@ -47,25 +47,25 @@ class LineVersionV3ValidationServiceTest {
     validationService.validatePreconditionBusinessRules(line);
 
     // Then
-    verify(typeValidator).validateLineType(line);
+    verify(typeValidator).validateLineCategory(line);
     verify(typeValidator).validateSwissLineNumberUniqueness(line);
     verify(cablewayValidator).validateCablewayFields(line);
     verify(sharedBusinessOrganisationService).validateSboidExists(line.getBusinessOrganisation());
   }
 
   @Test
-  void shouldApplyMemberTypeAndUniquenessAndSboidRulesOnMember() {
+  void shouldApplyReferencingLineCategoryAndUniquenessAndSboidRulesOnReferencingLine() {
     // Given
-    LineVersionV3 member = LineVersionV3TestData.subline();
+    LineVersionV3 referencingLine = LineVersionV3TestData.referencingLine();
 
     // When
-    validationService.validatePreconditionBusinessRules(member);
+    validationService.validatePreconditionBusinessRules(referencingLine);
 
     // Then
-    verify(typeValidator).validateMemberType(member);
-    verify(typeValidator).validateSwissLineNumberUniqueness(member);
-    verify(cablewayValidator).validateCablewayFields(member);
-    verify(sharedBusinessOrganisationService).validateSboidExists(member.getBusinessOrganisation());
+    verify(typeValidator).validateReferencingLineCategory(referencingLine);
+    verify(typeValidator).validateSwissLineNumberUniqueness(referencingLine);
+    verify(cablewayValidator).validateCablewayFields(referencingLine);
+    verify(sharedBusinessOrganisationService).validateSboidExists(referencingLine.getBusinessOrganisation());
   }
 
   @Test
@@ -89,43 +89,44 @@ class LineVersionV3ValidationServiceTest {
     validationService.validateValidityConstraints(lineVersions);
 
     // Then
-    verify(validityValidator).validateLineTypeDurationLimits(lineVersions);
+    verify(validityValidator).validateLineCategoryDurationLimits(lineVersions);
   }
 
   @Test
-  void shouldApplyReferencedLineValidityOnMemberAfterVersioning() {
+  void shouldApplyReferencedLineValidityOnReferencingLineAfterVersioning() {
     // Given
-    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.subline());
+    List<LineVersionV3> referencingLineVersions = List.of(LineVersionV3TestData.referencingLine());
 
     // When
-    validationService.validateValidityConstraints(memberVersions);
+    validationService.validateValidityConstraints(referencingLineVersions);
 
     // Then
-    verify(validityValidator).validateMemberWithinReferencedLineValidity(memberVersions);
+    verify(validityValidator).validateReferencingLineWithinReferencedLineValidity(referencingLineVersions);
   }
 
   @Test
-  void shouldNotApplyDurationLimitsToMember() {
+  void shouldApplyDurationLimitsAndEmbeddingToReferencingLine() {
     // Given
-    List<LineVersionV3> memberVersions = List.of(LineVersionV3TestData.subline());
+    List<LineVersionV3> referencingLineVersions = List.of(LineVersionV3TestData.referencingLine());
 
     // When
-    validationService.validateValidityConstraints(memberVersions);
+    validationService.validateValidityConstraints(referencingLineVersions);
 
     // Then
-    verify(validityValidator, never()).validateLineTypeDurationLimits(memberVersions);
+    verify(validityValidator).validateLineCategoryDurationLimits(referencingLineVersions);
+    verify(validityValidator).validateReferencingLineWithinReferencedLineValidity(referencingLineVersions);
   }
 
   @Test
-  void shouldApplyMembersWithinLineValidityOnParent() {
+  void shouldApplyReferencingLinesWithinLineValidityOnParent() {
     // Given
     List<LineVersionV3> parentVersions = List.of(LineVersionV3TestData.line());
 
     // When
-    validationService.validateMembersWithinParentValidity(parentVersions);
+    validationService.validateReferencingLinesWithinParentValidity(parentVersions);
 
     // Then
-    verify(validityValidator).validateMembersWithinLineValidity(parentVersions);
+    verify(validityValidator).validateReferencingLinesWithinLineValidity(parentVersions);
   }
 
   @Test
@@ -151,7 +152,7 @@ class LineVersionV3ValidationServiceTest {
     validationService.validateUpdate(current, edited);
 
     // Then
-    verify(updateValidator).validateConcessionFieldsUpdatable(current, edited);
+    verify(updateValidator).validateTransportRightFieldsUpdatable(current, edited);
     verifyNoInteractions(typeValidator, validityValidator);
   }
 

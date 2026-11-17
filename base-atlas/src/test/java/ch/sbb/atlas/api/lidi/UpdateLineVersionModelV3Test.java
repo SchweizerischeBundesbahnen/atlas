@@ -2,7 +2,7 @@ package ch.sbb.atlas.api.lidi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.BaseValidatorTest;
 import jakarta.validation.ConstraintViolation;
 import java.time.LocalDate;
@@ -60,14 +60,14 @@ class UpdateLineVersionModelV3Test extends BaseValidatorTest {
   }
 
   @Test
-  void shouldRejectLineTypeWithImmutabilityMessage() {
+  void shouldRejectLineCategoryWithImmutabilityMessage() {
     // When
     Set<ConstraintViolation<UpdateLineVersionModelV3>> violations =
-        validator.validate(valid().lineType(LineType.ORDERLY).build());
+        validator.validate(valid().lineCategory(LineCategory.ORDERLY).build());
 
     // Then
     assertThat(violations).extracting(ConstraintViolation::getMessage)
-        .containsExactly("lineType is immutable and must not be sent on update");
+        .containsExactly("lineCategory is immutable and must not be sent on update");
   }
 
   @Test

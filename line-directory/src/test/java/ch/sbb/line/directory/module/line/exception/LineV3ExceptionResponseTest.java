@@ -1,10 +1,10 @@
 package ch.sbb.line.directory.module.line.exception;
 
-import static ch.sbb.line.directory.module.line.LineVersionV3TestData.CONCESSION_MEMBER_SLNID;
+import static ch.sbb.line.directory.module.line.LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID;
 import static ch.sbb.line.directory.module.line.LineVersionV3TestData.PARENT_SLNID;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.api.model.ErrorResponse;
 import ch.sbb.atlas.model.DateRange;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
@@ -20,13 +20,15 @@ class LineV3ExceptionResponseTest {
   void shouldMapExceptionsToDocumentedHttpStatus() {
     // When & Then
     assertThat(new ReferencedLineHasParentException(PARENT_SLNID).getErrorResponse().getStatus()).isEqualTo(409);
-    assertThat(new LineV3TypeNotAllowedException(LineType.TECHNICAL).getErrorResponse().getStatus()).isEqualTo(400);
-    assertThat(new LineV3TypeOrderlyException(LineType.ORDERLY).getErrorResponse().getStatus()).isEqualTo(400);
-    assertThat(new LineV3MemberTypeMismatchException(LineType.TEMPORARY, LineType.ORDERLY).getErrorResponse().getStatus())
+    assertThat(new LineV3TypeNotAllowedException(LineCategory.TECHNICAL).getErrorResponse().getStatus()).isEqualTo(400);
+    assertThat(new LineV3TransportRightMandatoryException().getErrorResponse().getStatus()).isEqualTo(400);
+    assertThat(new LineV3SwissLineNumberNotAllowedException(LineCategory.TEMPORARY, Set.of(LineCategory.ORDERLY))
+        .getErrorResponse().getStatus()).isEqualTo(400);
+    assertThat(new LineV3ReferencingLineCategoryMismatchException(LineCategory.TEMPORARY, LineCategory.ORDERLY).getErrorResponse().getStatus())
         .isEqualTo(400);
-    assertThat(new LineV3MemberFieldNotAllowedException(Set.of("number")).getErrorResponse().getStatus()).isEqualTo(400);
+    assertThat(new LineV3ReferencingLineFieldNotAllowedException(Set.of("number")).getErrorResponse().getStatus()).isEqualTo(400);
     assertThat(new LineV3MandatoryFieldException(Set.of("offerCategory")).getErrorResponse().getStatus()).isEqualTo(400);
-    assertThat(new LineV3FieldNotUpdatableException("x", "swissLineNumber", LineType.TEMPORARY).getErrorResponse().getStatus())
+    assertThat(new LineV3FieldNotUpdatableException("x", "swissLineNumber", LineCategory.TEMPORARY).getErrorResponse().getStatus())
         .isEqualTo(409);
   }
 
@@ -69,32 +71,32 @@ class LineV3ExceptionResponseTest {
   }
 
   @Test
-  void shouldReturnConflictWhenMemberIsOutsideParentValidity() {
+  void shouldReturnConflictWhenReferencingLineIsOutsideParentValidity() {
     // Given
     DateRange parentValidity = new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
 
     // When
-    ErrorResponse response = new LineV3MemberValidityException(parentValidity).getErrorResponse();
+    ErrorResponse response = new LineV3ReferencingLineValidityException(parentValidity).getErrorResponse();
 
     // Then
     assertThat(response.getStatus()).isEqualTo(409);
-    assertThat(response.getDetails().first().getDisplayInfo().getCode()).isEqualTo("LIDI.LINE.CONFLICT.SUBLINE_VALIDITY");
+    assertThat(response.getDetails().first().getDisplayInfo().getCode()).isEqualTo("LIDI.LINE.CONFLICT.REFERENCING_LINE_VALIDITY");
   }
 
   @Test
-  void shouldReturnConflictListingMemberSlnidsWhenMembersAreOutsideParentValidity() {
+  void shouldReturnConflictListingReferencingLineSlnidsWhenReferencingLinesAreOutsideParentValidity() {
     // Given
     DateRange parentValidity = new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30));
 
     // When
-    ErrorResponse response = new LineV3MembersOutsideValidityException(PARENT_SLNID, parentValidity,
-        List.of(CONCESSION_MEMBER_SLNID, LineVersionV3TestData.CHILD_SLNID)).getErrorResponse();
+    ErrorResponse response = new LineV3ReferencingLinesOutsideValidityException(PARENT_SLNID, parentValidity,
+        List.of(CONCESSION_REFERENCING_LINE_SLNID, LineVersionV3TestData.CHILD_SLNID)).getErrorResponse();
 
     // Then
     assertThat(response.getStatus()).isEqualTo(409);
     assertThat(response.getDetails().first().getDisplayInfo().getCode())
-        .isEqualTo("LIDI.LINE.CONFLICT.MEMBERS_OUTSIDE_VALIDITY");
-    assertThat(response.getError()).contains(CONCESSION_MEMBER_SLNID, LineVersionV3TestData.CHILD_SLNID);
+        .isEqualTo("LIDI.LINE.CONFLICT.REFERENCING_LINES_OUTSIDE_VALIDITY");
+    assertThat(response.getError()).contains(CONCESSION_REFERENCING_LINE_SLNID, LineVersionV3TestData.CHILD_SLNID);
   }
 
 }

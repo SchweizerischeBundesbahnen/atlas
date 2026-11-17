@@ -8,9 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
 import ch.sbb.atlas.business.organisation.service.SharedBusinessOrganisationService;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.atlas.model.controller.BaseControllerApiTest;
@@ -56,27 +55,27 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldReturnTypeLineWhenReferencedLineSlnidIsNull() throws Exception {
+  void shouldNotExposeTypeNorReferencedLineWhenReferencedLineSlnidIsNull() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
 
     //when && then
     mvc.perform(get(VERSIONS_URL))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects[0].type", is(LineObjectType.LINE.name())))
+        .andExpect(jsonPath("$.objects[0].type").doesNotExist())
         .andExpect(jsonPath("$.objects[0].referencedLine", is(nullValue())));
   }
 
   @Test
-  void shouldReturnTypeSublineWithResolvedReferencedLine() throws Exception {
+  void shouldResolveReferencedLineForReferencingLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].type", is(LineObjectType.SUBLINE.name())))
+        .andExpect(jsonPath("$[0].type").doesNotExist())
         .andExpect(jsonPath("$[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)));
   }
 
@@ -163,13 +162,13 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   void shouldFilterByTypeRestrictions() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
-    mvc.perform(get(VERSIONS_URL + "?typeRestrictions=SUBLINE"))
+    mvc.perform(get(VERSIONS_URL + "?typeRestrictions=REFERENCING_LINE"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalCount", is(1)))
-        .andExpect(jsonPath("$.objects[0].type", is(LineObjectType.SUBLINE.name())));
+        .andExpect(jsonPath("$.objects[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)));
   }
 
   @Test
@@ -216,12 +215,11 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   @Test
   void shouldReturnNullReferencedLineWhenParentIsMissing() throws Exception {
     //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].type", is(LineObjectType.SUBLINE.name())))
         .andExpect(jsonPath("$[0].referencedLine", is(nullValue())));
   }
 
@@ -229,32 +227,32 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   void shouldResolveReferencedLineFromRevokedParent() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().status(Status.REVOKED).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)))
-        .andExpect(jsonPath("$[0].referencedLine.swissLineNumber", is("90.583")));
+        .andExpect(jsonPath("$[0].referencedLine.transportRight", is(TransportRight.CANTONALLY_APPROVED_LINE.name())));
   }
 
   @Test
-  void shouldExposeConcessionTypeOfReferencedLineOnlyInsideReferencedLine() throws Exception {
+  void shouldExposeTransportRightOfReferencedLineOnlyInsideReferencedLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.subline());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
 
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CHILD_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].concessionType").doesNotExist())
-        .andExpect(jsonPath("$[0].offerCategory").doesNotExist())
-        .andExpect(jsonPath("$[0].referencedLine.concessionType", is(ConcessionType.CANTONALLY_APPROVED_LINE.name())))
-        .andExpect(jsonPath("$[0].referencedLine.offerCategory", is(OfferCategory.B.name())));
+        .andExpect(jsonPath("$[0].transportRight").doesNotExist())
+        .andExpect(jsonPath("$[0].offerCategory", is(OfferCategory.B.name())))
+        .andExpect(jsonPath("$[0].referencedLine.transportRight", is(TransportRight.CANTONALLY_APPROVED_LINE.name())))
+        .andExpect(jsonPath("$[0].referencedLine.offerCategory").doesNotExist());
   }
 
   @Test
-  void shouldNotExposeWorkflowsNorShortNumber() throws Exception {
+  void shouldNotExposeWorkflowsButExposeShortNumber() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
 
@@ -262,16 +260,16 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     mvc.perform(get(VERSIONS_URL))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.objects[0].lineVersionWorkflows").doesNotExist())
-        .andExpect(jsonPath("$.objects[0].shortNumber").doesNotExist());
+        .andExpect(jsonPath("$.objects[0].shortNumber", is("583")));
   }
 
   @Test
-  void shouldExposeOwnMeansOfTransportAndFinancingOnSubline() throws Exception {
+  void shouldExposeOwnMeansOfTransportAndFinancingOnReferencingLine() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.TRAIN))
         .build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.sublineBuilder()
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLineBuilder()
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .build());
 
@@ -291,9 +289,9 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.CABLEWAY_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].cablewayNumber", is("3521")))
-        .andExpect(jsonPath("$[0].cablewayType", is("Pendelbahn")))
-        .andExpect(jsonPath("$[0].cablewayName", is("Luftseilbahn Wengen - Maennlichen")));
+        .andExpect(jsonPath("$[0].cablewayInstallationNumber", is("3521")))
+        .andExpect(jsonPath("$[0].cablewayInstallationType", is("Pendelbahn")))
+        .andExpect(jsonPath("$[0].cablewayInstallationName", is("Luftseilbahn Wengen - Maennlichen")));
   }
 
   @Test
@@ -304,9 +302,9 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     //when && then
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.PARENT_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].cablewayNumber", is(nullValue())))
-        .andExpect(jsonPath("$[0].cablewayType", is(nullValue())))
-        .andExpect(jsonPath("$[0].cablewayName", is(nullValue())));
+        .andExpect(jsonPath("$[0].cablewayInstallationNumber", is(nullValue())))
+        .andExpect(jsonPath("$[0].cablewayInstallationType", is(nullValue())))
+        .andExpect(jsonPath("$[0].cablewayInstallationName", is(nullValue())));
   }
 
   @Test

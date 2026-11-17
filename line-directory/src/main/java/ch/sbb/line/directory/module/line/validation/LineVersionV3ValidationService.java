@@ -17,10 +17,10 @@ public class LineVersionV3ValidationService {
   private final SharedBusinessOrganisationService sharedBusinessOrganisationService;
 
   public void validatePreconditionBusinessRules(LineVersionV3 version) {
-    if (isMember(version)) {
-      typeValidator.validateMemberType(version);
+    if (isReferencingLine(version)) {
+      typeValidator.validateReferencingLineCategory(version);
     } else {
-      typeValidator.validateLineType(version);
+      typeValidator.validateLineCategory(version);
     }
     typeValidator.validateSwissLineNumberUniqueness(version);
     cablewayValidator.validateCablewayFields(version);
@@ -28,15 +28,14 @@ public class LineVersionV3ValidationService {
   }
 
   public void validateValidityConstraints(List<LineVersionV3> versionsOfSlnid) {
-    if (isMember(versionsOfSlnid.getFirst())) {
-      validityValidator.validateMemberWithinReferencedLineValidity(versionsOfSlnid);
-    } else {
-      validityValidator.validateLineTypeDurationLimits(versionsOfSlnid);
+    validityValidator.validateLineCategoryDurationLimits(versionsOfSlnid);
+    if (isReferencingLine(versionsOfSlnid.getFirst())) {
+      validityValidator.validateReferencingLineWithinReferencedLineValidity(versionsOfSlnid);
     }
   }
 
-  public void validateMembersWithinParentValidity(List<LineVersionV3> parentVersions) {
-    validityValidator.validateMembersWithinLineValidity(parentVersions);
+  public void validateReferencingLinesWithinParentValidity(List<LineVersionV3> parentVersions) {
+    validityValidator.validateReferencingLinesWithinLineValidity(parentVersions);
   }
 
   public void validateNotRevoked(LineVersionV3 current) {
@@ -44,10 +43,10 @@ public class LineVersionV3ValidationService {
   }
 
   public void validateUpdate(LineVersionV3 current, LineVersionV3 edited) {
-    updateValidator.validateConcessionFieldsUpdatable(current, edited);
+    updateValidator.validateTransportRightFieldsUpdatable(current, edited);
   }
 
-  private static boolean isMember(LineVersionV3 version) {
+  private static boolean isReferencingLine(LineVersionV3 version) {
     return version.getReferencedLineSlnid() != null;
   }
 

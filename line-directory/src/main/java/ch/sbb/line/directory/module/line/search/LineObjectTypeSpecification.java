@@ -12,7 +12,7 @@ import java.util.Objects;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Filters on the derived {@link LineObjectType} discriminator. A row is a {@code SUBLINE} when it carries a
+ * Filters on the derived {@link LineObjectType} discriminator. A row is a {@code REFERENCING_LINE} when it carries a
  * {@code referencedLineSlnid}, otherwise it is a {@code LINE}. The discriminator is not persisted as its own column, so it cannot
  * be expressed with a plain enum specification.
  */

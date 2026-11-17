@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
 /**
- * V3: a member must not be created for (or saved against) a REVOKED referenced line.
+ * V3: a referencing line must not be created for (or saved against) a REVOKED referenced line.
  */
 @Getter
 @RequiredArgsConstructor

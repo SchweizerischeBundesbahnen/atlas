@@ -9,16 +9,16 @@
 -- Idempotent: deletes its own rows (id range 900000-900999) before inserting.
 --
 -- Covers:
---   LINE      ORDERLY / ZONE / CONCESSION with own concession_type
+--   LINE      ORDERLY / ZONE / CONCESSION with own transport_right
 --   LINE      multiple versions (past / today / future) -> getPrioritizedVersion
 --   LINE      REVOKED parent -> still resolvable on the read path
---   SUBLINE   TECHNICAL / DISPOSITION / TEMPORARY / OPERATIONAL -> inherits concession_type
---   SUBLINE   ORDERLY / ZONE -> keeps its own concession_type
---   SUBLINE   dangling referenced_line_slnid -> referencedLine = null
---   SUBLINE   nesting depth 2 -> only the direct parent is exposed
---   Seilbahn  cableway_number / cableway_type / cableway_name
+--   REFERENCING_LINE   TECHNICAL / DISPOSITION / TEMPORARY / OPERATIONAL -> inherits transport_right
+--   REFERENCING_LINE   ORDERLY / ZONE -> keeps its own transport_right
+--   REFERENCING_LINE   dangling referenced_line_slnid -> referencedLine = null
+--   REFERENCING_LINE   nesting depth 2 -> only the direct parent is exposed
+--   Seilbahn  cableway_installation_number / cableway_installation_type / cableway_installation_name
 --   Status    DRAFT / IN_REVIEW / VALIDATED / REVOKED for the status filter
---   SUBLINE   CONCESSION with own swiss_line_number (overlap check) + member ordering
+--   REFERENCING_LINE   CONCESSION with own swiss_line_number (overlap check) + referencing line ordering
 -----------------------------------------------------------------------------------------
 
 DELETE FROM line_version_v3_means_of_transport WHERE line_version_v3_id BETWEEN 900000 AND 900999;
@@ -28,9 +28,9 @@ DELETE FROM line_version_v3 WHERE id BETWEEN 900000 AND 900999;
 -- 1) LINE / ORDERLY - three versions, exercises the prioritized-version selection
 --    900001 past, 900002 valid today, 900003 future
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900001, 'ch:1:slnid:9000001', NULL, 'ORDERLY', 'FEDERALLY_LICENSED_LINE', 'S1', 'b1.S1', 'S',
         'S1 Bern - Thun (alt)', 'Bern - Thun', '1001', 'Vorgaengerversion',
@@ -57,9 +57,9 @@ VALUES (900001, 'TRAIN'),
 -----------------------------------------------------------------------------------------
 -- 2) LINE / ZONE - Gebietslinie with its own transport right
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900010, 'ch:1:slnid:9000010', NULL, 'ZONE', 'FEDERAL_ZONE_CONCESSION', 'S5', 'b1.S5', 'S',
         'S5 Gebietskonzession', 'Bern - Thun Gebietskonzession', '1005', NULL,
@@ -72,15 +72,15 @@ VALUES (900010, 'TRAIN'),
        (900010, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 3) SUBLINE - holds no transport right -> concessionType resolved from the parent
+-- 3) REFERENCING_LINE - holds no transport right -> transportRight resolved from the parent
 --    900020 TECHNICAL   -> FEDERALLY_LICENSED_LINE (from 900002, the version valid today)
 --    900021 DISPOSITION -> FEDERALLY_LICENSED_LINE, the own stored value is overruled
 --    900022 TEMPORARY   -> FEDERAL_ZONE_CONCESSION (from 900010)
 --    900023 OPERATIONAL -> FEDERAL_ZONE_CONCESSION
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900020, 'ch:1:slnid:9000020', 'ch:1:slnid:9000001', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'Bern - Thun technische Linie', NULL, 'Erbt concessionType vom Parent',
         'ch:1:sboid:100001', 'WBV', NULL, NULL, NULL,
@@ -106,11 +106,11 @@ VALUES (900020, 'BUS'),
        (900023, 'METRO');
 
 -----------------------------------------------------------------------------------------
--- 4) SUBLINE - ORDERLY / ZONE -> keeps its own transport right
+-- 4) REFERENCING_LINE - ORDERLY / ZONE -> keeps its own transport right
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900030, 'ch:1:slnid:9000030', 'ch:1:slnid:9000001', 'ORDERLY', 'STATE_TREATY', 'S1X', 'b1.S1X', 'S', NULL, 'Bern - Thun ordentliche Teillinie', NULL, 'Eigener concessionType bleibt erhalten',
         'ch:1:sboid:100001', 'RPV', NULL, NULL, NULL,
@@ -126,11 +126,11 @@ VALUES (900030, 'TRAIN'),
        (900031, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 5) SUBLINE - dangling reference -> referencedLine = null, own values stay untouched
+-- 5) REFERENCING_LINE - dangling reference -> referencedLine = null, own values stay untouched
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900040, 'ch:1:slnid:9000040', 'ch:1:slnid:9999999', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'Teillinie ohne auffindbaren Parent', NULL, 'referencedLine bleibt null',
         'ch:1:sboid:100001', NULL, NULL, NULL, NULL,
@@ -141,13 +141,13 @@ INSERT INTO line_version_v3_means_of_transport (line_version_v3_id, means_of_tra
 VALUES (900040, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 6) SUBLINE of a SUBLINE - nesting depth stays 1, only the direct parent is exposed
+-- 6) REFERENCING_LINE of a REFERENCING_LINE - nesting depth stays 1, only the direct parent is exposed
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
-VALUES (900050, 'ch:1:slnid:9000050', 'ch:1:slnid:9000020', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'Teillinie einer Teillinie', NULL, 'Parent ist selbst eine SUBLINE',
+VALUES (900050, 'ch:1:slnid:9000050', 'ch:1:slnid:9000020', 'TECHNICAL', NULL, NULL, NULL, NULL, NULL, 'ReferencingLine eines ReferencingLines', NULL, 'Parent ist selbst ein ReferencingLine',
         'ch:1:sboid:100001', NULL, NULL, NULL, NULL,
         DATE '2023-01-01', DATE '2099-12-31', 'VALIDATED',
         NOW(), 'testdata', NOW(), 'testdata', 0);
@@ -156,11 +156,11 @@ INSERT INTO line_version_v3_means_of_transport (line_version_v3_id, means_of_tra
 VALUES (900050, 'BUS');
 
 -----------------------------------------------------------------------------------------
--- 7) REVOKED parent with a SUBLINE - the read path applies no status filter on resolution
+-- 7) REVOKED parent with a REFERENCING_LINE - the read path applies no status filter on resolution
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900060, 'ch:1:slnid:9000060', NULL, 'ORDERLY', 'FEDERALLY_APPROVED_LINE', '90.583', '90.583', 'B', NULL, 'Aufgehobene Linie', NULL, NULL,
         'ch:1:sboid:100003', 'RPV', NULL, NULL, NULL,
@@ -178,9 +178,9 @@ VALUES (900060, 'BUS'),
 -----------------------------------------------------------------------------------------
 -- 8) Seilbahn - cableway attributes (Anlagennummer, Anlage-Typ, Anlage-Name)
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900070, 'ch:1:slnid:9000070', NULL, 'ORDERLY', 'FEDERALLY_LICENSED_LINE', 'SB1', 'b1.SB1', 'B',
         'Seilbahn Wengen - Maennlichen', 'Wengen - Maennlichen', '1070', 'Pendelbahn mit Anlagedaten',
@@ -200,9 +200,9 @@ VALUES (900070, 'AERIAL_TRAMWAY'),
 -----------------------------------------------------------------------------------------
 -- 9) DRAFT / IN_REVIEW rows - status filter on the list endpoint
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900080, 'ch:1:slnid:9000080', NULL, 'ORDERLY', 'RIGHT_FREE_LINE', 'S9', 'b1.S9', 'S',
         NULL, 'Linie im Entwurf', NULL, NULL,
@@ -220,13 +220,13 @@ VALUES (900080, 'TRAIN'),
        (900081, 'TRAIN');
 
 -----------------------------------------------------------------------------------------
--- 10) LINE with CONCESSION / TECHNICAL members (ATLAS-3578, write repository queries)
---     900091/900092 CONCESSION member with own swiss_line_number, two versions
---     900093        TECHNICAL member, starts before the CONCESSION member (ordering)
+-- 10) LINE with CONCESSION / TECHNICAL referencing lines (ATLAS-3578, write repository queries)
+--     900091/900092 CONCESSION referencing line with own swiss_line_number, two versions
+--     900093        TECHNICAL referencing line, starts before the CONCESSION referencing line (ordering)
 -----------------------------------------------------------------------------------------
-INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_type, concession_type, number, swiss_line_number,
+INSERT INTO line_version_v3 (id, slnid, referenced_line_slnid, line_category, transport_right, number, swiss_line_number,
                              offer_category, long_name, description, linien_id, comment,
-                             business_organisation, financing, cableway_number, cableway_type, cableway_name,
+                             business_organisation, financing, cableway_installation_number, cableway_installation_type, cableway_installation_name,
                              valid_from, valid_to, status, creation_date, creator, edition_date, editor, version)
 VALUES (900090, 'ch:1:slnid:9000090', NULL, 'ORDERLY', 'FEDERALLY_LICENSED_LINE', 'K', 'b1.K', 'B',
         NULL, 'Linie mit Konzessionsteillinie', NULL, NULL,
@@ -262,6 +262,6 @@ SELECT (SELECT COUNT(*) FROM line_version_v3
            AND referenced_line_slnid IS NULL)                      AS lines,
        (SELECT COUNT(*) FROM line_version_v3
          WHERE id BETWEEN 900000 AND 900999
-           AND referenced_line_slnid IS NOT NULL)                  AS sublines,
+           AND referenced_line_slnid IS NOT NULL)                  AS referencingLines,
        (SELECT COUNT(*) FROM line_version_v3_means_of_transport
          WHERE line_version_v3_id BETWEEN 900000 AND 900999)       AS means_of_transport_rows;

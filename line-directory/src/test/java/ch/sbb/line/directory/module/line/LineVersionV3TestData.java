@@ -1,10 +1,10 @@
 package ch.sbb.line.directory.module.line;
 
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.LineVersionV3Builder;
@@ -19,15 +19,17 @@ public class LineVersionV3TestData {
   public static final String CHILD_SLNID = "ch:1:slnid:1028629:4";
   public static final String UNKNOWN_SLNID = "ch:1:slnid:9999999";
   public static final String CABLEWAY_SLNID = "ch:1:slnid:6000001";
-  public static final String CONCESSION_MEMBER_SLNID = "ch:1:slnid:1028630";
+  public static final String CONCESSION_REFERENCING_LINE_SLNID = "ch:1:slnid:1028630";
+  public static final String ZONE_SLNID = "ch:1:slnid:1028631";
 
   public static LineVersionV3Builder<?, ?> lineBuilder() {
     return LineVersionV3.builder()
         .status(Status.VALIDATED)
         .slnid(PARENT_SLNID)
-        .lineType(LineType.ORDERLY)
-        .concessionType(ConcessionType.CANTONALLY_APPROVED_LINE)
+        .lineCategory(LineCategory.ORDERLY)
+        .transportRight(TransportRight.CANTONALLY_APPROVED_LINE)
         .number("90.583")
+        .shortNumber("583")
         .swissLineNumber("90.583")
         .offerCategory(OfferCategory.B)
         .longName("Savognin - Pensa")
@@ -39,12 +41,14 @@ public class LineVersionV3TestData {
         .validTo(LocalDate.of(9999, 12, 31));
   }
 
-  public static LineVersionV3Builder<?, ?> sublineBuilder() {
+  public static LineVersionV3Builder<?, ?> referencingLineBuilder() {
     return LineVersionV3.builder()
         .status(Status.VALIDATED)
         .slnid(CHILD_SLNID)
         .referencedLineSlnid(PARENT_SLNID)
-        .lineType(LineType.TECHNICAL)
+        .lineCategory(LineCategory.TECHNICAL)
+        .number("90.583")
+        .offerCategory(OfferCategory.B)
         .description("Savognin - Cre digl Lai")
         .longName("Savognin, posta - Cre digl Lai")
         .linienId("583d")
@@ -62,28 +66,40 @@ public class LineVersionV3TestData {
   public static LineVersionV3Builder<?, ?> cablewayBuilder() {
     return lineBuilder()
         .slnid(CABLEWAY_SLNID)
-        .lineType(LineType.ORDERLY)
+        .lineCategory(LineCategory.ORDERLY)
         .number("LSMS")
         .swissLineNumber("LSMS")
         .description("Luftseilbahn Wengen - Maennlichen")
         .meansOfTransport(Set.of(LineMeanOfTransport.CABLE_RAILWAY))
-        .cablewayNumber("3521")
-        .cablewayType("Pendelbahn")
-        .cablewayName("Luftseilbahn Wengen - Maennlichen");
+        .cablewayInstallationNumber("3521")
+        .cablewayInstallationType("Pendelbahn")
+        .cablewayInstallationName("Luftseilbahn Wengen - Maennlichen");
   }
 
   public static LineVersionV3 cableway() {
     return cablewayBuilder().build();
   }
 
-  public static LineVersionV3 subline() {
-    return sublineBuilder().build();
+  public static LineVersionV3 referencingLine() {
+    return referencingLineBuilder().build();
   }
 
-  public static LineVersionV3Builder<?, ?> concessionMemberBuilder() {
-    return sublineBuilder()
-        .slnid(CONCESSION_MEMBER_SLNID)
-        .lineType(LineType.CONCESSION);
+  public static LineVersionV3Builder<?, ?> concessionReferencingLineBuilder() {
+    return referencingLineBuilder()
+        .slnid(CONCESSION_REFERENCING_LINE_SLNID)
+        .lineCategory(LineCategory.CONCESSION);
+  }
+
+  public static LineVersionV3Builder<?, ?> zoneBuilder() {
+    return lineBuilder()
+        .slnid(ZONE_SLNID)
+        .lineCategory(LineCategory.ZONE)
+        .number("Z90")
+        .swissLineNumber("Z90.583");
+  }
+
+  public static LineVersionV3 zone() {
+    return zoneBuilder().build();
   }
 
 }

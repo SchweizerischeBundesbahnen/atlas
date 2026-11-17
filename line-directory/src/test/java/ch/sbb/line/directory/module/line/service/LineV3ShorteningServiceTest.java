@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
-import ch.sbb.atlas.api.lidi.enumaration.v3.ConcessionType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
-import ch.sbb.atlas.api.lidi.enumaration.v3.LineType;
+import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3.LineVersionV3Builder;
@@ -37,104 +37,104 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldReturnAllowedMembersWhenMemberHasOnlyOneVersion() {
+  void shouldReturnAllowedReferencingLinesWhenReferencingLineHasOnlyOneVersion() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2000, 1, 1), date(2015, 12, 31), "desc");
-    LineVersionV3 member = member("12345", date(1999, 1, 1), date(2017, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine = referencingLine("12345", date(1999, 1, 1), date(2017, 12, 31), "oldestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(member);
-    stubMemberVersions("12345", member);
+    stubReferencingLines(referencingLine);
+    stubReferencingLineVersions("12345", referencingLine);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).containsExactly("12345");
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).containsExactly("12345");
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
   }
 
   @Test
-  void shouldReturnAllowedMembersWhenMemberHasMultipleVersions() {
+  void shouldReturnAllowedReferencingLinesWhenReferencingLineHasMultipleVersions() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2000, 1, 1), date(2015, 12, 31), "desc");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2008, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2009, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2008, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2009, 1, 1), date(2016, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2);
-    stubMemberVersions("12345", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).containsExactly("12345");
-    assertThat(result.hasAllowedMembers()).isTrue();
-    assertThat(result.hasNotAllowedMembers()).isFalse();
+    assertThat(result.allowedReferencingLines()).containsExactly("12345");
+    assertThat(result.hasAllowedReferencingLines()).isTrue();
+    assertThat(result.hasNotAllowedReferencingLines()).isFalse();
     assertThat(result.isEmpty()).isFalse();
   }
 
   @Test
-  void shouldReturnAllowedAndNotAllowedMembers() {
+  void shouldReturnAllowedAndNotAllowedReferencingLines() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(2004, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2004, 1, 31), date(2016, 1, 1), "desc");
-    LineVersionV3 allowed1 = member("12345", date(2000, 1, 1), date(2008, 12, 31), "oldestVersion");
-    LineVersionV3 allowed2 = member("12345", date(2009, 1, 1), date(2016, 12, 31), "latestVersion");
-    LineVersionV3 notAllowed1 = member("4321", date(2002, 1, 1), date(2003, 12, 31), "oldestVersion");
-    LineVersionV3 notAllowed2 = member("4321", date(2016, 1, 1), date(2019, 12, 31), "latestVersion");
+    LineVersionV3 allowed1 = referencingLine("12345", date(2000, 1, 1), date(2008, 12, 31), "oldestVersion");
+    LineVersionV3 allowed2 = referencingLine("12345", date(2009, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 notAllowed1 = referencingLine("4321", date(2002, 1, 1), date(2003, 12, 31), "oldestVersion");
+    LineVersionV3 notAllowed2 = referencingLine("4321", date(2016, 1, 1), date(2019, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(allowed1, allowed2, notAllowed1, notAllowed2);
-    stubMemberVersions("12345", allowed1, allowed2);
-    stubMemberVersions("4321", notAllowed1, notAllowed2);
+    stubReferencingLines(allowed1, allowed2, notAllowed1, notAllowed2);
+    stubReferencingLineVersions("12345", allowed1, allowed2);
+    stubReferencingLineVersions("4321", notAllowed1, notAllowed2);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).containsExactly("12345");
-    assertThat(result.notAllowedMembers()).containsExactly("4321");
+    assertThat(result.allowedReferencingLines()).containsExactly("12345");
+    assertThat(result.notAllowedReferencingLines()).containsExactly("4321");
   }
 
   @Test
-  void shouldReturnNotAllowedMembers() {
+  void shouldReturnNotAllowedReferencingLines() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2004, 1, 1), date(2015, 12, 31), "desc");
-    LineVersionV3 notAllowed1 = member("12345", date(2001, 1, 1), date(2002, 12, 31), "oldestVersion");
-    LineVersionV3 notAllowed2 = member("12345", date(2003, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 notAllowed1 = referencingLine("12345", date(2001, 1, 1), date(2002, 12, 31), "oldestVersion");
+    LineVersionV3 notAllowed2 = referencingLine("12345", date(2003, 1, 1), date(2016, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(notAllowed1, notAllowed2);
-    stubMemberVersions("12345", notAllowed1, notAllowed2);
+    stubReferencingLines(notAllowed1, notAllowed2);
+    stubReferencingLineVersions("12345", notAllowed1, notAllowed2);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(result.notAllowedMembers()).containsExactly("12345");
-    assertThat(result.allowedMembers()).isEmpty();
-    assertThat(result.hasNotAllowedMembers()).isTrue();
+    assertThat(result.notAllowedReferencingLines()).containsExactly("12345");
+    assertThat(result.allowedReferencingLines()).isEmpty();
+    assertThat(result.hasNotAllowedReferencingLines()).isTrue();
   }
 
   @Test
-  void shouldPrepareLatestMemberVersionToShortWhenOnlyValidToIsShortened() {
+  void shouldPrepareLatestReferencingLineVersionToShortWhenOnlyValidToIsShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 1, 1), "desc");
     LineVersionV3 editedVersion = parent(null, date(1999, 1, 1), date(2015, 1, 1), "desc");
-    LineVersionV3 member1 = member("1234", date(1999, 1, 1), date(2008, 1, 1), "version 1");
-    LineVersionV3 member2 = member("1234", date(2008, 1, 2), date(2016, 1, 1), "version 2");
+    LineVersionV3 referencingLine1 = referencingLine("1234", date(1999, 1, 1), date(2008, 1, 1), "version 1");
+    LineVersionV3 referencingLine2 = referencingLine("1234", date(2008, 1, 2), date(2016, 1, 1), "version 2");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2);
-    stubMemberVersions("1234", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("1234", referencingLine1, referencingLine2);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(1);
@@ -142,49 +142,49 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldReturnAllowedMembersWhenLatestOfMultipleLineVersionsShortensValidTo() {
+  void shouldReturnAllowedReferencingLinesWhenLatestOfMultipleLineVersionsShortensValidTo() {
     // Given
     LineVersionV3 lineVersion1 = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
     LineVersionV3 lineVersion2 = parent(1001L, date(2011, 1, 1), date(2017, 12, 31), "desc2");
     LineVersionV3 editedVersion = parent(1001L, date(2011, 1, 1), date(2016, 1, 1), "desc2");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2002, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2003, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2002, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2003, 1, 1), date(2016, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion1, lineVersion2);
-    stubMembers(member1, member2);
-    stubMemberVersions("12345", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion2, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion2, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).containsExactly("12345");
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).containsExactly("12345");
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
   }
 
   @Test
-  void shouldReturnAllowedMembersWhenOldestOfMultipleLineVersionsShortensValidFrom() {
+  void shouldReturnAllowedReferencingLinesWhenOldestOfMultipleLineVersionsShortensValidFrom() {
     // Given
     LineVersionV3 lineVersion1 = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2003, 12, 31), date(2010, 12, 31), "desc");
     LineVersionV3 lineVersion2 = parent(1001L, date(2011, 1, 1), date(2017, 12, 31), "desc2");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2004, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2005, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2004, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2005, 1, 1), date(2016, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion1, lineVersion2);
-    stubMembers(member1, member2);
-    stubMemberVersions("12345", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion1, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion1, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).containsExactly("12345");
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).containsExactly("12345");
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
   }
 
   @Test
-  void shouldReturnEmptyWhenValidityOfEditedMiddleVersionDoesNotAffectMembers() {
+  void shouldReturnEmptyWhenValidityOfEditedMiddleVersionDoesNotAffectReferencingLines() {
     // Given
     LineVersionV3 lineVersion1 = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
     LineVersionV3 lineVersion2 = parent(1001L, date(2011, 1, 1), date(2017, 12, 31), "desc2");
@@ -192,14 +192,14 @@ class LineV3ShorteningServiceTest {
     LineVersionV3 lineVersion3 = parent(1002L, date(2017, 1, 1), date(2027, 12, 31), "desc2");
 
     stubParentVersions(lineVersion1, lineVersion2, lineVersion3);
-    stubMembers(twoMembersWithTwoVersions());
+    stubReferencingLines(twoReferencingLinesWithTwoVersions());
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion2, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion2, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).isEmpty();
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).isEmpty();
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
     assertThat(result.isEmpty()).isTrue();
   }
 
@@ -211,14 +211,14 @@ class LineV3ShorteningServiceTest {
     LineVersionV3 lineVersion2 = parent(1001L, date(2011, 1, 1), date(2017, 12, 31), "desc2");
 
     stubParentVersions(lineVersion1, lineVersion2);
-    stubMembers(twoMembersWithTwoVersions());
+    stubReferencingLines(twoReferencingLinesWithTwoVersions());
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion1, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion1, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).isEmpty();
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).isEmpty();
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
   }
 
   @Test
@@ -229,30 +229,30 @@ class LineV3ShorteningServiceTest {
     LineVersionV3 editedVersion = parent(1001L, date(2013, 1, 1), date(2017, 12, 31), "desc2");
 
     stubParentVersions(lineVersion1, lineVersion2);
-    stubMembers(twoMembersWithTwoVersions());
+    stubReferencingLines(twoReferencingLinesWithTwoVersions());
 
     // When
-    AffectedLineV3Members result = lineV3ShorteningService.checkAffectedMembers(lineVersion2, editedVersion);
+    AffectedLineV3ReferencingLines result = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion2, editedVersion);
 
     // Then
-    assertThat(result.allowedMembers()).isEmpty();
-    assertThat(result.notAllowedMembers()).isEmpty();
+    assertThat(result.allowedReferencingLines()).isEmpty();
+    assertThat(result.notAllowedReferencingLines()).isEmpty();
   }
 
   @Test
-  void shouldPrepareAllMembersToShortWhenValidToIsShortened() {
+  void shouldPrepareAllReferencingLinesToShortWhenValidToIsShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
-    LineVersionV3[] members = twoMembersWithTwoVersions();
+    LineVersionV3[] referencingLines = twoReferencingLinesWithTwoVersions();
 
     stubParentVersions(lineVersion);
-    stubMembers(members);
-    stubMemberVersions("12345", members[0], members[1]);
-    stubMemberVersions("4321", members[2], members[3]);
+    stubReferencingLines(referencingLines);
+    stubReferencingLineVersions("12345", referencingLines[0], referencingLines[1]);
+    stubReferencingLineVersions("4321", referencingLines[2], referencingLines[3]);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(2);
@@ -265,22 +265,22 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldPrepareOnlyAllowedMemberToShortWhenValidToIsShortened() {
+  void shouldPrepareOnlyAllowedReferencingLineToShortWhenValidToIsShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
-    LineVersionV3 member3 = member("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion");
-    LineVersionV3 member4 = member("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine3 = referencingLine("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine4 = referencingLine("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2, member3, member4);
-    stubMemberVersions("12345", member1, member2);
-    stubMemberVersions("4321", member3, member4);
+    stubReferencingLines(referencingLine1, referencingLine2, referencingLine3, referencingLine4);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
+    stubReferencingLineVersions("4321", referencingLine3, referencingLine4);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(1);
@@ -290,22 +290,22 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldPrepareOldestMemberVersionsToShortWhenOnlyValidFromIsShortened() {
+  void shouldPrepareOldestReferencingLineVersionsToShortWhenOnlyValidFromIsShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2005, 1, 1), date(2015, 12, 31), "desc");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
-    LineVersionV3 member3 = member("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion");
-    LineVersionV3 member4 = member("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine3 = referencingLine("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine4 = referencingLine("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2, member3, member4);
-    stubMemberVersions("12345", member1, member2);
-    stubMemberVersions("4321", member3, member4);
+    stubReferencingLines(referencingLine1, referencingLine2, referencingLine3, referencingLine4);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
+    stubReferencingLineVersions("4321", referencingLine3, referencingLine4);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(2);
@@ -320,34 +320,34 @@ class LineV3ShorteningServiceTest {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(2005, 1, 1), date(2015, 12, 31), "desc 2");
-    LineVersionV3 member1 = member("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
-    LineVersionV3 member2 = member("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
+    LineVersionV3 referencingLine1 = referencingLine("12345", date(2001, 1, 1), date(2011, 12, 31), "oldestVersion");
+    LineVersionV3 referencingLine2 = referencingLine("12345", date(2012, 1, 1), date(2016, 12, 31), "latestVersion");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2);
-    stubMemberVersions("12345", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("12345", referencingLine1, referencingLine2);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).isEmpty();
   }
 
   @Test
-  void shouldPrepareOldestAndLatestMemberVersionWhenBothValiditiesAreShortened() {
+  void shouldPrepareOldestAndLatestReferencingLineVersionWhenBothValiditiesAreShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 1, 1), "desc");
     LineVersionV3 editedVersion = parent(null, date(2003, 1, 1), date(2015, 1, 1), "desc");
-    LineVersionV3 member1 = member("1234", date(1999, 1, 1), date(2008, 1, 1), "version 1");
-    LineVersionV3 member2 = member("1234", date(2008, 1, 2), date(2017, 1, 1), "version 2");
+    LineVersionV3 referencingLine1 = referencingLine("1234", date(1999, 1, 1), date(2008, 1, 1), "version 1");
+    LineVersionV3 referencingLine2 = referencingLine("1234", date(2008, 1, 2), date(2017, 1, 1), "version 2");
 
     stubParentVersions(lineVersion);
-    stubMembers(member1, member2);
-    stubMemberVersions("1234", member1, member2);
+    stubReferencingLines(referencingLine1, referencingLine2);
+    stubReferencingLineVersions("1234", referencingLine1, referencingLine2);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(2);
@@ -356,18 +356,18 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldPrepareSingleMemberVersionWhenBothValiditiesAreShortened() {
+  void shouldPrepareSingleReferencingLineVersionWhenBothValiditiesAreShortened() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 1, 1), "desc");
     LineVersionV3 editedVersion = parent(null, date(2003, 1, 1), date(2015, 1, 1), "desc");
-    LineVersionV3 member = member("1234", date(1999, 1, 1), date(2017, 1, 1), "version 1");
+    LineVersionV3 referencingLine = referencingLine("1234", date(1999, 1, 1), date(2017, 1, 1), "version 1");
 
     stubParentVersions(lineVersion);
-    stubMembers(member);
-    stubMemberVersions("1234", member);
+    stubReferencingLines(referencingLine);
+    stubReferencingLineVersions("1234", referencingLine);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
     assertThat(result).hasSize(1);
@@ -375,26 +375,26 @@ class LineV3ShorteningServiceTest {
   }
 
   @Test
-  void shouldNotAffectMemberOfDifferentParent() {
+  void shouldNotAffectReferencingLineOfDifferentParent() {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2015, 12, 31), "desc");
     LineVersionV3 editedVersion = parent(1000L, date(1999, 1, 1), date(2010, 12, 31), "desc");
-    LineVersionV3 ownMember = member("12345", date(2001, 1, 1), date(2016, 12, 31), "own");
-    LineVersionV3 foreignMember = member("9999", date(2001, 1, 1), date(2016, 12, 31), "foreign");
-    foreignMember.setReferencedLineSlnid("otherline");
+    LineVersionV3 ownReferencingLine = referencingLine("12345", date(2001, 1, 1), date(2016, 12, 31), "own");
+    LineVersionV3 foreignReferencingLine = referencingLine("9999", date(2001, 1, 1), date(2016, 12, 31), "foreign");
+    foreignReferencingLine.setReferencedLineSlnid("otherline");
 
     stubParentVersions(lineVersion);
-    stubMembers(ownMember);
-    when(lineVersionV3ReadService.findAllByReferencedLineSlnid("otherline")).thenReturn(new ArrayList<>(List.of(foreignMember)));
-    stubMemberVersions("12345", ownMember);
-    stubMemberVersions("9999", foreignMember);
+    stubReferencingLines(ownReferencingLine);
+    when(lineVersionV3ReadService.findAllByReferencedLineSlnid("otherline")).thenReturn(new ArrayList<>(List.of(foreignReferencingLine)));
+    stubReferencingLineVersions("12345", ownReferencingLine);
+    stubReferencingLineVersions("9999", foreignReferencingLine);
 
     // When
-    AffectedLineV3Members affected = lineV3ShorteningService.checkAffectedMembers(lineVersion, editedVersion);
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    AffectedLineV3ReferencingLines affected = lineV3ShorteningService.checkAffectedReferencingLines(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(affected.allowedMembers()).containsExactly("12345");
+    assertThat(affected.allowedReferencingLines()).containsExactly("12345");
     assertThat(result).extracting(shortening -> shortening.editedVersion().getSlnid()).containsExactly("12345");
   }
 
@@ -403,22 +403,22 @@ class LineV3ShorteningServiceTest {
     // Given
     LineVersionV3 lineVersion = parent(1000L, date(1999, 1, 1), date(2017, 1, 1), "desc");
     LineVersionV3 editedVersion = parent(null, date(1999, 1, 1), date(2015, 1, 1), "desc");
-    LineVersionV3 member = member("1234", date(1999, 1, 1), date(2017, 1, 1), "version 1");
+    LineVersionV3 referencingLine = referencingLine("1234", date(1999, 1, 1), date(2017, 1, 1), "version 1");
 
     stubParentVersions(lineVersion);
-    stubMembers(member);
-    stubMemberVersions("1234", member);
+    stubReferencingLines(referencingLine);
+    stubReferencingLineVersions("1234", referencingLine);
 
     // When
-    List<LineV3MemberShortening> result = lineV3ShorteningService.checkAndPrepareToShortMembers(lineVersion, editedVersion);
+    List<LineV3ReferencingLineShortening> result = lineV3ShorteningService.checkAndPrepareToShortReferencingLines(lineVersion, editedVersion);
 
     // Then
-    assertThat(result.getFirst().currentVersion()).isNotSameAs(member);
-    assertThat(result.getFirst().editedVersion()).isNotSameAs(member);
-    assertThat(member.getValidTo()).isEqualTo(date(2017, 1, 1));
+    assertThat(result.getFirst().currentVersion()).isNotSameAs(referencingLine);
+    assertThat(result.getFirst().editedVersion()).isNotSameAs(referencingLine);
+    assertThat(referencingLine.getValidTo()).isEqualTo(date(2017, 1, 1));
     assertThat(result.getFirst().editedVersion().getReferencedLineSlnid()).isEqualTo(PARENT);
-    assertThat(result.getFirst().editedVersion().getId()).isEqualTo(member.getId());
-    assertThat(result.getFirst().editedVersion().getVersion()).isEqualTo(member.getVersion());
+    assertThat(result.getFirst().editedVersion().getId()).isEqualTo(referencingLine.getId());
+    assertThat(result.getFirst().editedVersion().getVersion()).isEqualTo(referencingLine.getVersion());
     assertThat(result.getFirst().editedVersion().getMeansOfTransport()).containsExactly(LineMeanOfTransport.BUS);
   }
 
@@ -562,8 +562,8 @@ class LineV3ShorteningServiceTest {
         .id(1000L)
         .slnid(PARENT)
         .referencedLineSlnid("parentSlnid")
-        .lineType(LineType.ORDERLY)
-        .concessionType(ConcessionType.RIGHT_FREE_LINE)
+        .lineCategory(LineCategory.ORDERLY)
+        .transportRight(TransportRight.RIGHT_FREE_LINE)
         .number("number")
         .swissLineNumber("swissLineNumber")
         .offerCategory(OfferCategory.IC)
@@ -573,15 +573,15 @@ class LineV3ShorteningServiceTest {
         .comment("comment")
         .businessOrganisation("businessOrganisation")
         .financing(Financing.RPV)
-        .cablewayNumber("cablewayNumber")
-        .cablewayType("cablewayType")
-        .cablewayName("cablewayName")
+        .cablewayInstallationNumber("cablewayInstallationNumber")
+        .cablewayInstallationType("cablewayInstallationType")
+        .cablewayInstallationName("cablewayInstallationName")
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .validFrom(date(2000, 1, 1))
         .validTo(date(2010, 12, 31));
   }
 
-  private static void assertShortening(LineV3MemberShortening shortening, String description, LocalDate currentFrom,
+  private static void assertShortening(LineV3ReferencingLineShortening shortening, String description, LocalDate currentFrom,
       LocalDate currentTo, LocalDate editedFrom, LocalDate editedTo) {
     assertThat(shortening.currentVersion().getDescription()).isEqualTo(description);
     assertThat(shortening.currentVersion().getValidFrom()).isEqualTo(currentFrom);
@@ -591,12 +591,12 @@ class LineV3ShorteningServiceTest {
     assertThat(shortening.editedVersion().getValidTo()).isEqualTo(editedTo);
   }
 
-  private LineVersionV3[] twoMembersWithTwoVersions() {
+  private LineVersionV3[] twoReferencingLinesWithTwoVersions() {
     return new LineVersionV3[]{
-        member("12345", date(2001, 1, 1), date(2004, 12, 31), "oldestVersion"),
-        member("12345", date(2005, 1, 1), date(2016, 12, 31), "latestVersion"),
-        member("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion"),
-        member("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion")
+        referencingLine("12345", date(2001, 1, 1), date(2004, 12, 31), "oldestVersion"),
+        referencingLine("12345", date(2005, 1, 1), date(2016, 12, 31), "latestVersion"),
+        referencingLine("4321", date(2002, 1, 1), date(2006, 12, 31), "oldestVersion"),
+        referencingLine("4321", date(2007, 1, 1), date(2019, 12, 31), "latestVersion")
     };
   }
 
@@ -604,11 +604,11 @@ class LineV3ShorteningServiceTest {
     when(lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(PARENT)).thenReturn(new ArrayList<>(List.of(versions)));
   }
 
-  private void stubMembers(LineVersionV3... versions) {
+  private void stubReferencingLines(LineVersionV3... versions) {
     when(lineVersionV3ReadService.findAllByReferencedLineSlnid(PARENT)).thenReturn(new ArrayList<>(List.of(versions)));
   }
 
-  private void stubMemberVersions(String slnid, LineVersionV3... versions) {
+  private void stubReferencingLineVersions(String slnid, LineVersionV3... versions) {
     when(lineVersionV3ReadService.findAllBySlnidOrderByValidFrom(slnid)).thenReturn(new ArrayList<>(List.of(versions)));
   }
 
@@ -622,8 +622,8 @@ class LineV3ShorteningServiceTest {
         .build();
   }
 
-  private static LineVersionV3 member(String slnid, LocalDate validFrom, LocalDate validTo, String description) {
-    return LineVersionV3TestData.sublineBuilder()
+  private static LineVersionV3 referencingLine(String slnid, LocalDate validFrom, LocalDate validTo, String description) {
+    return LineVersionV3TestData.referencingLineBuilder()
         .id((long) (slnid + description).hashCode())
         .version(3)
         .slnid(slnid)

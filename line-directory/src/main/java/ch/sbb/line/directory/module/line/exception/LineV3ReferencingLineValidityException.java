@@ -14,14 +14,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
 /**
- * V3: the saved member lies (partly) outside the overall validity of its referenced line.
+ * V3: the saved referencing line lies (partly) outside the overall validity of its referenced line.
  */
 @Getter
 @RequiredArgsConstructor
-public class LineV3MemberValidityException extends AtlasException {
+public class LineV3ReferencingLineValidityException extends AtlasException {
 
-  private static final String CODE = "LIDI.LINE.CONFLICT.SUBLINE_VALIDITY";
-  private static final String MESSAGE = "The member validity lies outside of the referenced line validity from {0} to {1}";
+  private static final String CODE = "LIDI.LINE.CONFLICT.REFERENCING_LINE_VALIDITY";
+  private static final String MESSAGE = "The referencing line validity lies outside of the referenced line validity from {0} to {1}";
 
   private final transient DateRange referencedLineValidity;
 
@@ -30,7 +30,7 @@ public class LineV3MemberValidityException extends AtlasException {
     return ErrorResponse.builder()
         .status(HttpStatus.CONFLICT.value())
         .message("A conflict occurred due to a business rule")
-        .error("The member validity lies outside of the referenced line validity from "
+        .error("The referencing line validity lies outside of the referenced line validity from "
             + referencedLineValidity.getFrom() + " to " + referencedLineValidity.getTo())
         .details(new TreeSet<>(getErrorDetails()))
         .build();

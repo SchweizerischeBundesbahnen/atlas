@@ -32,7 +32,7 @@ class LineApiV3Test {
   }
 
   @Test
-  void shouldDocumentReferencedLineRevokedAndMemberValidityAsConflictWhenCreatingLineVersion() throws Exception {
+  void shouldDocumentReferencedLineRevokedAndReferencingLineValidityAsConflictWhenCreatingLineVersion() throws Exception {
     // Given
     Method create = LineApiV3.class.getMethod("createLineVersionV3", CreateLineVersionModelV3.class);
 
@@ -57,7 +57,7 @@ class LineApiV3Test {
   }
 
   @Test
-  void shouldDocumentRevokedLineAsForbiddenAndMembersOutsideValidityAsConflictWhenUpdatingLineVersion() throws Exception {
+  void shouldDocumentRevokedLineAsForbiddenAndReferencingLinesOutsideValidityAsConflictWhenUpdatingLineVersion() throws Exception {
     // Given
     Method update = LineApiV3.class.getMethod("updateLineVersionV3", Long.class, UpdateLineVersionModelV3.class);
 
@@ -66,7 +66,7 @@ class LineApiV3Test {
 
     // Then
     assertThat(responses.get("403")).contains("REVOKED");
-    assertThat(responses.get("409")).contains("members outside of the new line validity");
+    assertThat(responses.get("409")).contains("referencing lines outside of the new line validity");
   }
 
   private static Map<String, String> documentedResponses(Method method) {
