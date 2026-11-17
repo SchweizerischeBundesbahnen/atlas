@@ -155,6 +155,9 @@ export class StatementDataProtectionCheckDialogComponent {
   statementPersonalInformationChanged(newValue: boolean) {
     if (!newValue) {
       this.statementForm.anonymousStatement().value.set(this.initialAnonymousStatement);
+    } else {
+      // Errors only show on touched fields; answering "yes" must reveal an unchanged (not anonymized) text right away
+      this.statementForm.anonymousStatement().markAsTouched();
     }
   }
 }

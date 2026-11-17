@@ -123,6 +123,21 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       // then
       expect(component.statementForm.anonymousStatement().value()).toBe('Canton change statement.');
     });
+
+    it('should show the missing anonymization when switching back to yes without editing the text', async () => {
+      // when
+      selectPersonalInformation('yes');
+      await fixture.whenStable();
+      selectPersonalInformation('no');
+      await fixture.whenStable();
+      expect(renderedErrors()).not.toContain('NO_ANONYMIZATION_DETECTED');
+
+      selectPersonalInformation('yes');
+      await fixture.whenStable();
+
+      // then
+      expect(renderedErrors()).toContain('NO_ANONYMIZATION_DETECTED');
+    });
   });
 
   describe('with documents', () => {
@@ -173,6 +188,15 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
+
+  function selectPersonalInformation(answer: 'yes' | 'no') {
+    const radioButton = fixture.nativeElement.querySelector(`[data-cy=statement-personal-information-${answer}] input`);
+    (radioButton as HTMLInputElement).click();
+  }
+
+  function renderedErrors(): string {
+    return fixture.nativeElement.querySelector('atlas-comment atlas-field-error')?.textContent ?? '';
+  }
 
   function hasNoAnonymizationError() {
     return component.statementForm
