@@ -81,7 +81,7 @@ export class AuthService {
 
   private loggingOut = false;
 
-  /** True once a deliberate logout started; the resulting loss of the session must not trigger recovery. */
+  /** Set on deliberate logout, so the session loss does not trigger recovery. */
   isLoggingOut(): boolean {
     return this.loggingOut;
   }

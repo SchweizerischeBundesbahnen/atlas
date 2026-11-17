@@ -10,17 +10,14 @@ import { TokenRefreshService } from './token-refresh.service';
 export const SESSION_RENEWED_RETRY = 'ERROR.SESSION_RENEWED_RETRY';
 
 /**
- * `authInterceptor()` must run first so that the retry interceptor sees the token the request was
- * actually sent with. The retried request bypasses `authInterceptor()` and carries its token explicitly.
+ * Order matters: the retry interceptor must see the token `authInterceptor()` sent.
+ * The retry bypasses `authInterceptor()` and sets its token itself.
  */
 export function atlasAuthInterceptors(): HttpInterceptorFn[] {
   return [authInterceptor(), authRetryInterceptor];
 }
 
-/**
- * Owns every 401 from the Atlas API, including the user feedback for it; `ServerErrorInterceptor`
- * skips these responses.
- */
+/** Owns every Atlas API 401, including its user feedback; `ServerErrorInterceptor` skips them. */
 export const authRetryInterceptor: HttpInterceptorFn = (request, next) => {
   const oidcSecurityService = inject(OidcSecurityService);
   const tokenRefreshService = inject(TokenRefreshService);

@@ -35,7 +35,7 @@ export class SessionRecoveryService {
   private started = false;
 
   constructor() {
-    // Latches after the first request: one redirect (or one error) per page lifetime.
+    // Latch: at most one redirect (or error) per page load.
     this.recoveryRequests
       .pipe(
         filter(() => !this.authService.isLoggingOut()),

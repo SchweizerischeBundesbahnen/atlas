@@ -19,9 +19,8 @@ export function isAtlasApiUnauthorized(url: string, error: unknown): error is Ht
 }
 
 /**
- * A 401 may be fixed by a token refresh unless a readable challenge names another cause
- * (e.g. `insufficient_scope`, `insufficient_claims`). The challenge is unreadable when the gateway's
- * CORS config does not expose `WWW-Authenticate`; such 401s are treated as refreshable.
+ * Refreshable unless the `WWW-Authenticate` challenge names another error (e.g. `insufficient_scope`).
+ * An unreadable challenge (not exposed by CORS) counts as refreshable.
  */
 export function isRefreshableUnauthorized(error: HttpErrorResponse): boolean {
   if (error.status !== 401) {

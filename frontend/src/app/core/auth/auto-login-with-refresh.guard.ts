@@ -6,8 +6,8 @@ import { isWithinRenewalWindow } from './auth-token.util';
 import { TokenRefreshService } from './token-refresh.service';
 
 /**
- * `autoLoginPartialRoutesGuard` starts a full login redirect as soon as the access token is within
- * `renewTimeBeforeTokenExpiresInSeconds`. Refresh first, so that only a lost session leads to a login.
+ * `autoLoginPartialRoutesGuard` redirects to the login once the token is in the renewal window.
+ * Refresh first, so only a lost session leads to a login.
  */
 export const autoLoginWithRefreshGuard: CanActivateFn = (route, state) => {
   const injector = inject(EnvironmentInjector);
