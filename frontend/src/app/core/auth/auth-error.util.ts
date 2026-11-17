@@ -2,8 +2,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 export function isAtlasApiUrl(url: string): boolean {
-  const apiUrl = environment.atlasApiUrl.replace(/\/+$/, '');
+  const apiUrl = withoutTrailingSlashes(environment.atlasApiUrl);
   return url === apiUrl || url.startsWith(`${apiUrl}/`) || url.startsWith(`${apiUrl}?`);
+}
+
+function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') {
+    end--;
+  }
+  return value.slice(0, end);
 }
 
 export function isAtlasApiUnauthorized(url: string, error: unknown): error is HttpErrorResponse {
