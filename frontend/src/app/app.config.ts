@@ -28,6 +28,8 @@ import { MAT_CHIPS_DEFAULT_OPTIONS } from '@angular/material/chips';
 import { ENTER } from '@angular/cdk/keycodes';
 import { authInterceptor, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
 import { ServiceWorkerService } from './service-worker.service';
+import { provideSignalFormsConfig } from '@angular/forms/signals';
+import { NG_STATUS_CLASSES } from '@angular/forms/signals/compat';
 
 if (environment.production) {
   enableProdMode();
@@ -65,6 +67,9 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideHttpClient(withFetch(), withInterceptorsFromDi(), withInterceptors([authInterceptor()])),
+    // Signal forms only add ng-touched/ng-invalid/... classes on request; the @atlas/form styles (e.g. the red border of
+    // invalid fields) rely on them like the reactive form components did
+    provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
     provideAuth(environment.authConfig, withAppInitializerAuthCheck()),
     provideAppInitializer(() => {
       inject(ServiceWorkerService);

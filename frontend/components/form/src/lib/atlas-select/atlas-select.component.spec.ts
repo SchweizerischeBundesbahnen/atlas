@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { By } from '@angular/platform-browser';
 import { inputBinding, signal } from '@angular/core';
-import { Field, disabled, form } from '@angular/forms/signals';
+import { Field, disabled, form, required } from '@angular/forms/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtlasSelectComponent } from './atlas-select.component';
 import { translateServiceProvider } from '../../testing.mocks';
@@ -110,6 +110,23 @@ describe('AtlasSelectComponent', () => {
 
     expect(fieldInput()().dirty()).toBe(true);
     expect(fieldInput()().touched()).toBe(true);
+  });
+
+  it('should mark the select invalid once the invalid field is touched', () => {
+    const requiredField = TestBed.runInInjectionContext(() => {
+      const model = signal<{ value: SelectValue }>({ value: null });
+      return form(model, (path) => required(path.value)).value;
+    });
+    fieldInput.set(requiredField);
+    fixture.detectChanges();
+    const select = fixture.debugElement.query(By.css('mat-select')).nativeElement as HTMLElement;
+    expect(select.classList).not.toContain('ng-touched');
+
+    requiredField().markAsTouched();
+    fixture.detectChanges();
+
+    expect(select.classList).toContain('ng-invalid');
+    expect(select.classList).toContain('ng-touched');
   });
 
   it('should disable the select when the field is disabled', () => {

@@ -7,6 +7,8 @@
     class="atlas-select-dropdown"
     [value]="field()().value()"
     [disabled]="field()().disabled()"
+    [class.ng-invalid]="field()().invalid()"
+    [class.ng-touched]="field()().touched()"
     [attr.data-cy]="dataCy()"
     [multiple]="multiple()"
     [hideSingleSelectionIndicator]="true"
