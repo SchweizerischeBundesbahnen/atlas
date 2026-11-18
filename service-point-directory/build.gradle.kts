@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1661.0"
+version = "2.1662.0"
 
 description = "ServicePointDirectory"
 
