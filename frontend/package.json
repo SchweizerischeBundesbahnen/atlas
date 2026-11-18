@@ -91,7 +91,7 @@
     "@types/node": "26.6.6",
     "@vitest/coverage-v8": "5.1.0",
     "angular-eslint": "22.6.0",
-    "cypress": "16.2.1",
+    "cypress": "16.3.0",
     "cypress-failed-log": "2.10",
     "cypress-mochawesome-reporter": "5.0.0",
     "eslint": "10.14.0",
