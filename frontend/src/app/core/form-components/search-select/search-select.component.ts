@@ -39,8 +39,7 @@ export class SearchSelectComponent<TYPE> {
 
   readonly ngSelect = viewChild<NgSelectComponent>('ngSelect');
 
-  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-  readonly labelOptionTemplates = contentChild<TemplateRef<any>>('labelOptionTemplates');
+  readonly labelOptionTemplates = contentChild<TemplateRef<{ $implicit: TYPE }>>('labelOptionTemplates');
 
   constructor() {
     this.searchTriggerSubject.pipe(takeUntilDestroyed()).subscribe({
