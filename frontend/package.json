@@ -73,14 +73,14 @@
     "jwt-decode": "4.0.0",
     "maplibre-gl": "6.18.0",
     "moment": "2.31",
-    "proj4": "2.22.0",
+    "proj4": "2.23.0",
     "rxjs": "7.8",
     "tslib": "2.9",
     "zone.js": "0.16.3"
   },
   "devDependencies": {
-    "@angular/build": "22.2.6",
-    "@angular/cli": "22.2.6",
+    "@angular/build": "22.2.7",
+    "@angular/cli": "22.2.7",
     "@angular/compiler-cli": "22.2.6",
     "@angular/localize": "22.2.6",
     "@cypress/schematic": "6.0.0",
@@ -97,13 +97,13 @@
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "jiti": "2.7.0",
-    "jsdom": "31.0.0",
+    "jsdom": "31.0.1",
     "lint-staged": "17.6.0",
     "ng-packagr": "22.2.6",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vitest": "5.1.0",
-    "vitest-mock-extended": "6.0.0"
+    "vitest-mock-extended": "6.0.1"
   }
 }
