@@ -1,9 +1,5 @@
 <div class="picker">
-  <atlas-label-field
-    [fieldExamples]="[]"
-    [required]="required()"
-    fieldLabel="SEPODI.SERVICE_POINTS.MEANS_OF_TRANSPORT"
-  />
+  <atlas-label-field [required]="required()" fieldLabel="SEPODI.SERVICE_POINTS.MEANS_OF_TRANSPORT" />
   <div class="means-of-transport-wrapper mt-2">
     @for (mean of means(); track mean) {
       <button class="border-0 p-0" [disabled]="field()().disabled()" (click)="onSelection(mean)" type="button">

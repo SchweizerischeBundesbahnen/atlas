@@ -4,7 +4,7 @@
       @for (filterConfig of row; track $index; let filterConfigIndex = $index) {
         @if (filterConfig | instanceOf: TableFilterChipClass; as chipSearch) {
           <div [class]="chipSearch.elementWidthCssClass" class="d-flex flex-column search-box">
-            <atlas-label-field [fieldLabel]="chipSearch.fieldLabel" [fieldExamples]="[]" />
+            <atlas-label-field [fieldLabel]="chipSearch.fieldLabel" />
             <div
               [ngClass]="chipSearch.disabled ? 'disabled' : ''"
               class="search-main-field mb-4"
@@ -35,7 +35,7 @@
         @if (filterConfig | instanceOf: TableFilterBooleanClass; as booleanFilter) {
           <div [class]="booleanFilter.elementWidthCssClass">
             <div class="slide-toggle-row-wrapper pb-3 mt-3">
-              <atlas-label-field [fieldLabel]="booleanFilter.fieldLabel" [fieldExamples]="[]" />
+              <atlas-label-field [fieldLabel]="booleanFilter.fieldLabel" />
               <atlas-slide-toggle
                 [toggle]="booleanFilter.getActiveSearch()"
                 (toggleChange)="booleanFilter.setActiveSearch($event); emitSearch()"
@@ -97,7 +97,7 @@
 
         @if (filterConfig | instanceOf: TableFilterDateSelectClass; as dateSelect) {
           <div [class]="dateSelect.elementWidthCssClass">
-            <atlas-label-field fieldLabel="COMMON.SEARCH.VALIDITY" [fieldExamples]="[]" />
+            <atlas-label-field fieldLabel="COMMON.SEARCH.VALIDITY" />
             <div class="search-date-field">
               <div class="container-date-field">
                 <input
@@ -125,7 +125,7 @@
 
         @if (filterConfig | instanceOf: TableFilterSingleSearchClass; as singleSearch) {
           <div [class]="singleSearch.elementWidthCssClass">
-            <atlas-label-field [fieldLabel]="singleSearch.label" [fieldExamples]="[]" />
+            <atlas-label-field [fieldLabel]="singleSearch.label" />
             <div [ngClass]="singleSearch.disabled ? 'disabled' : ''" class="single-search">
               <mat-chip-grid #singleSearchChipList [disabled]="singleSearch.disabled">
                 @if (singleSearch.getActiveSearch(); as activeSearch) {

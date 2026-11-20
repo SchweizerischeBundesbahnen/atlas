@@ -254,7 +254,7 @@
         </div>
 
         @if (tcRelations().length) {
-          <atlas-label-field fieldLabel="BODI.BUSINESS_ORGANISATION.TU_RELATION_TITLE" [fieldExamples]="[]" />
+          <atlas-label-field fieldLabel="BODI.BUSINESS_ORGANISATION.TU_RELATION_TITLE" />
           <atlas-table
             [tableData]="tcRelations()"
             [tableColumns]="tcRelationColumns"

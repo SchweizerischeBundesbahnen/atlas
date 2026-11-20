@@ -1,11 +1,6 @@
 <div class="atlas-select">
   @if (label()) {
-    <atlas-label-field
-      [fieldExamples]="[]"
-      [required]="required()"
-      fieldLabel="{{ label() }}"
-      infoIconTitle="{{ infoIconTitle() }}"
-    />
+    <atlas-label-field [required]="required()" fieldLabel="{{ label() }}" infoIconTitle="{{ infoIconTitle() }}" />
   }
 
   <mat-select

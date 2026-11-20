@@ -16,11 +16,10 @@ describe('AtlasLabelFieldComponent', () => {
 
     fixture = TestBed.createComponent(AtlasLabelFieldComponent);
     fixture.componentRef.setInput('fieldLabel', 'test label');
-    fixture.componentRef.setInput('fieldExamples', []);
     component = fixture.componentInstance;
   });
 
-  it('should render a label with no examples or optional info', () => {
+  it('should render a label when examples and optional info are omitted', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent.trim()).toBe('test label');

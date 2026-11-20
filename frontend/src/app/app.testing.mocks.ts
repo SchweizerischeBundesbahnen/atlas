@@ -207,7 +207,7 @@ export class MockAtlasLabelFieldComponent {
   readonly fieldLabel = input.required<string>();
   readonly infoIconTitle = input.required<string>();
   readonly infoIconLink = input.required<string>();
-  readonly fieldExamples = input.required<Array<FieldExample>>();
+  readonly fieldExamples = input<Array<FieldExample>>([]);
 }
 
 @Component({
