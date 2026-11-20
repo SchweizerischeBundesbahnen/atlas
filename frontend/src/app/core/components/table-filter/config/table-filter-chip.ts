@@ -14,11 +14,11 @@ export class TableFilterChip extends TableFilter<string[]> {
   }
 
   get activeSearch(): string[] {
-    return this.activeSearchState();
+    return [...this.activeSearchState()];
   }
 
   set activeSearch(activeSearch: string[]) {
-    this.activeSearchState.set(activeSearch);
+    this.activeSearchState.set([...activeSearch]);
   }
 
   getActiveSearch(): string[] {

@@ -248,6 +248,26 @@ describe('TableFilterComponent', () => {
     expect(component.searchEvent.emit).toHaveBeenCalledExactlyOnceWith();
   });
 
+  it('should not let callers mutate active search through returned arrays', () => {
+    const chipSelect = new TableFilterChip(0, 'col-6');
+    chipSelect.addSearchFromString('Bern');
+
+    chipSelect.activeSearch.push('Basel');
+    chipSelect.getActiveSearch().push('Zürich');
+
+    expect(chipSelect.getActiveSearch()).toEqual(['Bern']);
+  });
+
+  it('should copy active search arrays assigned by callers', () => {
+    const chipSelect = new TableFilterChip(0, 'col-6');
+    const activeSearch = ['Bern'];
+
+    chipSelect.activeSearch = activeSearch;
+    activeSearch.push('Basel');
+
+    expect(chipSelect.getActiveSearch()).toEqual(['Bern']);
+  });
+
   it('should set active search on bo-select change', () => {
     const searchSelect = new TableFilterSearchSelect(
       TableFilterSearchType.BUSINESS_ORGANISATION,
