@@ -8,7 +8,7 @@
  * ESLint only sees single files; this check also covers shared components that are pulled in
  * transitively (e.g. TTH -> table -> table-filter -> select).
  *
- * Usage: node scripts/check-zoneless.mjs
+ * Usage: node scripts/check-tth-zoneless.mjs
  */
 import fs from 'node:fs';
 import path from 'node:path';

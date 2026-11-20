@@ -14,7 +14,7 @@
     "test:atlas-frontend": "ng test atlas-frontend",
     "test-debug:atlas-frontend": "ng test atlas-frontend --watch=true",
     "lint": "ng lint && npm run check:zoneless",
-    "check:zoneless": "node scripts/check-zoneless.mjs",
+    "check:zoneless": "node scripts/check-tth-zoneless.mjs",
     "format": "prettier --write {src,cypress}/**/*.{ts,html}",
     "e2e": "ng e2e",
     "cypress:open": "cypress open",
