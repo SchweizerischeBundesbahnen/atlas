@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1668.0"
+version = "2.1669.0"
 
 dependencies {
     // Spring Boot Starters
