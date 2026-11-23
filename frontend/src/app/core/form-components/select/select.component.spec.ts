@@ -247,6 +247,7 @@ describe('SelectComponent', () => {
       const emitSpy = vi.spyOn(component.selectChanged, 'emit');
 
       openSelect();
+      fixture.detectChanges();
       const renderedOptions = getRenderedOptions();
       const pressKey = (key: string, keyCode: number) => {
         getSelect().panel.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
@@ -306,6 +307,7 @@ describe('SelectComponent', () => {
 
   it('should disable and re-enable the same standalone control', () => {
     controlInput.set(undefined);
+    controlNameInput.set(null);
     disabledInput.set(true);
     fixture.detectChanges();
 
@@ -449,6 +451,7 @@ describe('SelectComponent', () => {
           inputBinding(optionsInputName, optionsInput),
           inputBinding(disabledInputName, disabledInput),
           inputBinding(valueInputName, valueInput),
+          inputBinding('valueExtractor', valueExtractorInput),
         ],
       });
       component = fixture.componentInstance;

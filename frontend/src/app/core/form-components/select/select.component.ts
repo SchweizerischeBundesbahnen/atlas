@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatOptgroup, MatOption } from '@angular/material/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AtlasLabelFieldComponent } from '@atlas/form';
@@ -62,10 +62,7 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
 
   readonly selectAll = input('TTH.ALL_COUNTRIES');
 
-  /**
-   * Only applies to the internal dummy form (no formGroup given). With a formGroup, the caller controls the
-   * disabled state on its own controls.
-   */
+  /** Applies only when the select uses its internal standalone control. */
   readonly disabled = input(false);
 
   readonly multiple = input(false);
@@ -82,7 +79,9 @@ export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = stri
   readonly optionsGroup = input<SelectOptionGroup<TYPE, VALUE, GROUP_KEY>>();
   readonly value = input<SelectValue<VALUE>>();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   readonly matOptionPrefix = contentChild<TemplateRef<any>>('matOptionPrefix');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   readonly matOptionGroupPrefix = contentChild<TemplateRef<any>>('matOptionGroupPrefix');
 
   readonly selectChanged = output<{ value: VALUE[] }>();

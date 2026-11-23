@@ -100,10 +100,10 @@ describe('NewTimetableHearingYearDialogComponent', () => {
   });
 
   it('should convert the typed form dates when creating a hearing year', () => {
-    const timetableYear = newTimetableHearingYearDialogComponent.YEAR_OPTIONS[0];
+    const timetableYear = newTimetableHearingYearDialogComponent.YEAR_OPTIONS()[0];
     const hearingFrom = moment([timetableYear - 1, 4, 1]);
     const hearingTo = hearingFrom.clone().add(14, 'days');
-    newTimetableHearingYearDialogComponent.form.setValue({ timetableYear, hearingFrom, hearingTo });
+    newTimetableHearingYearDialogComponent.formModel.set({ timetableYear, validFrom: hearingFrom, validTo: hearingTo });
     const expectedYear: TimetableHearingYear = {
       timetableYear,
       hearingFrom: hearingFrom.toDate(),

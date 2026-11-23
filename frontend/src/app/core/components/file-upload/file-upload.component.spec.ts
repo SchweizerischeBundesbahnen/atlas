@@ -36,6 +36,7 @@ describe('FileUploadComponent', () => {
   let maxFileSize: WritableSignal<number>;
   let alreadySavedFileNames: WritableSignal<string[]>;
   let isDownloadButtonVisible: WritableSignal<boolean>;
+  let uploadedFiles: WritableSignal<File[]>;
 
   /** Renders the file list; under zoneless CD this is the only flush the tests rely on. */
   const settle = (): Promise<void> => fixture.whenStable();
@@ -53,6 +54,7 @@ describe('FileUploadComponent', () => {
     maxFileSize = signal(10);
     alreadySavedFileNames = signal<string[]>(['savedFile.pdf']);
     isDownloadButtonVisible = signal(false);
+    uploadedFiles = signal<File[]>([]);
 
     const acceptedFileTypeName: keyof FileUploadComponent = 'acceptedFileType';
     const maxFileCountName: keyof FileUploadComponent = 'maxFileCount';
@@ -60,6 +62,7 @@ describe('FileUploadComponent', () => {
     const alreadySavedFileNamesName: keyof FileUploadComponent = 'alreadySavedFileNames';
     const isDownloadButtonVisibleName: keyof FileUploadComponent = 'isDownloadButtonVisible';
     const acceptedFileExtensionName: keyof FileUploadComponent = 'acceptedFileExtension';
+    const uploadedFilesName: keyof FileUploadComponent = 'uploadedFiles';
 
     fixture = TestBed.createComponent(FileUploadComponent, {
       bindings: [
@@ -69,6 +72,7 @@ describe('FileUploadComponent', () => {
         inputBinding(alreadySavedFileNamesName, alreadySavedFileNames),
         inputBinding(isDownloadButtonVisibleName, isDownloadButtonVisible),
         inputBinding(acceptedFileExtensionName, () => '.pdf'),
+        inputBinding(uploadedFilesName, uploadedFiles),
       ],
     });
     component = fixture.componentInstance;
@@ -246,7 +250,7 @@ describe('FileUploadComponent', () => {
 
     it('should emit immutable file lists and accept a parent reset without emitting', async () => {
       const initialFiles = [new File(['a'], 'initial.pdf', { type: 'application/pdf' })];
-      fixture.componentRef.setInput('uploadedFiles', initialFiles);
+      uploadedFiles.set(initialFiles);
       maxFileCount.set(2);
       await settle();
       const filesChanged = vi.fn();
@@ -258,7 +262,8 @@ describe('FileUploadComponent', () => {
       expect(component.uploadedFiles().map((file) => file.name)).toEqual(['initial.pdf', 'new.pdf']);
       expect(filesChanged).toHaveBeenCalledExactlyOnceWith(component.uploadedFiles());
 
-      fixture.componentRef.setInput('uploadedFiles', []);
+      uploadedFiles.set([]);
+      await settle();
       expect(component.uploadedFiles()).toEqual([]);
       expect(filesChanged).toHaveBeenCalledTimes(1);
     });

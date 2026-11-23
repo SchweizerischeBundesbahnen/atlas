@@ -14,7 +14,7 @@ import { DialogService } from '../../../../../core/components/dialog/dialog.serv
 import { Cantons } from '../../../../../core/cantons/Cantons';
 import { Canton } from '../../../../../core/cantons/Canton';
 import { map } from 'rxjs/operators';
-import { identity, catchError, EMPTY, Observable, of } from 'rxjs';
+import { catchError, EMPTY, Observable, of } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
 import { TthUtils } from '../../../util/tth-utils';
 import { OpenStatementInMailService } from '../../open-statement-in-mail.service';
@@ -78,7 +78,6 @@ export class CantonStatementDetailComponent
   extends StatementDetailBaseComponent
   implements OnInit, DetailFormComponent
 {
-  protected readonly identity = identity;
   readonly YEAR_OPTIONS = signal<number[]>([]);
   readonly CANTON_OPTIONS = signal<Canton[]>([]);
   readonly STATUS_OPTIONS = Object.values(StatementStatus);
@@ -147,13 +146,15 @@ export class CantonStatementDetailComponent
         oldSwissCanton: this.statement()!.swissCanton,
       }),
     };
-    this.dialogService.openCustomDataWithConfirmationResult(dialogData, StatementDialogComponent).subscribe((confirmed) => {
-      if (confirmed) {
-        this.navigateToStatementDetail(dialogData.toApiModel());
-      } else {
-        this.statementForm.cantonTransferComment().value.set(this.statement()?.cantonTransferComment ?? '');
-      }
-    });
+    this.dialogService
+      .openCustomDataWithConfirmationResult(dialogData, StatementDialogComponent)
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.navigateToStatementDetail(dialogData.toApiModel());
+        } else {
+          this.statementForm.cantonTransferComment().value.set(this.statement()?.cantonTransferComment ?? '');
+        }
+      });
   }
 
   save() {

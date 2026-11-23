@@ -15,7 +15,6 @@ import { OverviewTabHeadingComponent } from '../overview-tab/overview-tab-headin
 import { AtlasSelectComponent } from '@atlas/form';
 import { form } from '@angular/forms/signals';
 import { TableService } from '../../../core/components/table/table.service';
-import { filter } from 'rxjs/operators';
 import { identity } from 'rxjs';
 
 @Component({
