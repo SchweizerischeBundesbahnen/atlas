@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { CompletePlatformFormGroup } from '../platform-form-group';
 import {
@@ -11,6 +11,7 @@ import { TextFieldComponent } from '../../../../../../../core/form-components/te
 import { SelectComponent } from '../../../../../../../core/form-components/select/select.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LevelAccessWheelchairAttributeType } from '../../../../../../../api/model/levelAccessWheelchairAttributeType';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-platform-complete-form',
@@ -20,7 +21,9 @@ import { LevelAccessWheelchairAttributeType } from '../../../../../../../api/mod
   imports: [CommentComponent, ReactiveFormsModule, TextFieldComponent, SelectComponent, TranslatePipe],
 })
 export class PlatformCompleteFormComponent {
-  @Input() form!: FormGroup<CompletePlatformFormGroup>;
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<CompletePlatformFormGroup>>();
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);

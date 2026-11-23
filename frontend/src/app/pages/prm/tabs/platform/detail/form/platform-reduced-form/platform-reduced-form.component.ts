@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ReducedPlatformFormGroup } from '../platform-form-group';
 import {
@@ -14,6 +14,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { AtlasInfoIconComponent } from '@atlas/form';
 import { AtlasFieldErrorComponent } from '../../../../../../../core/form-components/atlas-field-error/atlas-field-error.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-platform-reduced-form',
@@ -33,7 +34,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class PlatformReducedFormComponent implements OnInit {
-  @Input() form!: FormGroup<ReducedPlatformFormGroup>;
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<ReducedPlatformFormGroup>>();
   readonly meansOfTransport = input<MeanOfTransport[]>([]);
   readonly isNew = input(false);
 
@@ -42,13 +45,13 @@ export class PlatformReducedFormComponent implements OnInit {
   infoOpportunities = Object.values(InfoOpportunityAttributeType);
 
   ngOnInit(): void {
-    this.form.controls.infoOpportunities.valueChanges.subscribe((infoOpportunities) => {
+    this.form().controls.infoOpportunities.valueChanges.subscribe((infoOpportunities) => {
       if (infoOpportunities) {
         if (infoOpportunities.length == 0) {
-          this.form.controls.infoOpportunities.setValue([InfoOpportunityAttributeType.ToBeCompleted]);
+          this.form().controls.infoOpportunities.setValue([InfoOpportunityAttributeType.ToBeCompleted]);
         }
         if (infoOpportunities?.length > 1 && infoOpportunities?.includes(InfoOpportunityAttributeType.ToBeCompleted)) {
-          this.form.controls.infoOpportunities.setValue(
+          this.form().controls.infoOpportunities.setValue(
             infoOpportunities.filter((i) => i !== InfoOpportunityAttributeType.ToBeCompleted)
           );
         }

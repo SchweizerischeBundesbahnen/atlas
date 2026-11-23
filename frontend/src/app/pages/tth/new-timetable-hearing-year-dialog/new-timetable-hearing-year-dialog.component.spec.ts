@@ -14,9 +14,13 @@ import { DateRangeComponent } from '../../../core/form-components/date-range/dat
 import { AtlasDateIconComponent, AtlasInfoIconComponent, AtlasLabelFieldComponent } from '@atlas/form';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
+import { NotificationService } from '../../../core/notification/notification.service';
 
-const mockTimetableHearingYearsService: Mocked<Pick<TimetableHearingYearInternalService, 'getHearingYears'>> = {
+const mockTimetableHearingYearsService: Mocked<
+  Pick<TimetableHearingYearInternalService, 'getHearingYears' | 'createHearingYear'>
+> = {
   getHearingYears: vi.fn(),
+  createHearingYear: vi.fn(),
 };
 
 describe('NewTimetableHearingYearDialogComponent', () => {
@@ -74,7 +78,7 @@ describe('NewTimetableHearingYearDialogComponent', () => {
       ],
       providers: [
         { provide: MAT_DIALOG_DATA, useValue: { title: 'Title' } },
-        { provide: MatDialogRef, useValue: {} },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
         {
           provide: TimetableHearingYearInternalService,
           useValue: mockTimetableHearingYearsService,
@@ -107,6 +111,25 @@ describe('NewTimetableHearingYearDialogComponent', () => {
 
     const matDialogActions = fixture.debugElement.query(By.css('mat-dialog-actions'));
     expect(matDialogActions.nativeElement).toBeTruthy();
+  });
+
+  it('should convert the typed form dates when creating a hearing year', () => {
+    const timetableYear = newTimetableHearingYearDialogComponent.YEAR_OPTIONS[0];
+    const hearingFrom = moment([timetableYear - 1, 4, 1]);
+    const hearingTo = hearingFrom.clone().add(14, 'days');
+    newTimetableHearingYearDialogComponent.form.setValue({ timetableYear, hearingFrom, hearingTo });
+    const expectedYear: TimetableHearingYear = {
+      timetableYear,
+      hearingFrom: hearingFrom.toDate(),
+      hearingTo: hearingTo.toDate(),
+    };
+    mockTimetableHearingYearsService.createHearingYear.mockReturnValue(of(expectedYear));
+    vi.spyOn(TestBed.inject(NotificationService), 'success').mockImplementation(() => {});
+
+    newTimetableHearingYearDialogComponent.createNewTimetableHearingYear();
+
+    expect(mockTimetableHearingYearsService.createHearingYear).toHaveBeenCalledExactlyOnceWith(expectedYear);
+    expect(TestBed.inject(MatDialogRef).close).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('should get year options and default year selection', () => {

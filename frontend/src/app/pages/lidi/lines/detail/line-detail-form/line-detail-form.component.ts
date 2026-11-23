@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LineConcessionType, LineType, MeanOfTransport, OfferCategory } from '../../../../../api';
 import { SelectComponent, SelectOptionGroup } from '../../../../../core/form-components/select/select.component';
@@ -8,6 +8,8 @@ import { DateRangeComponent } from '../../../../../core/form-components/date-ran
 import { BusinessOrganisationSelectComponent } from '../../../../../core/form-components/bo-select/business-organisation-select.component';
 import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LineDetailFormGroup } from '../line-detail-form-group';
+import { identity } from 'rxjs';
 
 interface Category {
   value: OfferCategory;
@@ -35,12 +37,14 @@ interface OfferCategoryGroup {
   ],
 })
 export class LineDetailFormComponent {
-  readonly form = input.required<FormGroup>();
+  protected readonly identity = identity;
 
-  @Input() newRecord = false;
+  readonly form = input.required<FormGroup<LineDetailFormGroup>>();
+
+  readonly newRecord = input(false);
   readonly boSboidRestriction = input<string[]>([]);
 
-  @Input() isLineConcessionTypeRequired = true;
+  readonly isLineConcessionTypeRequired = input(true);
 
   TYPE_OPTIONS = Object.values(LineType);
   LINE_CONCESSION_TYPE_OPTIONS = Object.values(LineConcessionType);
@@ -115,7 +119,7 @@ export class LineDetailFormComponent {
     },
   ];
 
-  offerCategoryOptionGroup: SelectOptionGroup = {
+  offerCategoryOptionGroup: SelectOptionGroup<Category, OfferCategory, 'category'> = {
     options: this.OFFER_CATEGORY_GROUP,
     groupValueExtractorProperty: 'category',
     valueExtractor: (category: Category) => category.value,

@@ -1,23 +1,20 @@
-<div [formGroup]="formGroup" class="atlas-select">
-  @if (label) {
+<div class="atlas-select">
+  @if (label(); as label) {
     <atlas-label-field [required]="required()" fieldLabel="{{ label }}" infoIconTitle="{{ infoIconTitle() }}" />
   }
-  @if (additionalLabelspace) {
-    <atlas-spacer height="{{ additionalLabelspace + 'px' }}" />
+  @if (additionalLabelspace()) {
+    <atlas-spacer height="{{ additionalLabelspace() + 'px' }}" />
   }
 
   <mat-select
     class="atlas-select-dropdown"
     (selectionChange)="onMatSelectionChange($event)"
-    [formControlName]="controlName"
+    [formControl]="formControl()"
     [attr.data-cy]="dataCy()"
     placeholder="{{ placeHolderLabel() | translate }}"
     [multiple]="multiple()"
     [hideSingleSelectionIndicator]="true"
   >
-    @if (isOptional()) {
-      <mat-option>{{ '-' }}</mat-option>
-    }
     @if (isSelectAllEnabled()) {
       <mat-option
         #allSelected
@@ -29,28 +26,28 @@
       >
     }
     @for (option of options(); track option) {
-      <mat-option [value]="valueExtractor(option)" (click)="deselectAllCheckboxUnlessAllSelected()">
+      <mat-option [value]="valueExtractor()(option)" (onSelectionChange)="updateSelectAllCheckbox()">
         <ng-container *ngTemplateOutlet="matOptionPrefix; context: getAsObject(option)" />
-        @if (optionTranslateLabelPrefix) {
-          {{ optionTranslateLabelPrefix + displayExtractor(option) | translate }}
+        @if (optionTranslateLabelPrefix(); as optionTranslateLabelPrefix) {
+          {{ optionTranslateLabelPrefix + displayExtractor()(option) | translate }}
         } @else {
-          {{ displayExtractor(option) }}
+          {{ displayExtractor()(option) }}
         }
       </mat-option>
     }
 
-    @for (optionGroup of optionsGroup().options; track optionGroup) {
-      <mat-optgroup>
-        <ng-template *ngTemplateOutlet="matOptionGroupPrefix; context: getAsObject(optionGroup)" />
-        @for (list of optionGroup[optionsGroup().groupValueExtractorProperty]; track list) {
-          <mat-option [value]="optionsGroup().valueExtractor(list)">
-            {{ optionsGroup().valueExtractor(list) }}
-          </mat-option>
-        }
-      </mat-optgroup>
+    @if (optionsGroup(); as optionsGroup) {
+      @for (optionGroup of optionsGroup.options; track optionGroup) {
+        <mat-optgroup>
+          <ng-template *ngTemplateOutlet="matOptionGroupPrefix; context: getAsObject(optionGroup)" />
+          @for (list of optionGroup[optionsGroup.groupValueExtractorProperty]; track list) {
+            <mat-option [value]="optionsGroup.valueExtractor(list)">
+              {{ optionsGroup.valueExtractor(list) }}
+            </mat-option>
+          }
+        </mat-optgroup>
+      }
     }
   </mat-select>
-  @if (controlName) {
-    <atlas-field-error [control]="formGroup.get(controlName)" />
-  }
+  <atlas-field-error [control]="formControl()" />
 </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { CompleteReferencePointFormGroup } from '../reference-point-form-group';
 import { ReferencePointAttributeType } from '../../../../../../../api';
@@ -10,6 +10,7 @@ import { AtlasInfoIconComponent } from '@atlas/form';
 import { AtlasFieldErrorComponent } from '../../../../../../../core/form-components/atlas-field-error/atlas-field-error.component';
 import { CommentComponent } from '../../../../../../../core/form-components/comment/comment.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-reference-point-complete-form',
@@ -30,7 +31,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class ReferencePointCompleteFormComponent {
-  @Input() form!: FormGroup<CompleteReferencePointFormGroup>;
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<CompleteReferencePointFormGroup>>();
   readonly isNew = input(false);
 
   referencePointTypes = Object.values(ReferencePointAttributeType);

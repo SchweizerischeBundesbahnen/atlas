@@ -111,18 +111,16 @@ export class MockSelectComponent {
   readonly required = input(false);
   readonly multiple = input(false);
   readonly dataCy = input.required<string>();
-  readonly controlName = input<string | null>(null);
-  readonly formGroup = input.required<FormGroup>();
+  readonly control = input<FormControl>();
   readonly options = input([]);
   /* eslint-disable  @typescript-eslint/no-explicit-any */
-  readonly optionsGroup = input<any[] | undefined>([]);
+  readonly optionsGroup = input<any[] | undefined>();
   /* eslint-disable  @typescript-eslint/no-explicit-any */
   readonly value = input<any>();
   readonly valueExtractor = input<any>();
   readonly displayExtractor = input<any>();
   /* eslint-enable  @typescript-eslint/no-explicit-any */
   readonly disabled = input(false);
-  readonly isOptional = input(false);
   readonly selectChanged = output();
 }
 
@@ -209,7 +207,7 @@ export class MockAtlasLabelFieldComponent {
   readonly fieldLabel = input.required<string>();
   readonly infoIconTitle = input.required<string>();
   readonly infoIconLink = input.required<string>();
-  readonly fieldExamples = input.required<Array<FieldExample>>();
+  readonly fieldExamples = input<Array<FieldExample>>([]);
 }
 
 @Component({

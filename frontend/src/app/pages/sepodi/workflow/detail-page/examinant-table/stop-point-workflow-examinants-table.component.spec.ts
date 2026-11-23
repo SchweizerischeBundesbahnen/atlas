@@ -38,7 +38,7 @@ describe('StopPointWorkflowExaminantsTableComponent', () => {
     fixture = TestBed.createComponent(StopPointWorkflowExaminantsTableComponent);
     component = fixture.componentInstance;
 
-    component.form = StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(workflow);
+    fixture.componentRef.setInput('form', StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(workflow));
     component.examinants.push(StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup());
     fixture.detectChanges();
   });

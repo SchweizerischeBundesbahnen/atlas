@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, OnInit, inject, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DecisionOverrideFormGroup, DecisionOverrideFormGroupBuilder } from './decision-override-form-group';
@@ -40,9 +40,9 @@ export class DecisionOverrideComponent implements OnInit, OnChanges {
 
   protected readonly JudgementType = JudgementType;
 
-  @Input() workflowId!: number;
+  readonly workflowId = input.required<number>();
 
-  @Input() examinantId!: number;
+  readonly examinantId = input.required<number>();
   readonly existingDecision = input<ReadDecision>();
   readonly enabled = input(true);
 
@@ -75,12 +75,12 @@ export class DecisionOverrideComponent implements OnInit, OnChanges {
         overrideDecision.fotMotivation?.length === 0 ? undefined : overrideDecision.fotMotivation;
       this.formGroup.disable();
       this.stopPointWorkflowService
-        .overrideVoteWorkflow(this.workflowId, this.examinantId, overrideDecision)
+        .overrideVoteWorkflow(this.workflowId(), this.examinantId(), overrideDecision)
         .subscribe(() => {
           this.notificationService.success('WORKFLOW.NOTIFICATION.VOTE.SUCCESS');
           this.matDialogRef.close();
           this.router.navigateByUrl('/').then(() => {
-            this.router.navigate([Pages.SEPODI.path, Pages.WORKFLOWS.path, this.workflowId]).then(() => {});
+            this.router.navigate([Pages.SEPODI.path, Pages.WORKFLOWS.path, this.workflowId()]).then(() => {});
           });
         });
     }

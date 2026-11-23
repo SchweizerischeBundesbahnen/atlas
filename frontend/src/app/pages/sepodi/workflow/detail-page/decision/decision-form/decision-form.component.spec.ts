@@ -26,20 +26,20 @@ describe('DecisionFormComponent', () => {
 
     fixture = TestBed.createComponent(DecisionFormComponent);
     component = fixture.componentInstance;
-    component.form = DecisionFormGroupBuilder.buildFormGroup();
+    fixture.componentRef.setInput('form', DecisionFormGroupBuilder.buildFormGroup());
 
     fixture.detectChanges();
   });
 
   it('should return hasDecisionTypeVotedExpired', () => {
-    component.hasDecisionTypeVotedExpired = true;
-    component.hasOverride = false;
+    fixture.componentRef.setInput('hasDecisionTypeVotedExpired', true);
+    fixture.componentRef.setInput('hasOverride', false);
     expect(component.warningChipMessage).toBe('SEPODI.SERVICE_POINTS.WORKFLOW.VOTED_EXPIRATION');
   });
 
   it('should return hasOverride', () => {
-    component.hasDecisionTypeVotedExpired = false;
-    component.hasOverride = true;
+    fixture.componentRef.setInput('hasDecisionTypeVotedExpired', false);
+    fixture.componentRef.setInput('hasOverride', true);
     expect(component.warningChipMessage).toBe('SEPODI.SERVICE_POINTS.WORKFLOW.OVERRIDE_HAPPENED_INFO');
   });
 });

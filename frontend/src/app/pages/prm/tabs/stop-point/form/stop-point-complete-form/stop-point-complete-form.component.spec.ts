@@ -13,6 +13,7 @@ import { MeansOfTransportPickerComponent } from '../../../../../../core/form-com
 import { AtlasSpacerComponent } from '../../../../../../core/components/spacer/atlas-spacer.component';
 import { PrmVariantInfoService } from '../../prm-variant-info.service';
 import { MeanOfTransport } from '../../../../../../api';
+import { SelectComponent } from '../../../../../../core/form-components/select/select.component';
 
 describe('StopPointCompleteFormComponent', () => {
   let fixture: ComponentFixture<StopPointCompleteFormComponent>;
@@ -40,7 +41,7 @@ describe('StopPointCompleteFormComponent', () => {
     });
 
     fixture = TestBed.createComponent(StopPointCompleteFormComponent);
-    fixture.componentInstance.form = StopPointFormGroupBuilder.buildEmptyWithReducedValidationFormGroup();
+    fixture.componentRef.setInput('form', StopPointFormGroupBuilder.buildEmptyWithReducedValidationFormGroup());
     fixture.detectChanges();
   });
 
@@ -76,8 +77,8 @@ describe('StopPointCompleteFormComponent', () => {
     });
 
     it('should display atlasSelects', () => {
-      const atlasSelects = fixture.debugElement.queryAll(By.css('atlas-select'));
-      const atlasSelectsControlName: string[] = [
+      const atlasSelects = fixture.debugElement.queryAll(By.directive(SelectComponent));
+      const atlasSelectsControlName = [
         'visualInfo',
         'dynamicOpticSystem',
         'dynamicAudioSystem',
@@ -89,12 +90,14 @@ describe('StopPointCompleteFormComponent', () => {
         'assistanceAvailability',
         'alternativeTransport',
         'shuttleService',
-      ];
+      ] as const;
 
       expect(atlasSelects.length).toEqual(11);
-      expect(atlasSelects.map((value) => value.attributes['controlName'])).toEqual(
-        expect.arrayContaining(atlasSelectsControlName)
-      );
+      atlasSelects.forEach((select, index) => {
+        expect((select.componentInstance as SelectComponent<unknown>).control()).toBe(
+          fixture.componentInstance.form().controls[atlasSelectsControlName[index]]
+        );
+      });
     });
 
     it('should display atlas-text-fields', () => {

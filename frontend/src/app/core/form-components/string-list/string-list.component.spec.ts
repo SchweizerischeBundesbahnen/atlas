@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StringListComponent } from './string-list.component';
 import { inputBinding, signal } from '@angular/core';
 import { translateServiceProvider } from '../../../app.testing.mocks';
@@ -10,6 +10,7 @@ describe('StringListComponent', () => {
   let fixture: ComponentFixture<StringListComponent>;
   let formGroupInput: ReturnType<typeof signal<FormGroup | undefined>>;
   let controlNameInput: ReturnType<typeof signal<string | undefined>>;
+  let itemValidatorInput: ReturnType<typeof signal<ValidatorFn[]>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,10 +24,12 @@ describe('StringListComponent', () => {
     const controlNameInputName: keyof StringListComponent = 'controlName';
     formGroupInput = signal(undefined);
     controlNameInput = signal(undefined);
+    itemValidatorInput = signal<ValidatorFn[]>([]);
     fixture = TestBed.createComponent(StringListComponent, {
       bindings: [
         inputBinding(formGroupInputName, formGroupInput),
         inputBinding(controlNameInputName, controlNameInput),
+        inputBinding('itemValidator', itemValidatorInput),
         inputBinding(fieldLabelInputName, () => 'test label'),
         inputBinding(requiredInputName, () => false),
         inputBinding(placeHolderTextInputName, () => 'test placeholder text'),
@@ -132,5 +135,23 @@ describe('StringListComponent', () => {
     component.removeItem(0);
     expect(component.formGroup()?.get(component.controlName()!)?.value).toEqual([]);
     expect(component.formGroup()?.dirty).toBe(true);
+  });
+
+  it('should apply initial and replacement item validators', () => {
+    const form = new FormGroup({ emails: new FormControl<string[]>([]) });
+    formGroupInput.set(form);
+    controlNameInput.set('emails');
+    itemValidatorInput.set([Validators.email]);
+    fixture.detectChanges();
+
+    component.strListFormGroup.controls.input.setValue('not-an-email');
+    component.addItem();
+    expect(form.controls.emails.value).toEqual([]);
+
+    itemValidatorInput.set([]);
+    fixture.detectChanges();
+    component.strListFormGroup.controls.input.setValue('not-an-email');
+    component.addItem();
+    expect(form.controls.emails.value).toEqual(['not-an-email']);
   });
 });

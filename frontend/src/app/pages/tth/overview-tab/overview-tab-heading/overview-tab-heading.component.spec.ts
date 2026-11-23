@@ -7,7 +7,6 @@ import moment from 'moment';
 import { DisplayDatePipe } from '../../../../core/pipe/display-date.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OverviewToTabShareDataService } from '../service/overview-to-tab-share-data.service';
-import { inputBinding } from '@angular/core';
 
 describe('TimetableHearingOverviewTabHeadingComponent', () => {
   let component: OverviewTabHeadingComponent;
@@ -20,23 +19,17 @@ describe('TimetableHearingOverviewTabHeadingComponent', () => {
       providers: [{ provide: TranslatePipe }, OverviewToTabShareDataService],
     });
 
-    const isPlannedTimetableHearingYearFoundInputName: keyof OverviewTabHeadingComponent =
-      'isPlannedTimetableHearingYearFound';
-    const isTimetableHearingYearFoundInputName: keyof OverviewTabHeadingComponent = 'isTimetableHearingYearFound';
-    fixture = TestBed.createComponent(OverviewTabHeadingComponent, {
-      bindings: [
-        inputBinding(isPlannedTimetableHearingYearFoundInputName, () => false),
-        inputBinding(isTimetableHearingYearFoundInputName, () => false),
-      ],
-    });
+    fixture = TestBed.createComponent(OverviewTabHeadingComponent);
+    fixture.componentRef.setInput('isPlannedTimetableHearingYearFound', false);
+    fixture.componentRef.setInput('isTimetableHearingYearFound', false);
     component = fixture.componentInstance;
-    fixture.componentInstance.cantonShort = 'BE';
-    fixture.componentInstance.hearingStatus = HearingStatus.Active;
-    fixture.componentInstance.foundTimetableHearingYear = {
+    fixture.componentRef.setInput('cantonShort', 'BE');
+    fixture.componentRef.setInput('hearingStatus', HearingStatus.Active);
+    fixture.componentRef.setInput('foundTimetableHearingYear', {
       timetableYear: 2000,
       hearingFrom: moment().toDate(),
       hearingTo: moment().toDate(),
-    };
+    });
     service = TestBed.inject(OverviewToTabShareDataService);
 
     fixture.detectChanges();

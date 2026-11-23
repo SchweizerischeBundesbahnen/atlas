@@ -1,8 +1,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="vehicleAccess"
+      [valueExtractor]="identity"
+      [control]="form().controls.vehicleAccess"
       dataCy="vehicleAccess"
       label="PRM.PLATFORMS.REDUCED.VEHICLE_ACCESS"
       infoIconTitle="PRM.PLATFORMS.REDUCED.VEHICLE_ACCESS_INFO"
@@ -12,8 +12,8 @@
       class="mb-3"
     />
     <atlas-select
-      [formGroup]="form"
-      controlName="shuttle"
+      [valueExtractor]="identity"
+      [control]="form().controls.shuttle"
       dataCy="shuttle"
       label="PRM.PLATFORMS.SHUTTLE"
       infoIconTitle="PRM.PLATFORMS.SHUTTLE_INFO"
@@ -25,7 +25,7 @@
 
   <div class="d-flex flex-column col-6">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.PLATFORMS.REDUCED.ADDITIONAL_INFORMATION"
       controlName="additionalInformation"
       maxChars="2000"
@@ -37,8 +37,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="tactileSystem"
+      [valueExtractor]="identity"
+      [control]="form().controls.tactileSystem"
       dataCy="tactileSystem"
       label="PRM.PLATFORMS.REDUCED.TACTILE_SYSTEM"
       infoIconTitle="PRM.PLATFORMS.REDUCED.TACTILE_SYSTEM_INFO"
@@ -51,8 +51,8 @@
   <div class="d-flex flex-column col-6 pe-3">
     @if (meansOfTransport().includes(MeanOfTransport.Tram) || meansOfTransport().includes(MeanOfTransport.Bus)) {
       <atlas-select
-        [formGroup]="form"
-        controlName="attentionField"
+        [valueExtractor]="identity"
+        [control]="form().controls.attentionField"
         dataCy="attentionField"
         label="PRM.PLATFORMS.REDUCED.ATTENTION_FIELD"
         infoIconTitle="PRM.PLATFORMS.REDUCED.ATTENTION_FIELD_INFO"
@@ -76,25 +76,25 @@
           arg: { key: 'amount', value: '3' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="inclinationLongitudinal"
       fieldLabel="PRM.PLATFORMS.REDUCED.INCLINATION_LONG"
     />
   </div>
-  <div class="d-flex flex-column col-6 pt-5" [formGroup]="form">
+  <div class="d-flex flex-column col-6 pt-5" [formGroup]="form()">
     <mat-checkbox formControlName="partialElevation" data-cy="partialElevation">
       {{ 'PRM.PLATFORMS.REDUCED.PARTIAL_ELEVATION' | translate }}
       <atlas-info-icon infoTitle="{{ 'PRM.PLATFORMS.REDUCED.PARTIAL_ELEVATION_INFO' | translate }}" />
     </mat-checkbox>
-    <atlas-field-error [control]="form.get('partialElevation')" />
+    <atlas-field-error [control]="form().get('partialElevation')" />
   </div>
 </div>
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-12">
     <atlas-select
-      [formGroup]="form"
+      [valueExtractor]="identity"
+      [control]="form().controls.infoOpportunities"
       [multiple]="true"
-      controlName="infoOpportunities"
       dataCy="infoOpportunities"
       label="PRM.PLATFORMS.REDUCED.INFO_OPPORTUNITIES"
       infoIconTitle="PRM.PLATFORMS.REDUCED.INFO_OPPORTUNITIES_INFO"
@@ -115,7 +115,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-4 pe-3">
     <atlas-text-field
-      [formGroup]="form"
+      [formGroup]="form()"
       [fieldExamples]="[
         { label: 'FORM.FOR_EXAMPLE', translate: true },
         { label: '12.123 |', translate: false },
@@ -131,7 +131,7 @@
   </div>
   <div class="d-flex flex-column col-4 pe-3">
     <atlas-text-field
-      [formGroup]="form"
+      [formGroup]="form()"
       [fieldExamples]="[
         { label: 'FORM.FOR_EXAMPLE', translate: true },
         { label: '12.123 |', translate: false },
@@ -147,7 +147,7 @@
   </div>
   <div class="d-flex flex-column col-4">
     <atlas-text-field
-      [formGroup]="form"
+      [formGroup]="form()"
       [fieldExamples]="[
         { label: 'FORM.FOR_EXAMPLE', translate: true },
         { label: '12.123 |', translate: false },

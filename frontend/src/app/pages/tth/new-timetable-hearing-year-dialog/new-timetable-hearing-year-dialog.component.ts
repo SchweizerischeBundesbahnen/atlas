@@ -11,7 +11,7 @@ import { NewTimetableHearingYearFormGroup } from './model/new-timetable-hearing-
 import { NotificationService } from '../../../core/notification/notification.service';
 import { DialogService } from '../../../core/components/dialog/dialog.service';
 import { Moment } from 'moment';
-import { Subject } from 'rxjs';
+import { identity, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { NewHearingYearValidator } from './new-hearing-year-validator';
 import { TthUtils } from '../util/tth-utils';
@@ -37,7 +37,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class NewTimetableHearingYearDialogComponent implements OnInit {
-  form: FormGroup = new FormGroup<NewTimetableHearingYearFormGroup>(
+  protected readonly identity = identity;
+
+  form = new FormGroup<NewTimetableHearingYearFormGroup>(
     {
       timetableYear: new FormControl(2000, [
         Validators.required,
@@ -90,7 +92,12 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
     this.saveEnabled = false;
     ValidationService.validateForm(this.form);
     if (this.form.valid) {
-      const timetableHearingYear = this.form.value as TimetableHearingYear;
+      const { timetableYear, hearingFrom, hearingTo } = this.form.value;
+      const timetableHearingYear: TimetableHearingYear = {
+        timetableYear: timetableYear!,
+        hearingFrom: hearingFrom!.toDate(),
+        hearingTo: hearingTo!.toDate(),
+      };
       this.timetableHearingYearsService
         .createHearingYear(timetableHearingYear)
         .pipe(takeUntil(this.ngUnsubscribe))

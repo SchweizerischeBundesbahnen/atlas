@@ -10,11 +10,10 @@
       <atlas-select
         [additionalLabelspace]="0"
         [displayExtractor]="extractShort"
-        [formGroup]="formGroup"
+        [control]="formGroup.controls.swissCanton"
         [options]="CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS"
         [required]="true"
         [valueExtractor]="extractEnumCanton"
-        controlName="swissCanton"
         dataCy="swissCanton"
         label="TTH.SELECT_CANTON"
         optionTranslateLabelPrefix="TTH.CANTON."

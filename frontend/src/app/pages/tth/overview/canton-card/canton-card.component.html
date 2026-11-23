@@ -1,9 +1,9 @@
 <div class="d-flex flex-column justify-content-between card-content-box card">
   <div class="d-flex flex-row">
     <div class="canton-content-text">
-      <span class="font-bold-xl pb-4">{{ 'TTH.CANTON.' + canton.short | translate }}</span>
+      <span class="font-bold-xl pb-4">{{ 'TTH.CANTON.' + canton().short | translate }}</span>
       <div class="font-bold-base canton-text">
-        {{ 'TTH.OPEN' | translate: { canton: canton.short } }}
+        {{ 'TTH.OPEN' | translate: { canton: canton().short } }}
         <i class="bi bi-arrow-right-short fs-3"></i>
       </div>
     </div>
@@ -11,7 +11,7 @@
       <img
         alt="Canton Logo"
         class="flag"
-        ngSrc="assets/images/cantons/{{ canton.short }}.svg"
+        ngSrc="assets/images/cantons/{{ canton().short }}.svg"
         width="100"
         height="121"
       />

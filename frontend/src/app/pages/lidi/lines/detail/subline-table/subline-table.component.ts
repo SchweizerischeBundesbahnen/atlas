@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit } from '@angular/core';
 import { TableColumn } from '../../../../../core/components/table/table-column';
 import { ElementType, Line } from '../../../../../api';
 import { TableFilter } from '../../../../../core/components/table-filter/config/table-filter';
@@ -19,7 +19,7 @@ import { LineInternalService } from '../../../../../api/service/lidi/line-intern
 export class SublineTableComponent implements OnInit, OnDestroy {
   readonly mainLineSlnid = input.required<string>();
 
-  @Input() eventSubject!: Observable<boolean>;
+  readonly eventSubject = input.required<Observable<boolean>>();
 
   private readonly onDestroy$ = new Subject<boolean>();
 
@@ -50,11 +50,13 @@ export class SublineTableComponent implements OnInit, OnDestroy {
   }
 
   subscribeToParent(): void {
-    this.eventSubject.pipe(takeUntil(this.onDestroy$)).subscribe((refreshTable: boolean) => {
-      if (refreshTable) {
-        this.getOverview();
-      }
-    });
+    this.eventSubject()
+      .pipe(takeUntil(this.onDestroy$))
+      .subscribe((refreshTable: boolean) => {
+        if (refreshTable) {
+          this.getOverview();
+        }
+      });
   }
 
   rowClicked(subline: Line) {

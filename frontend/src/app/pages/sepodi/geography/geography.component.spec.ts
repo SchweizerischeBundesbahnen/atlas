@@ -64,12 +64,15 @@ describe('GeographyComponent', () => {
 
     fixture = TestBed.createComponent(GeographyComponent);
     component = fixture.componentInstance;
-    component.form = new FormGroup<GeographyFormGroup>({
-      east: new FormControl(45),
-      north: new FormControl(7),
-      height: new FormControl(5, { nonNullable: true }),
-      spatialReference: new FormControl(SpatialReference.Lv95),
-    });
+    fixture.componentRef.setInput(
+      'form',
+      new FormGroup<GeographyFormGroup>({
+        east: new FormControl(45),
+        north: new FormControl(7),
+        height: new FormControl(5, { nonNullable: true }),
+        spatialReference: new FormControl(SpatialReference.Lv95),
+      })
+    );
     fixture.detectChanges();
   });
 
@@ -122,6 +125,47 @@ describe('GeographyComponent', () => {
     expect(component.setHeightFromGeoData).toHaveBeenCalled();
   });
 
+  it('should observe only the current form and cancel pending changes when it is removed', () => {
+    vi.useFakeTimers();
+    try {
+      const previousForm = component.form()!;
+      const replacement = new FormGroup<GeographyFormGroup>({
+        east: new FormControl(50),
+        north: new FormControl(10),
+        height: new FormControl(5, { nonNullable: true }),
+        spatialReference: new FormControl(SpatialReference.Wgs84),
+      });
+      vi.spyOn(component, 'onChangeCoordinatesManually').mockImplementation(() => {});
+      const coordinatesChanged = vi.fn();
+      component.coordinatesChanged.subscribe(coordinatesChanged);
+      fixture.componentRef.setInput('form', replacement);
+      fixture.detectChanges();
+
+      previousForm.markAsDirty();
+      previousForm.controls.east.setValue(60);
+      vi.advanceTimersByTime(500);
+      expect(coordinatesChanged).not.toHaveBeenCalled();
+
+      replacement.markAsDirty();
+      replacement.controls.east.setValue(70);
+      vi.advanceTimersByTime(500);
+      expect(coordinatesChanged).toHaveBeenCalledExactlyOnceWith({
+        east: 70,
+        north: 10,
+        spatialReference: SpatialReference.Wgs84,
+      });
+
+      replacement.controls.east.setValue(80);
+      fixture.componentRef.setInput('form', undefined);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(500);
+      expect(coordinatesChanged).toHaveBeenCalledTimes(1);
+      expect(component.geographyActive).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe('map interaction mode', () => {
     it('should enter coordinate selection mode as soon as a slowly initializing map reports readiness', () => {
       component.geographyActive = true;
@@ -140,6 +184,18 @@ describe('GeographyComponent', () => {
       fixture.componentRef.setInput('editMode', true);
       fixture.detectChanges();
       fixture.componentRef.setInput('editMode', false);
+      fixture.detectChanges();
+
+      mapServiceSpy.mapInitialized.next(true);
+
+      expect(mapServiceSpy.enterCoordinateSelectionMode).not.toHaveBeenCalled();
+      expect(mapServiceSpy.exitCoordinateSelectionMode).toHaveBeenCalledOnce();
+    });
+
+    it('should cancel pending coordinate selection when the form is removed', () => {
+      fixture.componentRef.setInput('editMode', true);
+      fixture.detectChanges();
+      fixture.componentRef.setInput('form', undefined);
       fixture.detectChanges();
 
       mapServiceSpy.mapInitialized.next(true);

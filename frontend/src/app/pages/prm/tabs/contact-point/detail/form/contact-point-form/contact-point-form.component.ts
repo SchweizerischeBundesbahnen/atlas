@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ContactPointFormGroup } from '../contact-point-form-group';
 import { ContactPointType, StandardAttributeType } from '../../../../../../../api';
@@ -7,6 +7,7 @@ import { TextFieldComponent } from '../../../../../../../core/form-components/te
 import { DateRangeComponent } from '../../../../../../../core/form-components/date-range/date-range.component';
 import { CommentComponent } from '../../../../../../../core/form-components/comment/comment.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-contact-point-form',
@@ -23,7 +24,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   ],
 })
 export class ContactPointFormComponent {
-  @Input() form!: FormGroup<ContactPointFormGroup>;
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<ContactPointFormGroup>>();
   readonly isNew = input(false);
 
   standardAttributeType = Object.values(StandardAttributeType);

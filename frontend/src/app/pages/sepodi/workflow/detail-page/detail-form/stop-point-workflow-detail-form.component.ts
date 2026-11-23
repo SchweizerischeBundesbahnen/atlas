@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import {
   SPECIAL_DECISION_TYPES,
@@ -6,7 +6,6 @@ import {
   StopPointWorkflowDetailFormGroupBuilder,
 } from './stop-point-workflow-detail-form-group';
 import { Router } from '@angular/router';
-import { SloidHelper } from '../../../../../core/util/sloidHelper';
 import { LinkComponent } from '../../../../../core/form-components/link/link.component';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
@@ -25,14 +24,7 @@ import {
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { AtlasCharsetsValidator } from '../../../../../core/validation/charsets/atlas-charsets-validator';
 import { AtlasFieldLengthValidator } from '../../../../../core/validation/field-lengths/atlas-field-length-validator';
-import {
-  Country,
-  ReadServicePointVersion,
-  ReadStopPointWorkflow,
-  Status,
-  StopPointPerson,
-  WorkflowStatus,
-} from '../../../../../api';
+import { ReadServicePointVersion, ReadStopPointWorkflow, StopPointPerson, WorkflowStatus } from '../../../../../api';
 import { Pages } from '../../../../pages';
 
 @Component({
@@ -63,62 +55,46 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   readonly WorkflowStatus = WorkflowStatus;
   readonly emailValidator = [AtlasCharsetsValidator.email, AtlasFieldLengthValidator.length_100];
 
-  @Input() stopPoint!: ReadServicePointVersion;
+  readonly stopPoint = input.required<ReadServicePointVersion>();
 
-  @Input() oldDesignation?: string;
+  readonly oldDesignation = input<string>();
 
-  @Input() form!: FormGroup<StopPointWorkflowDetailFormGroup>;
+  readonly form = input.required<FormGroup<StopPointWorkflowDetailFormGroup>>();
 
-  @Input() currentWorkflow?: ReadStopPointWorkflow;
+  readonly currentWorkflow = input<ReadStopPointWorkflow>();
 
   specialDecision?: StopPointPerson;
 
   ngOnInit() {
-    if (!this.stopPoint && this.currentWorkflow) {
-      this.stopPoint = {
-        sloid: this.currentWorkflow.sloid,
-        businessOrganisation: this.currentWorkflow.sboid!,
-        validFrom: this.currentWorkflow.versionValidFrom!,
-        validTo: this.currentWorkflow.versionValidTo!,
-        designationOfficial: this.currentWorkflow.designationOfficial!,
-        country: Country.Switzerland,
-        status: Status.InReview,
-        number: {
-          number: SloidHelper.servicePointSloidToNumber(this.currentWorkflow.sloid),
-          checkDigit: 1,
-          numberShort: 1,
-          uicCountryCode: 85,
-        },
-      };
-    }
-
-    if (!this.currentWorkflow) {
-      this.stopPointWorkflowService.getExaminants(this.stopPoint.id!).subscribe({
+    const currentWorkflow = this.currentWorkflow();
+    if (!currentWorkflow) {
+      this.stopPointWorkflowService.getExaminants(this.stopPoint().id!).subscribe({
         next: (defaultExaminants: StopPointPerson[]) => {
           defaultExaminants.forEach((examinant) => {
-            this.form.controls.examinants.push(
+            this.form().controls.examinants.push(
               StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup(examinant)
             );
           });
-          this.form.controls.examinants.push(StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup());
+          this.form().controls.examinants.push(StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup());
         },
         error: (error) => {
           console.error('Error occurred while fetching examinants:', error);
-          this.form.disable();
+          this.form().disable();
         },
       });
     }
 
-    if (this.currentWorkflow) {
-      this.specialDecision = this.currentWorkflow!.examinants?.find((examinant) =>
+    if (currentWorkflow) {
+      this.specialDecision = currentWorkflow.examinants?.find((examinant) =>
         SPECIAL_DECISION_TYPES.includes(examinant.decisionType!)
       );
     }
   }
 
   goToSwissTopo() {
-    const n = this.stopPoint.servicePointGeolocation!.lv95.north;
-    const e = this.stopPoint.servicePointGeolocation!.lv95.east;
+    const stopPoint = this.stopPoint();
+    const n = stopPoint.servicePointGeolocation!.lv95.north;
+    const e = stopPoint.servicePointGeolocation!.lv95.east;
     window.open(
       `https://map.geo.admin.ch/?lang=de&topic=ech&bgLayer=ch.swisstopo.pixelkarte-farbe&layers=ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill,ch.swisstopo-vd.ortschaftenverzeichnis_plz,ch.swisstopo.amtliches-strassenverzeichnis,ch.bav.haltestellen-oev&layers_opacity=1,0.75,0.85,1&layers_timestamp=2024,,,&E=${e}&N=${n}&zoom=10&layers_visibility=false,true,false,true&crosshair=marker&E=${e}&N=${n}`,
       '_blank'
@@ -126,10 +102,11 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
   }
 
   goToAtlasStopPoint() {
+    const stopPoint = this.stopPoint();
     const url = this.router.serializeUrl(
-      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, this.stopPoint?.number.number], {
+      this.router.createUrlTree([Pages.SEPODI.path, Pages.SERVICE_POINTS.path, stopPoint.number.number], {
         queryParams: {
-          id: this.stopPoint?.id,
+          id: stopPoint.id,
         },
       })
     );
@@ -147,9 +124,9 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
       message: '',
       cancelText: 'DIALOG.CANCEL',
       confirmText: 'WORKFLOW.BUTTON.SEND',
-      workflowId: this.currentWorkflow!.id!,
-      workflowStatus: this.currentWorkflow!.status!,
-      examinant: this.form.controls.examinants.at(index),
+      workflowId: this.currentWorkflow()!.id!,
+      workflowStatus: this.currentWorkflow()!.status!,
+      examinant: this.form().controls.examinants.at(index),
     } satisfies DecisionDetailDialogData);
   }
 
@@ -159,8 +136,8 @@ export class StopPointWorkflowDetailFormComponent implements OnInit {
       message: '',
       cancelText: 'DIALOG.CANCEL',
       confirmText: 'WORKFLOW.BUTTON.SEND',
-      workflowId: this.currentWorkflow!.id!,
-      workflowStatus: this.currentWorkflow!.status!,
+      workflowId: this.currentWorkflow()!.id!,
+      workflowStatus: this.currentWorkflow()!.status!,
       examinant: StopPointWorkflowDetailFormGroupBuilder.buildExaminantFormGroup(this.specialDecision),
     } satisfies DecisionDetailDialogData);
   }

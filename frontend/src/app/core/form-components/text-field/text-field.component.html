@@ -1,4 +1,4 @@
-@if (fieldLabel) {
+@if (fieldLabel(); as fieldLabel) {
   <atlas-label-field
     [fieldExamples]="fieldExamples()"
     [required]="required()"

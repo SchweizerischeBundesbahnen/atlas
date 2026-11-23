@@ -22,6 +22,7 @@ import { MatDatepicker, MatDatepickerInput } from '@angular/material/datepicker'
 import { AtlasFieldErrorComponent } from '../../form-components/atlas-field-error/atlas-field-error.component';
 import { InstanceOfPipe } from './instance-of.pipe';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-table-filter',
@@ -50,6 +51,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class TableFilterComponent<TFilterConfig> {
+  protected readonly identity = identity;
+
   readonly filterConfigurations = input<TableFilter<TFilterConfig>[][]>([]);
   readonly searchEvent = output<void>();
 

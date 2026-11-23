@@ -32,23 +32,23 @@ describe('FileUploadComponent', () => {
     fixture = TestBed.createComponent(FileUploadComponent);
     component = fixture.componentInstance;
 
-    component.acceptedFileExtension = '.pdf';
-    component.acceptedFileType = ['application/pdf'];
-    component.maxFileCount = 1;
-    component.maxFileSize = 10;
-    component.alreadySavedFileNames = ['savedFile.pdf'];
+    fixture.componentRef.setInput('acceptedFileExtension', '.pdf');
+    fixture.componentRef.setInput('acceptedFileType', ['application/pdf']);
+    fixture.componentRef.setInput('maxFileCount', 1);
+    fixture.componentRef.setInput('maxFileSize', 10);
+    fixture.componentRef.setInput('alreadySavedFileNames', ['savedFile.pdf']);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(component.errorFiles.length).toBe(0);
-    expect(component.uploadedFiles.length).toBe(0);
+    expect(component.uploadedFiles().length).toBe(0);
   });
 
   it('should add file validating type', () => {
     component.addFileListToFile(getMockFileList('test.csv', { type: 'application/csv' }, ''));
 
-    expect(component.uploadedFiles.length).toBe(0);
+    expect(component.uploadedFiles().length).toBe(0);
 
     expect(component.errorFiles.length).toBe(1);
     expect(component.errorFiles[0].errorMessage).toBe('COMMON.FILEUPLOAD.ERROR.TYPE');
@@ -57,7 +57,7 @@ describe('FileUploadComponent', () => {
   it('should add file validating size', () => {
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'asdfghjklertzui'));
 
-    expect(component.uploadedFiles.length).toBe(0);
+    expect(component.uploadedFiles().length).toBe(0);
 
     expect(component.errorFiles.length).toBe(1);
     expect(component.errorFiles[0].errorMessage).toBe('COMMON.FILEUPLOAD.ERROR.FILE_SIZE');
@@ -66,18 +66,18 @@ describe('FileUploadComponent', () => {
   it('should add file validating file count', () => {
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 2));
 
-    expect(component.uploadedFiles.length).toBe(1);
+    expect(component.uploadedFiles().length).toBe(1);
 
     expect(component.errorFiles.length).toBe(1);
     expect(component.errorFiles[0].errorMessage).toBe('COMMON.FILEUPLOAD.ERROR.FILE_COUNT');
   });
 
   it('should add file validating file duplication upload', () => {
-    component.maxFileCount = 2;
+    fixture.componentRef.setInput('maxFileCount', 2);
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 1));
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 1));
 
-    expect(component.uploadedFiles.length).toBe(1);
+    expect(component.uploadedFiles().length).toBe(1);
 
     expect(component.errorFiles.length).toBe(1);
     expect(component.errorFiles[0].errorMessage).toBe('COMMON.FILEUPLOAD.ERROR.ALREADY_ADDED');
@@ -86,34 +86,54 @@ describe('FileUploadComponent', () => {
   it('should add file validating file duplication already saved', () => {
     component.addFileListToFile(getMockFileList('savedFile.pdf', { type: 'application/pdf' }, 'as', 1));
 
-    expect(component.uploadedFiles.length).toBe(0);
+    expect(component.uploadedFiles().length).toBe(0);
 
     expect(component.errorFiles.length).toBe(1);
     expect(component.errorFiles[0].errorMessage).toBe('COMMON.FILEUPLOAD.ERROR.ALREADY_SAVED');
   });
 
   it('should add file successfully and delete it', () => {
-    vi.spyOn(component.uploadedFilesChange, 'emit').mockImplementation(() => {});
+    const filesChanged = vi.fn();
+    component.uploadedFiles.subscribe(filesChanged);
 
     component.addFileListToFile(getMockFileList('test.pdf', { type: 'application/pdf' }, 'as', 1));
-    expect(component.uploadedFiles.length).toBe(1);
+    expect(component.uploadedFiles().length).toBe(1);
     expect(component.errorFiles.length).toBe(0);
-    expect(component.uploadedFilesChange.emit).toHaveBeenCalled();
+    expect(filesChanged).toHaveBeenCalledExactlyOnceWith(component.uploadedFiles());
 
     component.fileDeleted({ name: 'test.pdf' });
-    expect(component.uploadedFiles.length).toBe(0);
-    expect(component.uploadedFilesChange.emit).toHaveBeenCalled();
+    expect(component.uploadedFiles().length).toBe(0);
+    expect(filesChanged).toHaveBeenLastCalledWith([]);
+    expect(filesChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it('should emit immutable file lists and accept a parent reset without emitting', () => {
+    const initialFiles = [new File(['a'], 'initial.pdf', { type: 'application/pdf' })];
+    fixture.componentRef.setInput('uploadedFiles', initialFiles);
+    fixture.componentRef.setInput('maxFileCount', 2);
+    const filesChanged = vi.fn();
+    component.uploadedFiles.subscribe(filesChanged);
+
+    component.addFileListToFile(getMockFileList('new.pdf', { type: 'application/pdf' }, 'b'));
+
+    expect(initialFiles).toHaveLength(1);
+    expect(component.uploadedFiles().map((file) => file.name)).toEqual(['initial.pdf', 'new.pdf']);
+    expect(filesChanged).toHaveBeenCalledExactlyOnceWith(component.uploadedFiles());
+
+    fixture.componentRef.setInput('uploadedFiles', []);
+    expect(component.uploadedFiles()).toEqual([]);
+    expect(filesChanged).toHaveBeenCalledTimes(1);
   });
 
   it('should display the download button when isDownloadButtonVisible is true', () => {
-    component.isDownloadButtonVisible = true;
+    fixture.componentRef.setInput('isDownloadButtonVisible', true);
     fixture.detectChanges();
     const downloadButton = fixture.nativeElement.querySelector('[buttonDataCy="download-csv"]');
     expect(downloadButton).toBeTruthy();
   });
 
   it('should not display the download button when isDownloadButtonVisible is false', () => {
-    component.isDownloadButtonVisible = false;
+    fixture.componentRef.setInput('isDownloadButtonVisible', false);
     fixture.detectChanges();
     const downloadButton = fixture.nativeElement.querySelector('[buttonDataCy="download-csv"]');
     expect(downloadButton).toBeNull();

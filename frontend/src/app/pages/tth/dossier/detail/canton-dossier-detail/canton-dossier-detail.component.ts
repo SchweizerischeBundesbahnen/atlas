@@ -21,7 +21,7 @@ import {
 } from '../../../../../core/detail/detail-dialog-helper.service';
 import { ValidationService } from '../../../../../core/validation/validation.service';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
-import { catchError, EMPTY, forkJoin, mergeMap, of } from 'rxjs';
+import { identity, catchError, EMPTY, forkJoin, mergeMap, of } from 'rxjs';
 import { NotificationService } from '../../../../../core/notification/notification.service';
 import { toNumberArrayStrict } from '../../../../../core/util/arrays';
 import { StatementSelectComponent } from '../../statement-select/statement-select.component';
@@ -72,6 +72,8 @@ export const DOSSIER_EDITABLE_STATES = [
   styleUrls: ['./canton-dossier-detail.component.scss'],
 })
 export class CantonDossierDetailComponent implements DetailFormComponent, DetailWithCancelEdit, OnInit {
+  protected readonly identity = identity;
+
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly detailHelperService = inject(DetailDialogHelperService);

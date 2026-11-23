@@ -8,7 +8,6 @@ import { FormatPipe } from '../../../../../core/components/table/pipe/format.pip
 import { TranslatePipe } from '@ngx-translate/core';
 import { mock } from 'vitest-mock-extended';
 import { translateServiceProvider } from '../../../../../app.testing.mocks';
-import { inputBinding } from '@angular/core';
 
 const subline: Line = {
   swissLineNumber: 'IC6',
@@ -46,13 +45,11 @@ describe('SublineTableComponent', () => {
       ],
     });
 
-    const mainLineSlnidInputName: keyof SublineTableComponent = 'mainLineSlnid';
-    fixture = TestBed.createComponent(SublineTableComponent, {
-      bindings: [inputBinding(mainLineSlnidInputName, () => 'ch:1:slnid:1')],
-    });
+    fixture = TestBed.createComponent(SublineTableComponent);
+    fixture.componentRef.setInput('mainLineSlnid', 'ch:1:slnid:1');
     component = fixture.componentInstance;
     eventSubject = new Subject<boolean>();
-    component.eventSubject = eventSubject;
+    fixture.componentRef.setInput('eventSubject', eventSubject);
     fixture.detectChanges();
   });
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, OnChanges, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
 import { FieldExample } from '@atlas/form';
 import { concat, Observable, of } from 'rxjs';
@@ -31,9 +31,7 @@ export class StringListComponent implements OnChanges {
   readonly controlName = input<string>();
   readonly maxItems = input(10);
 
-  @Input() set itemValidator(validators: ValidatorFn[]) {
-    this._inputCtrl.setValidators(validators);
-  }
+  readonly itemValidator = input<ValidatorFn[]>([]);
   readonly fieldLabel = input.required<string>();
   readonly infoIconTitle = input<string>();
   readonly infoIconLink = input<string>();
@@ -49,6 +47,9 @@ export class StringListComponent implements OnChanges {
   });
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes.itemValidator) {
+      this._inputCtrl.setValidators(this.itemValidator());
+    }
     if (changes.controlName?.firstChange && this.formGroup()) {
       this._checkInitialValue();
       if (this.formGroup()!.enabled) this._handleFormStateChange();

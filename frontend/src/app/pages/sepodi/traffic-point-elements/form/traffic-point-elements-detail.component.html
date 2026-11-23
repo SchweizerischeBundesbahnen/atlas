@@ -81,11 +81,10 @@
       <atlas-select
         [additionalLabelspace]="22"
         [displayExtractor]="displayExtractor"
-        [formGroup]="form"
+        [control]="form.controls.parentSloid"
         [options]="areaOptions"
         [required]="false"
         [valueExtractor]="extractSloid"
-        controlName="parentSloid"
         dataCy="parentSloid"
         label="SEPODI.TRAFFIC_POINT_ELEMENTS.PARENT_SLOID"
         placeHolderLabel=""

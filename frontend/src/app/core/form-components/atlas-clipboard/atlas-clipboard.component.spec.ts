@@ -22,4 +22,21 @@ describe('AtlasClipboardComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show the copy control only for a visible, nonempty value', () => {
+    expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+
+    fixture.componentRef.setInput('value', 'ch:1:sloid:123');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('svg')).not.toBeNull();
+
+    fixture.componentRef.setInput('showMe', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+
+    fixture.componentRef.setInput('showMe', true);
+    fixture.componentRef.setInput('value', '');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+  });
 });

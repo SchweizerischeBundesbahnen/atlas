@@ -2,8 +2,8 @@
   class="file-upload-container d-flex flex-column align-items-center"
   atlasFileDrop
   (filesDropped)="onFilesDropped($event)"
-  (click)="maxFileCount !== uploadedFiles.length && selectFilesFromSystem()"
-  (keydown.space)="maxFileCount !== uploadedFiles.length && selectFilesFromSystem()"
+  (click)="maxFileCount() !== uploadedFiles().length && selectFilesFromSystem()"
+  (keydown.space)="maxFileCount() !== uploadedFiles().length && selectFilesFromSystem()"
 >
   <div class="file-upload-description">
     {{ 'COMMON.FILEUPLOAD.DROPZONE' | translate }}
@@ -13,7 +13,7 @@
   </div>
 
   <div class="d-flex justify-content-center gap-3">
-    @if (isDownloadButtonVisible) {
+    @if (isDownloadButtonVisible()) {
       <atlas-button
         (buttonClicked)="downloadExcel()"
         [disabled]="isDownloadButtonDisabled()"
@@ -31,13 +31,13 @@
 
     <atlas-button
       [buttonText]="
-        maxFileCount > 1
+        maxFileCount() > 1
           ? ('COMMON.FILEUPLOAD.SELECT_FILES' | translate)
           : ('COMMON.FILEUPLOAD.SELECT_FILE' | translate)
       "
       buttonType="create"
       wrapperStyleClass="mb-3"
-      [disabled]="maxFileCount === uploadedFiles.length"
+      [disabled]="maxFileCount() === uploadedFiles().length"
     >
       <ng-template #rightIcon>
         <atlas-upload-icon class="ps-2" />
@@ -48,12 +48,12 @@
   <input
     #fileInput
     type="file"
-    [accept]="acceptedFileType"
+    [accept]="acceptedFileType()"
     multiple
     style="display: none"
     (change)="onFileInputChanged($event)"
   />
-  @for (file of uploadedFiles; track file) {
+  @for (file of uploadedFiles(); track file) {
     <atlas-file
       [file]="file"
       [ngStyle]="{ width: '100%' }"
@@ -72,7 +72,7 @@
                 : {
                     filename: errorFile.file.name,
                     maxFileCount: errorFile.maxFileCount,
-                    maxsize: maxFileSize | fileSize,
+                    maxsize: maxFileSize() | fileSize,
                   }
           }}
         </div>

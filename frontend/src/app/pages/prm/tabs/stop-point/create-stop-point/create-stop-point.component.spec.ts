@@ -4,19 +4,24 @@ import { CreateStopPointComponent } from './create-stop-point.component';
 import { MeanOfTransport } from '../../../../../api';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { FormControl, FormGroup } from '@angular/forms';
-import { MeanOfTransportFormGroup, StopPointFormGroupBuilder } from '../form/stop-point-detail-form-group';
+import {
+  MeanOfTransportFormGroup,
+  StopPointDetailFormGroup,
+  StopPointFormGroupBuilder,
+} from '../form/stop-point-detail-form-group';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { of } from 'rxjs';
 import { STOP_POINT, STOP_POINT_COMPLETE } from '../../../util/stop-point-test-data';
 import { translateServiceProvider } from '../../../../../app.testing.mocks';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { inputBinding } from '@angular/core';
+import { inputBinding, signal } from '@angular/core';
 
 describe('CreateStopPointComponent', () => {
   let component: CreateStopPointComponent;
   let fixture: ComponentFixture<CreateStopPointComponent>;
   let dialogService: Mocked<Pick<DialogService, 'openDialogDataWithConfirmationResult'>>;
+  let formInput: ReturnType<typeof signal<FormGroup<StopPointDetailFormGroup>>>;
 
   beforeEach(() => {
     dialogService = {
@@ -35,8 +40,12 @@ describe('CreateStopPointComponent', () => {
     });
 
     const isAuthorizedToCreateStopPointInputName: keyof CreateStopPointComponent = 'isAuthorizedToCreateStopPoint';
+    formInput = signal(StopPointFormGroupBuilder.buildFormGroup(STOP_POINT));
     fixture = TestBed.createComponent(CreateStopPointComponent, {
-      bindings: [inputBinding(isAuthorizedToCreateStopPointInputName, () => false)],
+      bindings: [
+        inputBinding(isAuthorizedToCreateStopPointInputName, () => false),
+        inputBinding('formInput', formInput),
+      ],
     });
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -62,14 +71,15 @@ describe('CreateStopPointComponent', () => {
     component.formMeanOfTransport = new FormGroup<MeanOfTransportFormGroup>({
       meansOfTransport: new FormControl([MeanOfTransport.Bus]),
     });
-    component.form = StopPointFormGroupBuilder.buildFormGroup(STOP_POINT);
+    formInput.set(StopPointFormGroupBuilder.buildFormGroup(STOP_POINT));
+    fixture.detectChanges();
 
     component.checkSelection();
 
     expect(component.formMeanOfTransport).toBeTruthy();
     expect(component.isReduced).toBeTruthy();
     expect(component.isDataEditable).toBeTruthy();
-    expect(component.form.enabled).toBeTruthy();
+    expect(component.formInput().enabled).toBeTruthy();
   });
 
   it('should checkSelection when changed meansOfTransport selection from complete to reduced', () => {
@@ -78,7 +88,8 @@ describe('CreateStopPointComponent', () => {
     component.formMeanOfTransport = new FormGroup<MeanOfTransportFormGroup>({
       meansOfTransport: new FormControl([MeanOfTransport.Train]),
     });
-    component.form = StopPointFormGroupBuilder.buildFormGroup(STOP_POINT_COMPLETE);
+    formInput.set(StopPointFormGroupBuilder.buildFormGroup(STOP_POINT_COMPLETE));
+    fixture.detectChanges();
 
     const resetDataFormSpy = vi.spyOn(component, 'resetDataForm').mockImplementation(() => {});
     const initFormSpy = vi.spyOn(component, 'initForm').mockImplementation(() => {});
@@ -103,7 +114,8 @@ describe('CreateStopPointComponent', () => {
     component.formMeanOfTransport = new FormGroup<MeanOfTransportFormGroup>({
       meansOfTransport: new FormControl([MeanOfTransport.Bus]),
     });
-    component.form = StopPointFormGroupBuilder.buildFormGroup(STOP_POINT);
+    formInput.set(StopPointFormGroupBuilder.buildFormGroup(STOP_POINT));
+    fixture.detectChanges();
 
     const resetDataFormSpy = vi.spyOn(component, 'resetDataForm').mockImplementation(() => {});
     const initFormSpy = vi.spyOn(component, 'initForm').mockImplementation(() => {});
@@ -130,14 +142,15 @@ describe('CreateStopPointComponent', () => {
     component.formMeanOfTransport = new FormGroup<MeanOfTransportFormGroup>({
       meansOfTransport: new FormControl([MeanOfTransport.Bus]),
     });
-    component.form = StopPointFormGroupBuilder.buildFormGroup(STOP_POINT);
-    const resetSpy = vi.spyOn(component.form, 'reset').mockImplementation(() => {});
+    formInput.set(StopPointFormGroupBuilder.buildFormGroup(STOP_POINT));
+    fixture.detectChanges();
+    const resetSpy = vi.spyOn(component.formInput(), 'reset').mockImplementation(() => {});
 
     component.resetDataForm();
 
     expect(resetSpy).toHaveBeenCalled();
-    expect(component.form.controls.meansOfTransport.value).toEqual([MeanOfTransport.Metro]);
-    expect(component.form.controls.number.value).toEqual(STOP_POINT.number.number);
-    expect(component.form.controls.sloid.value).toEqual(STOP_POINT.sloid);
+    expect(component.formInput().controls.meansOfTransport.value).toEqual([MeanOfTransport.Metro]);
+    expect(component.formInput().controls.number.value).toEqual(STOP_POINT.number.number);
+    expect(component.formInput().controls.sloid.value).toEqual(STOP_POINT.sloid);
   });
 });

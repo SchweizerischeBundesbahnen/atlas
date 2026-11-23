@@ -3,7 +3,6 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
   input,
   OnChanges,
   OnDestroy,
@@ -55,29 +54,7 @@ export class GeographyComponent implements OnDestroy, OnChanges {
   readonly LV95_MAX_DIGITS = LV95_MAX_DIGITS;
   readonly WGS84_MAX_DIGITS = WGS84_MAX_DIGITS;
 
-  _form?: FormGroup<GeographyFormGroup>;
-
-  @Input() set form(form: FormGroup<GeographyFormGroup> | undefined) {
-    this._form = form;
-    if (form) {
-      this._geographyActive = true;
-      this.updateMapInteractionMode();
-      this.onChangeCoordinatesManually(this.currentCoordinates!, false);
-      merge(form.controls.east.valueChanges, form.controls.north.valueChanges)
-        .pipe(
-          debounceTime(500),
-          filter(() => form.dirty),
-          takeUntil(this.formDestroy$)
-        )
-        .subscribe(() => {
-          this.onChangeCoordinatesManually(this.currentCoordinates!, true);
-          this.coordinatesChanged.emit(this.currentCoordinates!);
-        });
-    } else {
-      this._geographyActive = false;
-      this.formDestroy$.next();
-    }
-  }
+  readonly form = input<FormGroup<GeographyFormGroup>>();
 
   readonly editMode = input(false);
   readonly geographyOptional = input(true);
@@ -114,11 +91,27 @@ export class GeographyComponent implements OnDestroy, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.editMode) {
-      this.updateMapInteractionMode();
-    }
     if (changes.form) {
+      this.formDestroy$.next();
+      const form = this.form();
+      this._geographyActive = !!form;
+      this.updateMapInteractionMode();
+      if (form) {
+        this.onChangeCoordinatesManually(this.currentCoordinates!, false);
+        merge(form.controls.east.valueChanges, form.controls.north.valueChanges)
+          .pipe(
+            debounceTime(500),
+            filter(() => form.dirty),
+            takeUntil(this.formDestroy$)
+          )
+          .subscribe(() => {
+            this.onChangeCoordinatesManually(this.currentCoordinates!, true);
+            this.coordinatesChanged.emit(this.currentCoordinates!);
+          });
+      }
       this.initTransformedCoordinatePair();
+    } else if (changes.editMode) {
+      this.updateMapInteractionMode();
     }
   }
 
@@ -131,7 +124,8 @@ export class GeographyComponent implements OnDestroy, OnChanges {
   }
 
   setFormGroupValue(coordinates?: CoordinatePair) {
-    if (!this._form || !coordinates) {
+    const form = this.form();
+    if (!form || !coordinates) {
       return;
     }
 
@@ -141,8 +135,8 @@ export class GeographyComponent implements OnDestroy, OnChanges {
     const roundedEast = Number(coordinates.east.toFixed(maxDigits));
     const roundedNorth = Number(coordinates.north.toFixed(maxDigits));
 
-    this._form.markAsDirty();
-    this._form.patchValue({
+    form.markAsDirty();
+    form.patchValue({
       east: roundedEast,
       north: roundedNorth,
     });
@@ -162,14 +156,15 @@ export class GeographyComponent implements OnDestroy, OnChanges {
   }
 
   get currentSpatialReference(): SpatialReference | null | undefined {
-    return this._form?.controls.spatialReference.value;
+    return this.form()?.controls.spatialReference.value;
   }
 
   get currentCoordinates(): CoordinatePair | undefined {
-    return this._form
+    const form = this.form();
+    return form
       ? {
-          east: Number(this._form.value.east),
-          north: Number(this._form.value.north),
+          east: Number(form.value.east),
+          north: Number(form.value.north),
           spatialReference: this.currentSpatialReference!,
         }
       : undefined;
@@ -237,7 +232,7 @@ export class GeographyComponent implements OnDestroy, OnChanges {
   public setHeightFromGeoData(coordinatePair: CoordinatePair, updateHeight: boolean) {
     if (coordinatePair && updateHeight) {
       this.locationGeoInternalService.getHeight(coordinatePair).subscribe((value) => {
-        this._form?.patchValue({
+        this.form()?.patchValue({
           height: value.height,
         });
       });

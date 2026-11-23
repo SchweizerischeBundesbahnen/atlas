@@ -49,9 +49,9 @@
       <div class="d-flex flex-column col-4 pe-3">
         @if (form) {
           <atlas-select
-            [formGroup]="form"
+            [valueExtractor]="identity"
+            [control]="form.controls.stepFreeAccess"
             [options]="stepFreeAccessOptions"
-            controlName="stepFreeAccess"
             dataCy="stepFreeAccess"
             label="PRM.RELATIONS.STEP_FREE_ACCESS"
             optionTranslateLabelPrefix="PRM.ENUMS.STEP_FREE_ACCESS_TYPES."
@@ -62,9 +62,9 @@
       <div class="d-flex flex-column col-4 pe-3">
         @if (form) {
           <atlas-select
-            [formGroup]="form"
+            [valueExtractor]="identity"
+            [control]="form.controls.tactileVisualMarks"
             [options]="tactileVisualMarkOptions"
-            controlName="tactileVisualMarks"
             dataCy="tactileVisualMarks"
             label="PRM.RELATIONS.TACTIL_VISUAL_MARKS"
             optionTranslateLabelPrefix="PRM.ENUMS.TACTILE_VISUAL_MARK_TYPES."
@@ -75,9 +75,9 @@
       <div class="d-flex flex-column col-4">
         @if (form) {
           <atlas-select
-            [formGroup]="form"
+            [valueExtractor]="identity"
+            [control]="form.controls.contrastingAreas"
             [options]="contrastingAreaOptions"
-            controlName="contrastingAreas"
             dataCy="contrastingAreas"
             label="PRM.RELATIONS.CONTRASTING_AREAS"
             optionTranslateLabelPrefix="PRM.ENUMS.STANDARD_ATTRIBUTE_TYPES."

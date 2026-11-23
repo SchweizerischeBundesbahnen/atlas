@@ -67,6 +67,7 @@
         @if (column.dropdown) {
           <td *matCellDef="let value" class="table-cell bordered-cell" mat-cell>
             <atlas-select
+              [valueExtractor]="identity"
               (click)="stopPropagation($event)"
               (selectChanged)="changeDropdownEvent.emit({ $event, value })"
               [additionalLabelspace]="0"

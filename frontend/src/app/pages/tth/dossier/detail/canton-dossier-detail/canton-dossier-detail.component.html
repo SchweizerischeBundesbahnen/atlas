@@ -189,8 +189,8 @@
             @if (form.enabled) {
               <div class="mt-3">
                 <atlas-select
-                  [formGroup]="form"
-                  controlName="dossierStatus"
+                  [valueExtractor]="identity"
+                  [control]="form.controls.dossierStatus"
                   [additionalLabelspace]="0"
                   [options]="formStatusOptions"
                   optionTranslateLabelPrefix="TTH.DOSSIER.DOSSIER_STATUS."

@@ -6,7 +6,7 @@ import {
 } from '../service-point-form/form-group/service-point-detail-form-group';
 import { ApplicationRole, ApplicationType, Country, Permission, PermissionRestrictionType } from '../../../../../api';
 import { Countries } from '../../../../../core/country/Countries';
-import { catchError, EMPTY, mergeWith, Subject } from 'rxjs';
+import { identity, catchError, EMPTY, mergeWith, Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ServicePointType } from '../service-point-type';
 import { NotificationService } from '../../../../../core/notification/notification.service';
@@ -48,6 +48,8 @@ import { ServicePointService } from '../../../../../api/service/sepodi/service-p
   providers: [TranslatePipe, TranslationSortingService],
 })
 export class ServicePointCreationComponent implements DetailFormComponent, OnDestroy {
+  protected readonly identity = identity;
+
   private readonly permissionService = inject(PermissionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -57,7 +59,7 @@ export class ServicePointCreationComponent implements DetailFormComponent, OnDes
 
   readonly form: FormGroup<ServicePointDetailFormGroup>;
   protected countryOptions: Country[] = [];
-  protected readonly getCountryEnum = Countries.getCountryEnum;
+  protected readonly getCountryEnum = (country: Country) => String(Countries.getCountryEnum(country) ?? '');
   protected readonly servicePointTypeChanged$: Subject<ServicePointType | null | undefined> = new Subject<
     ServicePointType | null | undefined
   >();

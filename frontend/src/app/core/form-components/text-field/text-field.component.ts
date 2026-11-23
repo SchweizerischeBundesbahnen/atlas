@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ContentChild, Input, input, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ContentChild, input, TemplateRef } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AtlasLabelFieldComponent, FieldExample } from '@atlas/form';
 import { NgTemplateOutlet } from '@angular/common';
@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class TextFieldComponent {
   readonly controlName = input.required<string>();
 
-  @Input() fieldLabel?: string;
+  readonly fieldLabel = input<string>();
   readonly infoIconTitle = input<string>();
   readonly infoIconLink = input<string>();
   readonly required = input(false);

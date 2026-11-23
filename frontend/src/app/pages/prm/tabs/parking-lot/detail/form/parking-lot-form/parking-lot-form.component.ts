@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ParkingLotFormGroup } from '../parking-lot-form-group';
 import { BooleanOptionalAttributeType } from '../../../../../../../api';
@@ -7,6 +7,7 @@ import { DateRangeComponent } from '../../../../../../../core/form-components/da
 import { SelectComponent } from '../../../../../../../core/form-components/select/select.component';
 import { CommentComponent } from '../../../../../../../core/form-components/comment/comment.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-parking-lot-form',
@@ -24,7 +25,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class ParkingLotFormComponent {
-  @Input() form!: FormGroup<ParkingLotFormGroup>;
+  protected readonly identity = identity;
+
+  readonly form = input.required<FormGroup<ParkingLotFormGroup>>();
   readonly isNew = input(false);
 
   booleanOptionalAttributeTypes = Object.values(BooleanOptionalAttributeType);

@@ -1,7 +1,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.PLATFORMS.COMPLETE.ADDITIONAL_INFORMATION"
       info="PRM.PLATFORMS.COMPLETE.ADDITIONAL_INFORMATION_SUBTITLE"
       controlName="additionalInformation"
@@ -21,7 +21,7 @@
           arg: { key: 'amount', value: '3' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="superelevation"
       fieldLabel="PRM.PLATFORMS.COMPLETE.SUPERELEVATION"
     />
@@ -37,7 +37,7 @@
           arg: { key: 'amount', value: '3' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="inclinationWidth"
       fieldLabel="PRM.PLATFORMS.COMPLETE.INCLINATION_WIDTH"
     />
@@ -53,7 +53,7 @@
           arg: { key: 'amount', value: '3' },
         },
       ]"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="inclination"
       fieldLabel="PRM.PLATFORMS.COMPLETE.INCLINATION"
     />
@@ -62,8 +62,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="contrastingAreas"
+      [valueExtractor]="identity"
+      [control]="form().controls.contrastingAreas"
       dataCy="contrastingAreas"
       label="PRM.PLATFORMS.COMPLETE.CONTRASTING_AREAS"
       infoIconTitle="PRM.PLATFORMS.COMPLETE.CONTRASTING_AREAS_INFO"
@@ -79,8 +79,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="dynamicVisual"
+      [valueExtractor]="identity"
+      [control]="form().controls.dynamicVisual"
       dataCy="dynamicVisual"
       label="PRM.PLATFORMS.COMPLETE.DYNAMIC_VISUAL"
       infoIconTitle="PRM.PLATFORMS.COMPLETE.DYNAMIC_VISUAL_INFO"
@@ -91,8 +91,8 @@
   </div>
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="dynamicAudio"
+      [valueExtractor]="identity"
+      [control]="form().controls.dynamicAudio"
       dataCy="dynamicAudio"
       label="PRM.PLATFORMS.COMPLETE.DYNAMIC_AUDIO"
       infoIconTitle="PRM.PLATFORMS.COMPLETE.DYNAMIC_AUDIO_INFO"
@@ -108,8 +108,8 @@
 <div class="col-12 d-flex mt-3">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="levelAccessWheelchair"
+      [valueExtractor]="identity"
+      [control]="form().controls.levelAccessWheelchair"
       dataCy="levelAccessWheelchair"
       label="PRM.PLATFORMS.COMPLETE.LEVEL_ACCESS_WHEELCHAIR"
       infoIconTitle="PRM.PLATFORMS.COMPLETE.LEVEL_ACCESS_WHEELCHAIR_INFO"
@@ -119,8 +119,8 @@
       class="mb-3"
     />
     <atlas-select
-      [formGroup]="form"
-      controlName="boardingDevice"
+      [valueExtractor]="identity"
+      [control]="form().controls.boardingDevice"
       dataCy="boardingDevice"
       label="PRM.PLATFORMS.COMPLETE.BOARDING_DEVICE"
       infoIconTitle="PRM.PLATFORMS.COMPLETE.BOARDING_DEVICE_INFO"
@@ -130,8 +130,8 @@
       class="mb-3"
     />
     <atlas-select
-      [formGroup]="form"
-      controlName="shuttle"
+      [valueExtractor]="identity"
+      [control]="form().controls.shuttle"
       dataCy="shuttle"
       label="PRM.PLATFORMS.SHUTTLE"
       infoIconTitle="PRM.PLATFORMS.SHUTTLE_INFO"
@@ -142,7 +142,7 @@
   </div>
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.PLATFORMS.COMPLETE.ADVICE_ACCESS_INFO"
       info="PRM.PLATFORMS.COMPLETE.ADVICE_ACCESS_INFO_SUBTITLE"
       controlName="adviceAccessInfo"

@@ -149,6 +149,7 @@
           <div class="d-flex flex-column col-2 left-position">
             @if (showCollectingActionButton) {
               <atlas-select
+                [valueExtractor]="identity"
                 (selectChanged)="collectingActions($event.value[0])"
                 [additionalLabelspace]="0"
                 [disabled]="totalCount() === 0 || !this.timetableYear().statementEditable!"
@@ -190,6 +191,7 @@
             @if (statusChangeCollectingActionsEnabled) {
               <div class="d-flex flex-column col-6 mt-2">
                 <atlas-select
+                  [valueExtractor]="identity"
                   (selectChanged)="collectingStatusChangeAction($event.value[0])"
                   [additionalLabelspace]="0"
                   [disabled]="selectedItems.length === 0"
@@ -204,6 +206,7 @@
             @if (cantonDeliveryCollectingActionsEnabled) {
               <div class="d-flex flex-column col-6 mt-2">
                 <atlas-select
+                  [valueExtractor]="identity"
                   (selectChanged)="collectingCantonDeliveryAction($event.value[0])"
                   [additionalLabelspace]="0"
                   [disabled]="selectedItems.length === 0"

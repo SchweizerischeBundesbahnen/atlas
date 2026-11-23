@@ -53,7 +53,7 @@ describe('UserSelectComponent', () => {
 
     fixture = TestBed.createComponent(UserSelectComponent);
     component = fixture.componentInstance;
-    component.form = new FormGroup({});
+    fixture.componentRef.setInput('form', new FormGroup({}));
     fixture.detectChanges();
   });
 
@@ -93,7 +93,7 @@ describe('UserSelectComponent', () => {
       ])
     );
     fixture.componentRef.setInput('searchMode', 'inAtlas');
-    component.applicationType = ApplicationType.Sepodi;
+    fixture.componentRef.setInput('applicationType', ApplicationType.Sepodi);
     fixture.detectChanges();
     component.search('testQuery');
     expect(userAdministrationService.searchUsersInAtlas).toHaveBeenCalledExactlyOnceWith(
@@ -113,7 +113,7 @@ describe('UserSelectComponent', () => {
     const searchForm = TestBed.runInInjectionContext(() =>
       form(signal<{ userSearch: User | null }>({ userSearch: null }))
     );
-    component.form = undefined;
+    fixture.componentRef.setInput('form', undefined);
     fixture.componentRef.setInput('field', searchForm.userSearch);
     fixture.detectChanges();
 

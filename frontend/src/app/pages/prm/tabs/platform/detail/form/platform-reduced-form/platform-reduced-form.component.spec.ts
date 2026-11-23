@@ -32,7 +32,7 @@ describe('PlatformReducedFormComponent', () => {
     });
     fixture = TestBed.createComponent(PlatformReducedFormComponent);
     component = fixture.componentInstance;
-    component.form = PlatformFormGroupBuilder.buildReducedFormGroup();
+    fixture.componentRef.setInput('form', PlatformFormGroupBuilder.buildReducedFormGroup());
     fixture.detectChanges();
   });
 
@@ -41,16 +41,18 @@ describe('PlatformReducedFormComponent', () => {
   });
 
   it('should default infoOpportunities to ToBeCompleted', () => {
-    component.form.controls.infoOpportunities.setValue([]);
-    expect(component.form.controls.infoOpportunities.value).toEqual([InfoOpportunityAttributeType.ToBeCompleted]);
+    component.form().controls.infoOpportunities.setValue([]);
+    expect(component.form().controls.infoOpportunities.value).toEqual([InfoOpportunityAttributeType.ToBeCompleted]);
   });
 
   it('should remove ToBeCompleted from infoOpportunities on other select', () => {
-    component.form.controls.infoOpportunities.setValue([
-      InfoOpportunityAttributeType.ToBeCompleted,
-      InfoOpportunityAttributeType.TextToSpeechComplete,
-    ]);
-    expect(component.form.controls.infoOpportunities.value).toEqual([
+    component
+      .form()
+      .controls.infoOpportunities.setValue([
+        InfoOpportunityAttributeType.ToBeCompleted,
+        InfoOpportunityAttributeType.TextToSpeechComplete,
+      ]);
+    expect(component.form().controls.infoOpportunities.value).toEqual([
       InfoOpportunityAttributeType.TextToSpeechComplete,
     ]);
   });

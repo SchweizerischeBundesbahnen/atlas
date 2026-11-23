@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import {
   ApplicationType,
+  Country,
   EditStopPointWorkflow,
   ReadServicePointVersion,
   ReadStopPointWorkflow,
@@ -37,6 +38,7 @@ import { AddExaminantsComponent } from './add-examinants-dialog/add-examinants.c
 import { StopPointRejectWorkflowDialogData } from '../stop-point-reject-workflow-dialog/stop-point-reject-workflow-dialog-data';
 import { StopPointRestartWorkflowDialogComponent } from '../stop-point-restart-workflow-dialog/stop-point-restart-workflow-dialog.component';
 import { StopPointRejectWorkflowDialogComponent } from '../stop-point-reject-workflow-dialog/stop-point-reject-workflow-dialog.component';
+import { SloidHelper } from '../../../../core/util/sloidHelper';
 
 @Component({
   selector: 'atlas-stop-point-workflow-detail',
@@ -66,6 +68,7 @@ export class StopPointWorkflowDetailComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly dialogService = inject(DialogService);
   private readonly permissionService = inject(PermissionService);
+  private stopPointVersion?: ReadServicePointVersion;
 
   public isFormEnabled$ = new BehaviorSubject<boolean>(false);
 
@@ -84,11 +87,32 @@ export class StopPointWorkflowDetailComponent implements OnInit {
     this.isAtLeastSupervisor = this.permissionService.isAtLeastSupervisor(ApplicationType.Sepodi);
 
     const indexOfVersionInReview = workflowData.servicePoint.findIndex((i) => i.id === this.workflow.versionId)!;
-    this.stopPoint = workflowData.servicePoint[indexOfVersionInReview];
+    this.stopPointVersion = workflowData.servicePoint[indexOfVersionInReview];
+    this.stopPoint = this.getStopPoint();
     this.oldDesignation = this.getOldDesignation(workflowData.servicePoint, indexOfVersionInReview);
 
     this.form = StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(this.workflow);
     this.form.disable();
+  }
+
+  private getStopPoint(): ReadServicePointVersion {
+    return (
+      this.stopPointVersion ?? {
+        sloid: this.workflow.sloid,
+        businessOrganisation: this.workflow.sboid!,
+        validFrom: this.workflow.versionValidFrom!,
+        validTo: this.workflow.versionValidTo!,
+        designationOfficial: this.workflow.designationOfficial!,
+        country: Country.Switzerland,
+        status: Status.InReview,
+        number: {
+          number: SloidHelper.servicePointSloidToNumber(this.workflow.sloid),
+          checkDigit: 1,
+          numberShort: 1,
+          uicCountryCode: 85,
+        },
+      }
+    );
   }
 
   getOldDesignation(servicePoint: ReadServicePointVersion[], indexOfVersionInReview: number): string {
@@ -238,6 +262,7 @@ export class StopPointWorkflowDetailComponent implements OnInit {
       .pipe(catchError(this.handleError))
       .subscribe((workflow) => {
         this.workflow = workflow;
+        this.stopPoint = this.getStopPoint();
         this.initWorkflow = workflow;
         this.form = StopPointWorkflowDetailFormGroupBuilder.buildFormGroup(this.workflow);
         this.notificationService.success('WORKFLOW.NOTIFICATION.EDIT.SUCCESS');

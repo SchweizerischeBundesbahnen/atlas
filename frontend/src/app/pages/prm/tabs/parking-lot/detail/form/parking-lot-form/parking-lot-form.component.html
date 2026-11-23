@@ -9,7 +9,7 @@
         },
       ]"
       [required]="true"
-      [formGroup]="form"
+      [formGroup]="form()"
       controlName="designation"
       fieldLabel="PRM.PARKING_LOTS.DESIGNATION"
     />
@@ -20,7 +20,7 @@
   <h2 class="font-bold-2xl color-gray-900">
     {{ 'FORM.KEY_DATA' | translate }}
   </h2>
-  <atlas-form-date-range [formGroup]="form" />
+  <atlas-form-date-range [formGroup]="form()" />
 </div>
 
 <h2 class="font-bold-2xl color-gray-900 mt-3">
@@ -30,8 +30,8 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-select
-      [formGroup]="form"
-      controlName="placesAvailable"
+      [valueExtractor]="identity"
+      [control]="form().controls.placesAvailable"
       dataCy="placesAvailable"
       label="PRM.PARKING_LOTS.PLACES_AVAILABLE"
       infoIconTitle="PRM.PARKING_LOTS.PLACES_AVAILABLE_INFO"
@@ -42,8 +42,8 @@
   </div>
   <div class="d-flex flex-column col-6 ps-3">
     <atlas-select
-      [formGroup]="form"
-      controlName="prmPlacesAvailable"
+      [valueExtractor]="identity"
+      [control]="form().controls.prmPlacesAvailable"
       dataCy="prmPlacesAvailable"
       label="PRM.PARKING_LOTS.PRM_PLACES_AVAILABLE"
       infoIconTitle="PRM.PARKING_LOTS.PRM_PLACES_AVAILABLE_INFO"
@@ -57,7 +57,7 @@
 <div class="col-12 d-flex mt-4">
   <div class="d-flex flex-column col-6">
     <atlas-comment
-      [formGroup]="form"
+      [formGroup]="form()"
       label="PRM.PARKING_LOTS.ADDITIONAL_INFORMATION"
       controlName="additionalInformation"
       maxChars="2000"

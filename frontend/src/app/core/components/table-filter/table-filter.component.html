@@ -81,6 +81,7 @@
         @if (filterConfig | instanceOf: TableFilterMultiSelectClass; as multiSelect) {
           <div [class]="multiSelect.elementWidthCssClass">
             <atlas-select
+              [valueExtractor]="identity"
               (selectChanged)="multiSelect.setActiveSearch($event.value); emitSearch()"
               [additionalLabelspace]="0"
               [disabled]="multiSelect.disabled"

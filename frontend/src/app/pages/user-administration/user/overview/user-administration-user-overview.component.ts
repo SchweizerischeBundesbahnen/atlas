@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { identity, Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { ApplicationType, BusinessOrganisation, PermissionRestrictionType, SwissCanton, User } from '../../../../api';
@@ -39,6 +39,8 @@ import { HttpErrorResponse } from '@angular/common/http';
   ],
 })
 export class UserAdministrationUserOverviewComponent {
+  protected readonly identity = identity;
+
   readonly userPageResult = signal<{ users: User[]; totalCount: number }>({
     users: [],
     totalCount: 0,
@@ -182,7 +184,7 @@ export class UserAdministrationUserOverviewComponent {
     this.loadUsers({ page: 0, size: 10 });
   }
 
-  readonly getCantonAbbreviation = (canton: SwissCanton) => Cantons.fromSwissCanton(canton)?.short;
+  readonly getCantonAbbreviation = (canton: SwissCanton) => String(Cantons.fromSwissCanton(canton)?.short ?? '');
 
   applicationChanged(applicationTypes: ApplicationType[]) {
     this.selectedApplicationOptions.set(applicationTypes);

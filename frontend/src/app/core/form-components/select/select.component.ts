@@ -1,8 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ContentChild,
-  Input,
+  effect,
   input,
   OnChanges,
   OnInit,
@@ -11,7 +12,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatOptgroup, MatOption } from '@angular/material/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AtlasLabelFieldComponent } from '@atlas/form';
@@ -20,12 +21,13 @@ import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { AtlasFieldErrorComponent } from '../atlas-field-error/atlas-field-error.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/* eslint-disable  @typescript-eslint/no-explicit-any */
-export interface SelectOptionGroup {
-  groupValueExtractorProperty: string;
-  options: any[];
-  valueExtractor: (arg0: any) => void;
+export interface SelectOptionGroup<TYPE, VALUE = TYPE, GROUP_KEY extends string = string> {
+  groupValueExtractorProperty: GROUP_KEY;
+  options: Record<GROUP_KEY, TYPE[]>[];
+  valueExtractor: (option: TYPE) => VALUE;
 }
+
+type SelectValue<VALUE> = VALUE | VALUE[] | null | undefined;
 
 @Component({
   selector: 'atlas-select',
@@ -45,65 +47,40 @@ export interface SelectOptionGroup {
   ],
   providers: [TranslatePipe],
 })
-/* eslint-disable  @typescript-eslint/no-explicit-any */
-export class SelectComponent<TYPE, VALUE = TYPE> implements OnInit, OnChanges {
-  @Input() label: string | undefined;
+export class SelectComponent<TYPE, VALUE = TYPE, GROUP_KEY extends string = string> implements OnInit, OnChanges {
+  readonly label = input<string>();
   readonly infoIconTitle = input<string>();
   readonly placeHolderLabel = input('FORM.DROPDOWN_PLACEHOLDER');
 
-  @Input() optionTranslateLabelPrefix: string | undefined;
+  readonly optionTranslateLabelPrefix = input<string>();
 
-  @Input()
-  valueExtractor(option: TYPE): VALUE {
-    return option as unknown as VALUE;
-  }
+  readonly valueExtractor = input.required<(option: TYPE) => VALUE>();
+  readonly displayExtractor = input<(option: TYPE) => string>((option) => String(option ?? ''));
 
-  @Input()
-  displayExtractor(option: TYPE): any {
-    return option;
-  }
-
-  @Input() additionalLabelspace = 30;
+  readonly additionalLabelspace = input(30);
   readonly isSelectAllEnabled = input(false);
   readonly required = input(false);
 
   readonly selectAll = input('TTH.ALL_COUNTRIES');
 
-  private _disabled = false;
-
-  @Input()
-  set disabled(value: boolean) {
-    this._disabled = value;
-    if (this._isDummyForm) {
-      if (this.disabled) {
-        this.formGroup.disable();
-      } else {
-        this.formGroup.enable();
-      }
-    }
-  }
-
-  get disabled(): boolean {
-    return this._disabled;
-  }
+  readonly disabled = input(false);
 
   readonly multiple = input(false);
 
   readonly dataCy = input<string>();
 
-  @Input() controlName: string | null = null;
+  readonly control = input<FormControl<SelectValue<VALUE>>>();
+  private readonly standaloneControl = new FormControl<SelectValue<VALUE>>(null);
 
-  @Input() formGroup!: FormGroup;
+  protected readonly formControl = computed(() => this.control() ?? this.standaloneControl);
 
   readonly options = input<TYPE[]>([]);
-  readonly optionsGroup = input<SelectOptionGroup>({
-    options: [],
-    valueExtractor: Function,
-    groupValueExtractorProperty: '',
-  });
-  readonly value = input<any>();
+  readonly optionsGroup = input<SelectOptionGroup<TYPE, VALUE, GROUP_KEY>>();
+  readonly value = input<SelectValue<VALUE>>();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @ContentChild('matOptionPrefix') matOptionPrefix!: TemplateRef<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @ContentChild('matOptionGroupPrefix') matOptionGroupPrefix!: TemplateRef<any>;
 
   readonly selectChanged = output<{ value: VALUE[] }>();
@@ -111,73 +88,64 @@ export class SelectComponent<TYPE, VALUE = TYPE> implements OnInit, OnChanges {
   @ViewChild('allSelected')
   private readonly allSelected!: MatOption;
 
-  private _isDummyForm = false;
+  @ViewChild(MatSelect)
+  private readonly select!: MatSelect;
 
-  private _isAllSelected = false;
-  readonly isOptional = input(false);
+  constructor() {
+    effect(() => {
+      const control = this.formControl();
+      const disabled = this.disabled();
+      if (control === this.standaloneControl && control.disabled !== disabled) {
+        if (disabled) {
+          control.disable();
+        } else {
+          control.enable();
+        }
+      }
+    });
+  }
 
   ngOnInit(): void {
-    if (this.optionsGroup().options.length > 0 && this.options().length > 0) {
+    const optionsGroup = this.optionsGroup();
+    if (optionsGroup && optionsGroup.options.length > 0 && this.options().length > 0) {
       throw new Error('You cannot select both options!!!');
-    }
-    if (!this.formGroup) {
-      this.initDummyForm();
-    }
-    const value = this.value();
-    if (value) {
-      this.getFormControlName()?.setValue(value);
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.value) {
-      this.formGroup?.get(this.controlName!)?.setValue(changes.value.currentValue);
+      this.formControl().setValue(this.value());
     }
   }
 
-  getAsObject(option: TYPE): object {
+  getAsObject<OPTION>(option: OPTION): { option: OPTION } {
     return {
       option: option,
     };
   }
 
-  getFormControlName() {
-    return this.formGroup.get(this.controlName!);
-  }
-
   toggleAllSelection() {
     if (this.allSelected.selected) {
-      const values = this.options().map((option) => this.valueExtractor(option));
-      this.getFormControlName()?.setValue(values);
+      const values = this.options().map((option) => this.valueExtractor()(option));
+      this.formControl().setValue(values);
       this.selectChanged.emit({ value: values });
-      this.allSelected.select();
-      this._isAllSelected = true;
+      this.allSelected.select(false);
     } else {
-      this.getFormControlName()?.setValue([]);
+      this.formControl().setValue([]);
       this.selectChanged.emit({ value: [] });
     }
   }
 
-  deselectAllCheckboxUnlessAllSelected() {
-    if (this._isAllSelected) {
-      if (this.allSelected.selected) {
-        this.allSelected.deselect();
-      }
-      if (this.getFormControlName()?.value.length == this.options().length) {
-        this.allSelected.select();
-      }
+  updateSelectAllCheckbox() {
+    if (!this.allSelected) {
+      return;
     }
-  }
 
-  private initDummyForm() {
-    this.formGroup = new FormGroup<any>({
-      dummy: new FormControl(),
-    });
-    this.controlName = 'dummy';
-
-    this._isDummyForm = true;
-    if (this.disabled) {
-      this.formGroup.disable();
+    const options = this.select.options.filter((option) => option !== this.allSelected);
+    if (options.every((option) => option.selected)) {
+      this.allSelected.select(false);
+    } else {
+      this.allSelected.deselect(false);
     }
   }
 

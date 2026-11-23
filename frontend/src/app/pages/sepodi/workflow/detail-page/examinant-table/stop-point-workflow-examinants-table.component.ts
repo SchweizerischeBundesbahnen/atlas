@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ControlContainer, FormArray, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { WorkflowStatus } from '../../../../../api';
 import {
@@ -22,7 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class StopPointWorkflowExaminantsTableComponent {
   readonly WorkflowStatus = WorkflowStatus;
 
-  @Input() form!: FormGroup;
+  readonly form = input.required<FormGroup>();
   readonly currentWorkflowStatus = input<WorkflowStatus>();
 
   readonly openDecision = output<number>();
@@ -33,7 +33,7 @@ export class StopPointWorkflowExaminantsTableComponent {
 
   removeExaminant(index: number) {
     this.examinants.removeAt(index);
-    this.form.markAsDirty();
+    this.form().markAsDirty();
   }
 
   addExaminant() {
@@ -44,6 +44,6 @@ export class StopPointWorkflowExaminantsTableComponent {
   }
 
   get examinants() {
-    return this.form.controls.examinants as FormArray<FormGroup<ExaminantFormGroup>>;
+    return this.form().controls.examinants as FormArray<FormGroup<ExaminantFormGroup>>;
   }
 }

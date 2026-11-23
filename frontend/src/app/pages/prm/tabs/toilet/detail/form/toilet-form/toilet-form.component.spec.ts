@@ -34,7 +34,7 @@ describe('ToiletFormComponent', () => {
 
     fixture = TestBed.createComponent(ToiletFormComponent);
     component = fixture.componentInstance;
-    component.form = ToiletFormGroupBuilder.buildFormGroup();
+    fixture.componentRef.setInput('form', ToiletFormGroupBuilder.buildFormGroup());
     fixture.detectChanges();
   });
 

@@ -30,6 +30,7 @@ import { AtlasButtonComponent } from '../button/atlas-button.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ShowTitlePipe } from './pipe/show-title.pipe';
 import { FormatPipe } from './pipe/format.pipe';
+import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-table',
@@ -64,6 +65,8 @@ import { FormatPipe } from './pipe/format.pipe';
   ],
 })
 export class TableComponent<DATATYPE> implements OnInit {
+  protected readonly identity = identity;
+
   readonly checkBoxSelection = input(new SelectionModel<DATATYPE>(true, []));
   readonly tableFilterConfig = input<TableFilter<unknown>[][]>([]);
   readonly tableColumns = input.required<TableColumn<DATATYPE>[]>();

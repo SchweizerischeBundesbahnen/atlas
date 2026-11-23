@@ -1,4 +1,4 @@
-import { Component, inject, input, Input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import moment from 'moment';
 import { DATE_PATTERN, DATE_TIME_FORMAT_WITHOUT_SECONDS } from '../../date/date.service';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
@@ -22,18 +22,14 @@ export class UserDetailInfoComponent {
   readonly showEditor = input(true);
   readonly applicationType = input<ApplicationType>();
 
-  private _record$: Observable<CreationEditionRecord | undefined> = of(undefined);
+  readonly record = input<CreationEditionRecord>();
 
   readonly userAdministrationService = inject(UserAdministrationService);
 
-  @Input()
-  set record(record: CreationEditionRecord) {
-    this._record$ = this.getProcessedCreationEdition(record);
-  }
-
-  get processedRecord(): Observable<CreationEditionRecord | undefined> {
-    return this._record$;
-  }
+  readonly processedRecord = computed(() => {
+    const record = this.record();
+    return record ? this.getProcessedCreationEdition(record) : of(undefined);
+  });
 
   private getProcessedCreationEdition(record: CreationEditionRecord): Observable<CreationEditionRecord | undefined> {
     const displayNames$: Observable<string | undefined>[] = [record.editor, record.creator].map((value) => {

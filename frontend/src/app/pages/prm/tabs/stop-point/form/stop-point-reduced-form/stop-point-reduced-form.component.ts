@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, input } from '@angular/core';
 import { StopPointDetailFormGroup } from '../stop-point-detail-form-group';
 import { MeanOfTransport } from '../../../../../../api';
 import { ControlContainer, FormGroup, NgForm, ReactiveFormsModule } from '@angular/forms';
@@ -19,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class StopPointReducedFormComponent implements OnInit {
   private readonly prmVariantInfoService = inject(PrmVariantInfoService);
 
-  @Input() form!: FormGroup<StopPointDetailFormGroup>;
+  readonly form = input.required<FormGroup<StopPointDetailFormGroup>>();
   readonly selectedMeansOfTransport = input<MeanOfTransport[]>();
   readonly isNew = input(false);
 
@@ -30,11 +30,11 @@ export class StopPointReducedFormComponent implements OnInit {
       this.initForm();
     }
     this.meansOfTransportToShow = this.prmVariantInfoService.getPrmMeansOfTransportToShow(
-      this.form.controls.meansOfTransport.value!
+      this.form().controls.meansOfTransport.value!
     );
   }
 
   private initForm() {
-    this.form.controls.meansOfTransport.setValue(this.selectedMeansOfTransport());
+    this.form().controls.meansOfTransport.setValue(this.selectedMeansOfTransport());
   }
 }

@@ -1,13 +1,13 @@
-@if (titleTranslationKey) {
+@if (titleTranslationKey()) {
   <h2 class="font-bold-2xl color-gray-900">
-    {{ titleTranslationKey | translate }}
+    {{ titleTranslationKey() | translate }}
   </h2>
 }
 
 <div class="table-form-container">
   <table
     (matSortChange)="sortChanged($event)"
-    [dataSource]="_records"
+    [dataSource]="records()"
     [ngClass]="{ admin: editable() }"
     aria-describedby="relation-table"
     class="atlas-table"
@@ -49,12 +49,7 @@
 
 @if (editable()) {
   <div>
-    <button
-      (click)="onAddRelation()"
-      [disabled]="editMode()"
-      class="atlas-primary-btn me-2"
-      data-cy="add-relation-btn"
-    >
+    <button (click)="onAddRelation()" [disabled]="editMode()" class="atlas-primary-btn me-2" data-cy="add-relation-btn">
       {{ addBtnNameTranslationKey() | translate }}
     </button>
     @if (relationEditable()) {

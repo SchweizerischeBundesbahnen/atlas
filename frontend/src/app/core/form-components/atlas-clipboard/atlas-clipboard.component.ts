@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, Input, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, input } from '@angular/core';
 import { NotificationService } from '../../notification/notification.service';
 import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   providers: [TranslatePipe],
 })
 export class AtlasClipboardComponent {
-  @Input() value: string | undefined;
+  readonly value = input<string>();
   readonly showMe = input(true);
 
   private readonly notificationService = inject(NotificationService);
