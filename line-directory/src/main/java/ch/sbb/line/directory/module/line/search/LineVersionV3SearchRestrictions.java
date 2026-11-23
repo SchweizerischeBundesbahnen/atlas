@@ -23,7 +23,7 @@ public class LineVersionV3SearchRestrictions {
   private final LineVersionV3RequestParams lineVersionRequestParams;
 
   public Specification<LineVersionV3> getSpecification() {
-    return new ValidOnSpecification<LineVersionV3>(lineVersionRequestParams.getValidOn(), LineVersionV3_.validFrom,
+    return new ValidOnSpecification<>(lineVersionRequestParams.getValidOn(), LineVersionV3_.validFrom,
         LineVersionV3_.validTo)
         .and(new EnumSpecification<>(lineVersionRequestParams.getStatusRestrictions(), BaseVersion_.status))
         .and(new LineObjectTypeSpecification(lineVersionRequestParams.getTypeRestrictions()))

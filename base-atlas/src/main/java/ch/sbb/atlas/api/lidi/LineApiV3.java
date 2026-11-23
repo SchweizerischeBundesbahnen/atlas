@@ -7,10 +7,8 @@ import static ch.sbb.atlas.model.ResponseCodeDescription.VERSIONING_NOT_IMPLEMEN
 import ch.sbb.atlas.annotation.AuthorizedOnly;
 import ch.sbb.atlas.annotation.UnauthorizedAllowed;
 import ch.sbb.atlas.annotation.UnauthorizedAllowed.FurtherLimitations;
-import ch.sbb.atlas.api.model.Container;
 import ch.sbb.atlas.api.model.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,9 +16,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springdoc.core.annotations.ParameterObject;
-import org.springdoc.core.converters.models.PageableAsQueryParam;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,13 +30,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @RequestMapping("v3/lines")
 @Validated
 public interface LineApiV3 {
-
-  @UnauthorizedAllowed(limitations = FurtherLimitations.NONE)
-  @GetMapping("versions")
-  @PageableAsQueryParam
-  @Operation(operationId = "getLineVersionsV3Paged")
-  Container<LineVersionModelV3> getLineVersions(@Parameter(hidden = true) Pageable pageable,
-      @Valid @ParameterObject LineVersionV3RequestParams params);
 
   @UnauthorizedAllowed(limitations = FurtherLimitations.NONE)
   @GetMapping("versions/{slnid}")

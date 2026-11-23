@@ -8,6 +8,7 @@ import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineMeanOfTransport;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.api.model.BaseVersionModel;
+import ch.sbb.atlas.versionable.Versionable;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.AccessMode;
 import jakarta.validation.constraints.Pattern;
@@ -28,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @FieldNameConstants
 @Schema(name = "LineVersionV3")
-public class LineVersionModelV3 extends BaseVersionModel {
+public class LineVersionModelV3 extends BaseVersionModel implements Versionable {
 
   @Schema(description = """
       This ID helps identify versions of a line in the use case front end and/or update.

@@ -16,6 +16,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.sbb.atlas.api.lidi.LineVersionModelV3;
+import ch.sbb.atlas.api.model.Container;
 import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.model.Status;
@@ -41,10 +42,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 class LineVersionV3ServiceTest {
@@ -90,8 +90,7 @@ class LineVersionV3ServiceTest {
             .build())
         .map(LineVersionV3.class::cast)
         .toList();
-    when(lineVersionV3Repository.findAll(any(Specification.class), any(Pageable.class)))
-        .thenReturn(new PageImpl<>(referencingLines, PageRequest.of(0, REFERENCING_LINE_ROW_COUNT), REFERENCING_LINE_ROW_COUNT));
+    when(lineVersionV3Repository.findAll(any(Specification.class), any(Sort.class))).thenReturn(referencingLines);
     when(lineVersionV3Repository.findAllBySlnidIn(anySet())).thenReturn(List.of());
 
     //when
@@ -107,16 +106,15 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldNotQueryParentsWhenPageHoldsOnlyLines() {
     //given
-    when(lineVersionV3Repository.findAll(any(Specification.class), any(Pageable.class)))
-        .thenReturn(new PageImpl<>(List.of(LineVersionV3TestData.line()), PageRequest.of(0, 20), 1));
+    when(lineVersionV3Repository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of(LineVersionV3TestData.line()));
 
     //when
-    Page<LineVersionModelV3> result = lineVersionV3Service.findAll(searchRestrictions(PageRequest.of(0, 20)));
+    Container<LineVersionModelV3> result = lineVersionV3Service.findAll(searchRestrictions(PageRequest.of(0, 20)));
 
     //then
     verify(lineVersionV3Repository, never()).findAllBySlnidIn(anySet());
-    assertThat(result.getContent()).hasSize(1);
-    assertThat(result.getContent().getFirst().getReferencedLine()).isNull();
+    assertThat(result.getObjects()).hasSize(1);
+    assertThat(result.getObjects().getFirst().getReferencedLine()).isNull();
   }
 
   @Test

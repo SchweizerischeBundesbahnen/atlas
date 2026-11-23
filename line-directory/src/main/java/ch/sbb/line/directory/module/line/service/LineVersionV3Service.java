@@ -1,8 +1,10 @@
 package ch.sbb.line.directory.module.line.service;
 
 import ch.sbb.atlas.api.lidi.LineVersionModelV3;
+import ch.sbb.atlas.api.model.Container;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.atlas.model.exception.NotFoundException.IdNotFoundException;
+import ch.sbb.atlas.revoke.service.RevokeService;
 import ch.sbb.atlas.service.OverviewDisplayBuilder;
 import ch.sbb.atlas.versioning.model.VersionedObject;
 import ch.sbb.atlas.versioning.service.VersionableService;
@@ -19,8 +21,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.StaleObjectStateException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,17 +29,36 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class LineVersionV3Service {
+public class LineVersionV3Service extends RevokeService<LineVersionV3> {
 
   private final LineVersionV3Repository lineVersionV3Repository;
   private final VersionableService versionableService;
   private final LineVersionV3ValidationService lineVersionV3ValidationService;
   private final LineV3ShorteningService lineV3ShorteningService;
 
-  public Page<LineVersionModelV3> findAll(LineVersionV3SearchRestrictions searchRestrictions) {
-    Page<LineVersionV3> versions = lineVersionV3Repository.findAll(searchRestrictions.getSpecification(),
-        searchRestrictions.getPageable());
-    return new PageImpl<>(toModels(versions.getContent()), searchRestrictions.getPageable(), versions.getTotalElements());
+  @Transactional
+  public void revokeLine(String slnid) {
+    revoke(slnid);
+    lineVersionV3Repository.findReferencingSlnids(slnid).forEach(this::revoke);
+  }
+
+  @Override
+  protected List<LineVersionV3> findBySid4ptOrderByValidFrom(String slnid) {
+    return findLineVersions(slnid);
+  }
+
+  @Override
+  protected void saveAll(List<LineVersionV3> versions) {
+    lineVersionV3Repository.saveAll(versions);
+  }
+
+  public Container<LineVersionModelV3> findAll(LineVersionV3SearchRestrictions searchRestrictions) {
+    Pageable pageable = searchRestrictions.getPageable();
+    List<LineVersionV3> versions = lineVersionV3Repository.findAll(searchRestrictions.getSpecification(), pageable.getSort());
+
+    List<LineVersionModelV3> displayableVersions = OverviewDisplayBuilder.mergeVersionsForDisplay(toModels(versions),
+        LineVersionModelV3::getSlnid);
+    return OverviewDisplayBuilder.toPagedContainer(displayableVersions, pageable);
   }
 
   public List<LineVersionModelV3> findBySlnid(String slnid) {
