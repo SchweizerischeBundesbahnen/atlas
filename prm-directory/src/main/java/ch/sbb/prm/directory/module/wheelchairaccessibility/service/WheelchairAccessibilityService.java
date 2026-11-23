@@ -2,6 +2,7 @@ package ch.sbb.prm.directory.module.wheelchairaccessibility.service;
 
 import ch.sbb.atlas.api.prm.model.wheelchairaccessibility.WheelchairAccessibilityState;
 import ch.sbb.atlas.model.DateRange;
+import ch.sbb.atlas.model.exception.SloidNotFoundException;
 import ch.sbb.atlas.wheelchairaccessibility.calculator.WheelchairAccessibility;
 import ch.sbb.atlas.wheelchairaccessibility.model.Accessibility;
 import ch.sbb.atlas.wheelchairaccessibility.model.AccessibilityFilter;
@@ -63,6 +64,9 @@ public class WheelchairAccessibilityService {
 
   public Accessibility calculateForPlatform(String platformSloid, LocalDate startingFrom) {
     List<PlatformVersion> platform = platformService.getAllVersions(platformSloid);
+    if (platform.isEmpty()) {
+      throw new SloidNotFoundException(platformSloid);
+    }
     String stopPointSloid = platform.getFirst().getParentServicePointSloid();
     List<StopPointVersion> stopPoint = stopPointService.findAllBySloidOrderByValidFrom(stopPointSloid);
     List<RelationVersion> relations = relationService.getRelationsByParentServicePointSloid(stopPointSloid);
