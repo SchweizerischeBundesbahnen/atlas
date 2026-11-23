@@ -1,9 +1,12 @@
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FieldTree, form } from '@angular/forms/signals';
 import {
   SwissCanton,
   TimetableHearingStatementResponsibleTransportCompany,
   TimetableHearingStatementV2,
 } from '../../../api';
+import { StatementDetailForm, StatementDetailFormModel } from './statement-detail/statement-detail-form';
 
 const responsibleTransportCompanies: Array<TimetableHearingStatementResponsibleTransportCompany> = [
   {
@@ -14,23 +17,12 @@ const responsibleTransportCompanies: Array<TimetableHearingStatementResponsibleT
   },
 ];
 
-const statementSender = new FormGroup({
-  city: new FormControl(),
-  firstName: new FormControl(),
-  lastName: new FormControl(),
-  organisation: new FormControl(),
-  street: new FormControl(),
-  zip: new FormControl(),
-  emails: new FormControl(['a@a.ch']),
-});
-
-export const statementFormGroup = new FormGroup({
-  statementSender: statementSender,
-  documents: new FormBuilder().array([]),
-  topic: new FormControl('Cosa vuoi'),
-  responsibleTransportCompanies: new FormControl(responsibleTransportCompanies ?? []),
-  stopPlace: new FormControl('Bern'),
-});
+/** Signal form over the given statement. Must be called after TestBed is configured. */
+export function createStatementForm(
+  source: TimetableHearingStatementV2 = { ...statement, timetableYear: 2025, responsibleTransportCompanies }
+): FieldTree<StatementDetailFormModel> {
+  return TestBed.runInInjectionContext(() => form(signal(StatementDetailForm.toFormModel(source))));
+}
 
 export const statement: TimetableHearingStatementV2 = {
   id: 1234,

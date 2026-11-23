@@ -9,7 +9,7 @@ import { SearchSelectComponent } from '../search-select/search-select.component'
 import { AtlasFieldErrorComponent } from '../atlas-field-error/atlas-field-error.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { translateServiceProvider } from '../../../app.testing.mocks';
-import { inputBinding, signal } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
 
 describe('TransportCompanySelectComponent', () => {
   let component: TransportCompanySelectComponent;
@@ -26,7 +26,12 @@ describe('TransportCompanySelectComponent', () => {
         AtlasLabelFieldComponent,
         AtlasFieldErrorComponent,
       ],
-      providers: [TranslatePipe, translateServiceProvider, provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        TranslatePipe,
+        translateServiceProvider,
+        provideHttpClientTesting(),
+      ],
     });
 
     const formGroupInputName: keyof TransportCompanySelectComponent = 'formGroup';

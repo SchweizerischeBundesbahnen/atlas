@@ -14,9 +14,8 @@
           <atlas-select
             [valueExtractor]="identity"
             (selectChanged)="changeSelectedYearFromDropdown($event.value[0])"
-            [additionalLabelspace]="0"
-            [options]="YEAR_DROPDOWN_OPTIONS"
-            [value]="yearSelection()"
+            [field]="selectionForm.year"
+            [options]="yearDropdownOptions()"
             dataCy="selectTthYear"
             label="TTH.SELECT_YEAR"
           />
@@ -28,9 +27,8 @@
           <atlas-select
             [valueExtractor]="identity"
             (selectChanged)="changeSelectedCantonFromDropdown($event.value[0])"
-            [additionalLabelspace]="0"
+            [field]="selectionForm.canton"
             [options]="CANTON_DROPDOWN_OPTIONS"
-            [value]="defaultDropdownCantonSelection"
             dataCy="swissCanton"
             label="TTH.SELECT_CANTON"
             optionTranslateLabelPrefix="TTH.CANTON."

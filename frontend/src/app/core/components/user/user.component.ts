@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../auth/auth.service';
 import { ApplicationRole, ApplicationType, Permission } from '../../../api';
 import { UserService } from '../../auth/user/user.service';
@@ -12,37 +13,31 @@ import { Pages } from '../../../pages/pages';
 @Component({
   selector: 'atlas-user',
   templateUrl: './user.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user.component.scss'],
   imports: [MatButton, MatMenuTrigger, MatMenu, TranslatePipe],
   providers: [TranslatePipe],
 })
-export class UserComponent implements OnInit {
+export class UserComponent {
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
 
-  user: User | undefined;
-  userName: string | undefined;
-  isLoggedIn = false;
-  isAdmin = false;
-  permissions: Permission[] | undefined;
+  readonly user = signal<User | undefined>(undefined);
+  readonly userName = computed(() => this.removeDepartment(this.user()?.name));
+  readonly isLoggedIn = signal(false);
+  readonly isAdmin = signal(false);
+  readonly permissions = signal<Permission[] | undefined>(undefined);
 
-  ngOnInit(): void {
-    this.userService.userChanged.subscribe(() => this.init());
+  constructor() {
+    this.userService.userChanged.pipe(takeUntilDestroyed()).subscribe(() => this.init());
   }
 
   init() {
-    this.isLoggedIn = this.userService.loggedIn;
-    if (this.isLoggedIn) {
-      this.user = this.userService.currentUser;
-      this.extractUserName();
+    this.isLoggedIn.set(this.userService.loggedIn);
+    if (this.isLoggedIn()) {
+      this.user.set(this.userService.currentUser);
       this.loadPermissions();
     }
-  }
-
-  extractUserName() {
-    this.userName = this.removeDepartment(this.user?.name);
   }
 
   removeDepartment(username?: string) {
@@ -54,10 +49,12 @@ export class UserComponent implements OnInit {
   }
 
   loadPermissions() {
-    this.isAdmin = this.userService.isAdmin;
-    this.permissions = this.userService.permissions.filter(
-      (permission) =>
-        !(permission.application === ApplicationType.TimetableHearing && permission.role === ApplicationRole.Reader)
+    this.isAdmin.set(this.userService.isAdmin);
+    this.permissions.set(
+      this.userService.permissions.filter(
+        (permission) =>
+          !(permission.application === ApplicationType.TimetableHearing && permission.role === ApplicationRole.Reader)
+      )
     );
   }
 

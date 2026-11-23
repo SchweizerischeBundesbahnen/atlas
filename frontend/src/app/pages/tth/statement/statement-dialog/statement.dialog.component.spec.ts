@@ -1,3 +1,4 @@
+import { inject, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { SwissCanton, TimetableHearingStatementV2 } from '../../../../api';
@@ -5,9 +6,9 @@ import { AppTestingModule } from '../../../../app.testing.module';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
-import { StatementDialogComponent } from './statement.dialog.component';
+import { StatementDialogComponent, StatementDialogData } from './statement.dialog.component';
 import { FormModule } from '../../../../core/module/form.module';
-import { FormControl, FormGroup } from '@angular/forms';
+import { form } from '@angular/forms/signals';
 import { NotificationService } from '../../../../core/notification/notification.service';
 import { MockAtlasButtonComponent } from '../../../../app.testing.mocks';
 import { of } from 'rxjs';
@@ -32,10 +33,17 @@ const statement: TimetableHearingStatementV2 = {
     emails: new Set('atlas@sbb.ch'),
   },
 };
-const form = new FormGroup({
-  swissCanton: new FormControl(SwissCanton.Bern),
-  cantonTransferComment: new FormControl('Changing canton.'),
-});
+import { StatementDetailForm } from '../statement-detail/statement-detail-form';
+import { FormValidators } from '../../../../core/validation/form-validators.service';
+
+function createDialogData(): StatementDialogData {
+  const formValidators = inject(FormValidators);
+  const statementForm = form(
+    signal({ ...StatementDetailForm.toFormModel(statement), cantonTransferComment: 'Changing canton.' }),
+    (schemaPath) => formValidators.maxLength(schemaPath.cantonTransferComment, 280)
+  );
+  return { statementForm, toApiModel: () => statement };
+}
 
 describe('StatementDialogComponent', () => {
   let component: StatementDialogComponent;
@@ -44,11 +52,13 @@ describe('StatementDialogComponent', () => {
   mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(statement));
 
   beforeEach(() => {
+    mockTimetableHearingStatementsService.updateHearingStatement.mockClear();
     dialogRefSpy = { close: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, StatementDialogComponent, MockAtlasButtonComponent],
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: form },
+        provideZonelessChangeDetection(),
+        { provide: MAT_DIALOG_DATA, useFactory: createDialogData },
         { provide: NotificationService, useValue: notificationServiceSpy },
         { provide: MatDialogRef, useValue: dialogRefSpy },
         {
@@ -70,6 +80,17 @@ describe('StatementDialogComponent', () => {
     //then
     expect(dialogRefSpy.close).toHaveBeenCalledTimes(1);
     expect(notificationServiceSpy.success).toHaveBeenCalledWith('TTH.STATEMENT.NOTIFICATION.EDIT_SUCCESS');
+  });
+
+  it('should keep the dialog open while the transfer comment is invalid', () => {
+    //given
+    const data: StatementDialogData = TestBed.inject(MAT_DIALOG_DATA);
+    data.statementForm.cantonTransferComment().value.set('x'.repeat(281));
+    //when
+    component.changeCantonAndAddComment();
+    //then
+    expect(dialogRefSpy.close).not.toHaveBeenCalled();
+    expect(mockTimetableHearingStatementsService.updateHearingStatement).not.toHaveBeenCalled();
   });
 
   it('should go back to edit mode', () => {

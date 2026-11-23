@@ -1,41 +1,38 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { AtlasLabelFieldComponent } from '@atlas/form';
-import { TextFieldComponent } from '../../../../core/form-components/text-field/text-field.component';
-import { TimetableFieldNumberSelectComponent } from '../../../../core/form-components/ttfn-select/timetable-field-number-select.component';
+import { Component, inject, input } from '@angular/core';
+import { FieldTree } from '@angular/forms/signals';
+import { AtlasLabelFieldComponent, AtlasTextFieldComponent } from '@atlas/form';
 import { TranslatePipe } from '@ngx-translate/core';
-import { TransportCompanySelectComponent } from '../../../../core/form-components/tu-select/transport-company-select.component';
-import { FormGroup } from '@angular/forms';
-import { StatementDetailFormGroup } from '../statement-detail/statement-detail-form-group';
-import { TimetableFieldNumber, TimetableHearingStatementV2, TransportCompany } from '../../../../api';
+import { AtlasTuSelectComponent } from '../../../../core/form-components/atlas-tu-select/atlas-tu-select.component';
+import { AtlasTtfnSelectComponent } from '../../../../core/form-components/atlas-ttfn-select/atlas-ttfn-select.component';
+import { StatementDetailFormModel } from '../statement-detail/statement-detail-form';
+import { TimetableHearingStatementV2 } from '../../../../api';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
 
 @Component({
   selector: 'atlas-statement-data',
   imports: [
     AtlasLabelFieldComponent,
-    TextFieldComponent,
-    TimetableFieldNumberSelectComponent,
+    AtlasTextFieldComponent,
+    AtlasTtfnSelectComponent,
     TranslatePipe,
-    TransportCompanySelectComponent,
+    AtlasTuSelectComponent,
   ],
   templateUrl: './statement-data.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./statement-data.component.scss'],
 })
 export class StatementDataComponent {
-  readonly form = input.required<FormGroup<StatementDetailFormGroup>>();
-  readonly statement = input.required<TimetableHearingStatementV2>();
+  readonly statementForm = input.required<FieldTree<StatementDetailFormModel>>();
+  readonly statement = input<TimetableHearingStatementV2>();
   readonly isNew = input<boolean>();
 
   private readonly timetableHearingStatementsService = inject(TimetableHearingStatementInternalService);
 
-  ttfnSelectionChanged(newTtfn?: TimetableFieldNumber) {
-    if (newTtfn) {
+  ttfnSelectionChanged(newTtfnid: string | null) {
+    if (newTtfnid) {
+      const statementForm = this.statementForm();
       this.timetableHearingStatementsService
-        .getResponsibleTransportCompanies(newTtfn.ttfnid!, this.form().value.timetableYear! - 1)
-        .subscribe((result: TransportCompany[]) => {
-          this.form().controls.responsibleTransportCompanies.setValue(result);
-        });
+        .getResponsibleTransportCompanies(newTtfnid, statementForm.timetableYear().value()! - 1)
+        .subscribe((result) => statementForm.responsibleTransportCompanies().value.set(result));
     }
   }
 }

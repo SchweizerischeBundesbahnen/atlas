@@ -4,7 +4,7 @@
       <div class="dossier-form">
         <h1 class="font-bold-4xl mt-5">
           {{
-            isNew ? ('TTH.DOSSIER.NEW' | translate) : ('TTH.DOSSIER.DOSSIER' | translate) + ' ' + form.controls.id.value
+            isNew ? ('TTH.DOSSIER.NEW' | translate) : ('TTH.DOSSIER.DOSSIER' | translate) + ' ' + currentDossier()?.id
           }}
         </h1>
 
@@ -12,7 +12,7 @@
           <div class="d-flex">
             <atlas-label-field fieldLabel="TTH.STATEMENT.TOPIC" [required]="true" />
             <div class="col-8 ms-2">
-              <atlas-text-field [formGroup]="form" controlName="topic" [required]="true" />
+              <atlas-text-field [field]="dossierForm.topic" fieldName="topic" [required]="true" />
             </div>
           </div>
         </div>
@@ -21,10 +21,14 @@
           <div class="font-bold-xl">
             {{ 'TTH.DOSSIER.STATEMENTS' | translate }}
           </div>
-          <atlas-statement-select [(selectedStatements)]="selectedStatements" [removeOptionEnabled]="form.enabled" />
-          <atlas-field-error [control]="form.controls.statementIds" />
+          <atlas-statement-select
+            [selectedStatements]="formModel().statementIds"
+            (selectedStatementsChange)="setSelectedStatements($event)"
+            [removeOptionEnabled]="editMode()"
+          />
+          <atlas-field-error [field]="dossierForm.statementIds" />
 
-          @if (form.enabled) {
+          @if (editMode()) {
             <atlas-button
               (buttonClicked)="openAddStatementsDialog()"
               buttonDataCy="add-statements"
@@ -103,49 +107,47 @@
                   ]"
                 />
                 <atlas-user-select
-                  [form]="form"
-                  controlName="boContactMail"
+                  [field]="dossierForm.boContactMail"
                   searchMode="boDossierAnsweringUsers"
                   bindValue="originalMail"
                 />
               </div>
 
               <div>
-                <atlas-form-date
-                  [formGroup]="form"
-                  controlName="boDeadlineToAnswer"
+                <atlas-date
+                  [field]="dossierForm.boDeadlineToAnswer"
+                  fieldName="boDeadlineToAnswer"
                   label="TTH.DOSSIER.BO_DEADLINE_TO_ANSWER"
-                  [required]="false"
                 />
               </div>
 
               <div class="mt-3">
                 <atlas-comment
-                  [formGroup]="form"
+                  [field]="dossierForm.question"
+                  fieldName="question"
                   [displayLabel]="true"
                   label="TTH.DOSSIER.BO_QUESTION"
                   subLabel="TTH.DOSSIER.BO_QUESTION_INFO"
-                  controlName="question"
-                  maxChars="5000"
+                  [maxChars]="textMaxChars"
                 />
               </div>
-              @if (form.controls.answerToCanton.getRawValue()) {
+              @if (hasAnswerToCanton()) {
                 <div class="d-flex flex-column col-12 mt-2 mb-4">
                   <atlas-comment
-                    [formGroup]="form"
-                    controlName="answerToCanton"
+                    [field]="dossierForm.answerToCanton"
+                    fieldName="answerToCanton"
                     label="TTH.DOSSIER.BO_ANSWER"
-                    maxChars="5000"
+                    [maxChars]="textMaxChars"
                   />
                 </div>
               }
-              @if (this.cantonShort && form.disabled && isSendableToBo) {
+              @if (cantonShort() && !editMode() && isSendableToBo()) {
                 <div class="mt-3">
                   <atlas-button
                     (buttonClicked)="sendToBo()"
                     buttonDataCy="send-to-bo"
                     buttonText="TTH.DOSSIER.SEND_TO_BO"
-                    [canton]="cantonShort!"
+                    [canton]="cantonShort()!"
                     applicationType="TIMETABLE_HEARING"
                     buttonStyleClass="atlas-primary-btn"
                     buttonType="cantonWritePermission"
@@ -164,34 +166,32 @@
           <atlas-spacer [divider]="true" height="10px" />
           <div class="d-flex flex-column mt-3">
             <atlas-comment
-              [formGroup]="form"
+              [field]="dossierForm.internalComment"
+              fieldName="internalComment"
               [displayLabel]="true"
               label="TTH.DOSSIER.INTERNAL_COMMENT"
-              controlName="internalComment"
-              maxChars="5000"
+              [maxChars]="textMaxChars"
             />
           </div>
         </div>
 
         <div class="mt-5">
           <atlas-comment
-            [formGroup]="form"
+            [field]="dossierForm.publicComment"
+            fieldName="publicComment"
             [displayLabel]="true"
             label="TTH.DOSSIER.PUBLIC_COMMENT"
-            controlName="publicComment"
-            maxChars="5000"
+            [maxChars]="textMaxChars"
           />
         </div>
         @if (!isNew) {
           <div class="mt-5">
             <span class="font-bold-lg pe-1">{{ 'TTH.DOSSIER.STATUS' | translate }}:</span>
-            <span>{{ 'TTH.DOSSIER.DOSSIER_STATUS.' + currentDossier?.dossierStatus | translate }}</span>
-            @if (form.enabled) {
+            <span>{{ 'TTH.DOSSIER.DOSSIER_STATUS.' + currentDossier()?.dossierStatus | translate }}</span>
+            @if (editMode()) {
               <div class="mt-3">
                 <atlas-select
-                  [valueExtractor]="identity"
-                  [control]="form.controls.dossierStatus"
-                  [additionalLabelspace]="0"
+                  [field]="dossierForm.dossierStatus"
                   [options]="formStatusOptions"
                   optionTranslateLabelPrefix="TTH.DOSSIER.DOSSIER_STATUS."
                   dataCy="dossierStatus"
@@ -210,16 +210,16 @@
     <atlas-detail-footer>
       <atlas-button
         (buttonClicked)="back()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="back-to-overview"
         buttonText="COMMON.BACK_TO_OVERVIEW"
         buttonType="whiteFooterNonEdit"
         wrapperStyleClass="me-3"
       />
-      @if (form.disabled && cantonShort && isEditable) {
+      @if (!editMode() && cantonShort() && isEditable()) {
         <atlas-button
           (buttonClicked)="toggleEdit()"
-          [canton]="cantonShort"
+          [canton]="cantonShort()"
           applicationType="TIMETABLE_HEARING"
           buttonDataCy="edit"
           buttonStyleClass="atlas-primary-btn"
@@ -230,7 +230,7 @@
       }
       <atlas-button
         (buttonClicked)="toggleEdit()"
-        [footerEdit]="form.enabled"
+        [footerEdit]="editMode()"
         buttonDataCy="cancel"
         buttonText="COMMON.CANCEL"
         buttonType="whiteFooterEdit"
@@ -238,18 +238,18 @@
       />
       <atlas-button
         (buttonClicked)="save()"
-        [disabled]="!form.dirty"
-        [footerEdit]="form.enabled"
+        [disabled]="!dirty()"
+        [footerEdit]="editMode()"
         [submitButton]="true"
         buttonDataCy="save-item"
         buttonText="COMMON.SAVE"
         buttonType="whiteFooterEdit"
       />
-      @if (this.cantonShort && form.disabled && currentDossier) {
-        @if (cancelableStates.includes(currentDossier.dossierStatus!)) {
+      @if (cantonShort() && !editMode() && currentDossier()) {
+        @if (cancelableStates.includes(currentDossier()!.dossierStatus!)) {
           <atlas-button
             (buttonClicked)="completeDossier('CANCELED')"
-            [canton]="cantonShort"
+            [canton]="cantonShort()"
             applicationType="TIMETABLE_HEARING"
             buttonDataCy="cancel-dossier"
             buttonStyleClass="atlas-primary-btn"
@@ -258,10 +258,10 @@
             wrapperStyleClass="me-3"
           />
         }
-        @if (dissolvableStates.includes(currentDossier.dossierStatus!)) {
+        @if (dissolvableStates.includes(currentDossier()!.dossierStatus!)) {
           <atlas-button
             (buttonClicked)="completeDossier('DISSOLVED')"
-            [canton]="cantonShort"
+            [canton]="cantonShort()"
             applicationType="TIMETABLE_HEARING"
             buttonDataCy="dissolve-dossier"
             buttonStyleClass="atlas-primary-btn"

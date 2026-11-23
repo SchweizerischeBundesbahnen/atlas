@@ -1,86 +1,88 @@
 import { ActivatedRoute, Router } from '@angular/router';
+import { computed, inject, signal } from '@angular/core';
+import { disabled, form } from '@angular/forms/signals';
 import { TimetableHearingStatementInternalService } from '../../../../api/service/tth/timetable-hearing-statement-internal.service';
-import { inject } from '@angular/core';
 import { HearingStatus, TimetableHearingStatementV2 } from '../../../../api';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import {
-  StatementDetailFormGroup,
-  StatementSenderFormGroup,
-  TimetableHearingStatementBuilder,
-  TimetableHearingStatementDocumentGroup,
-} from './statement-detail-form-group';
-import { AtlasFieldLengthValidator } from '../../../../core/validation/field-lengths/atlas-field-length-validator';
-import { WhitespaceValidator } from '../../../../core/validation/whitespace/whitespace-validator';
-import { AtlasCharsetsValidator } from '../../../../core/validation/charsets/atlas-charsets-validator';
 import { Pages } from '../../../pages';
 import { FileDownloadService } from '../../../../core/components/file-upload/file/file-download.service';
+import { FormValidators } from '../../../../core/validation/form-validators.service';
+import {
+  STATEMENT_CANTON_TRANSFER_COMMENT_MAX_LENGTH,
+  STATEMENT_SENDER_CITY_MAX_LENGTH,
+  STATEMENT_SENDER_MAX_LENGTH,
+  STATEMENT_SENDER_ZIP_MAX,
+  STATEMENT_SENDER_ZIP_MIN,
+  STATEMENT_STOP_PLACE_MAX_LENGTH,
+  STATEMENT_TEXT_MAX_LENGTH,
+  STATEMENT_TOPIC_MAX_LENGTH,
+  StatementDetailForm,
+  StatementDetailFormModel,
+} from './statement-detail-form';
 
 export abstract class StatementDetailBaseComponent {
   protected readonly router = inject(Router);
   protected readonly route = inject(ActivatedRoute);
   protected readonly timetableHearingStatementsService = inject(TimetableHearingStatementInternalService);
+  private readonly formValidators = inject(FormValidators);
 
-  statement: TimetableHearingStatementV2 | undefined;
-  protected hearingStatus!: HearingStatus;
-  form!: FormGroup<StatementDetailFormGroup>;
-  uploadedFiles: File[] = [];
+  readonly statement = signal<TimetableHearingStatementV2 | undefined>(undefined);
+  readonly hearingStatus = signal<HearingStatus | undefined>(undefined);
+  readonly isNew = signal(false);
+  readonly editMode = signal(false);
+
+  readonly formModel = signal<StatementDetailFormModel>(StatementDetailForm.toFormModel());
+  readonly statementForm = form(this.formModel, (schemaPath) => {
+    disabled(schemaPath, { when: () => !this.editMode() });
+    disabled(schemaPath.statementStatus, { when: () => this.isNew() });
+
+    this.formValidators.required(schemaPath.timetableYear);
+    this.formValidators.required(schemaPath.statementStatus);
+    this.formValidators.required(schemaPath.swissCanton);
+    this.formValidators.maxLength(schemaPath.stopPlace, STATEMENT_STOP_PLACE_MAX_LENGTH);
+    this.formValidators.blankOrEmptySpaceSurrounding(schemaPath.stopPlace);
+    this.formValidators.required(schemaPath.statement);
+    this.formValidators.maxLength(schemaPath.statement, STATEMENT_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.anonymousStatement, STATEMENT_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.publicComment, STATEMENT_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.internalComment, STATEMENT_TEXT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.cantonTransferComment, STATEMENT_CANTON_TRANSFER_COMMENT_MAX_LENGTH);
+    this.formValidators.maxLength(schemaPath.topic, STATEMENT_TOPIC_MAX_LENGTH);
+
+    const sender = schemaPath.statementSender;
+    this.formValidators.maxLength(sender.firstName, STATEMENT_SENDER_MAX_LENGTH);
+    this.formValidators.maxLength(sender.lastName, STATEMENT_SENDER_MAX_LENGTH);
+    this.formValidators.maxLength(sender.organisation, STATEMENT_SENDER_MAX_LENGTH);
+    this.formValidators.numeric(sender.zip);
+    this.formValidators.numberRange(sender.zip, STATEMENT_SENDER_ZIP_MIN, STATEMENT_SENDER_ZIP_MAX);
+    this.formValidators.maxLength(sender.city, STATEMENT_SENDER_CITY_MAX_LENGTH);
+    this.formValidators.maxLength(sender.street, STATEMENT_SENDER_MAX_LENGTH);
+    this.formValidators.atLeastOneSelected(sender.emails);
+  });
+
+  readonly dirty = computed(() => this.statementForm().dirty());
+  readonly documents = computed(() => this.formModel().documents);
+  readonly alreadySavedDocuments = computed(() => this.documents().map((document) => document.fileName));
+
+  protected resetForm(statement: TimetableHearingStatementV2 | undefined) {
+    this.statementForm().reset(StatementDetailForm.toFormModel(statement));
+  }
 
   protected backToOverview() {
     this.router
-      .navigate([Pages.TTH.path, this.route.snapshot.params.canton.toLowerCase(), this.hearingStatus.toLowerCase()], {
-        queryParams: {
-          year: this.statement?.timetableYear,
-        },
-      })
+      .navigate(
+        [Pages.TTH.path, this.route.snapshot.params.canton.toLowerCase(), this.hearingStatus()!.toLowerCase()],
+        {
+          queryParams: {
+            year: this.statement()?.timetableYear,
+          },
+        }
+      )
       .then();
   }
 
   protected downloadFile(fileName: string) {
     this.timetableHearingStatementsService
-      .getStatementDocument(this.statement!.id!, fileName)
+      .getStatementDocument(this.statement()!.id!, fileName)
       .subscribe((response) => FileDownloadService.downloadFile(fileName, response));
-  }
-
-  protected getFormGroup(statement: TimetableHearingStatementV2 | undefined): FormGroup {
-    return new FormGroup<StatementDetailFormGroup>({
-      id: new FormControl(statement?.id),
-      timetableYear: new FormControl(statement?.timetableYear, [Validators.required]),
-      statementStatus: new FormControl(statement?.statementStatus, [Validators.required]),
-      ttfnid: new FormControl(statement?.ttfnid),
-      responsibleTransportCompanies: new FormControl(statement?.responsibleTransportCompanies ?? []),
-      oldSwissCanton: new FormControl(statement?.oldSwissCanton),
-      swissCanton: new FormControl(statement?.swissCanton, [Validators.required]),
-      stopPlace: new FormControl(statement?.stopPlace, [
-        AtlasFieldLengthValidator.length_255,
-        WhitespaceValidator.blankOrEmptySpaceSurrounding,
-      ]),
-      statementSender: new FormGroup<StatementSenderFormGroup>({
-        firstName: new FormControl(statement?.statementSender?.firstName, [AtlasFieldLengthValidator.length_100]),
-        lastName: new FormControl(statement?.statementSender?.lastName, [AtlasFieldLengthValidator.length_100]),
-        organisation: new FormControl(statement?.statementSender?.organisation, [AtlasFieldLengthValidator.length_100]),
-        zip: new FormControl(statement?.statementSender?.zip, [
-          AtlasCharsetsValidator.numeric,
-          Validators.min(1000),
-          Validators.max(99999),
-        ]),
-        city: new FormControl(statement?.statementSender?.city, [AtlasFieldLengthValidator.length_50]),
-        street: new FormControl(statement?.statementSender?.street, [AtlasFieldLengthValidator.length_100]),
-        emails: new FormControl(Array.from(statement?.statementSender?.emails ?? []), [Validators.required]),
-      }),
-      statement: new FormControl(statement?.statement, [Validators.required, AtlasFieldLengthValidator.statement]),
-      anonymousStatement: new FormControl(statement?.anonymousStatement, [AtlasFieldLengthValidator.statement]),
-      statementAnonymous: new FormControl(statement?.statementAnonymous),
-      publicComment: new FormControl(statement?.publicComment, [AtlasFieldLengthValidator.statement]),
-      internalComment: new FormControl(statement?.internalComment, [AtlasFieldLengthValidator.statement]),
-      cantonTransferComment: new FormControl(statement?.cantonTransferComment, [AtlasFieldLengthValidator.length_280]),
-      topic: new FormControl(statement?.topic, [AtlasFieldLengthValidator.length_255]),
-      documents: new FormArray<FormGroup<TimetableHearingStatementDocumentGroup>>(
-        statement?.documents
-          ?.map((document) => TimetableHearingStatementBuilder.buildTimetableHearingStatementDocumentGroup(document))
-          .sort((a, b) => a.getRawValue().fileName!.localeCompare(b.getRawValue().fileName!)) ?? []
-      ),
-      etagVersion: new FormControl(statement?.etagVersion),
-      editor: new FormControl(statement?.editor),
-    });
   }
 }

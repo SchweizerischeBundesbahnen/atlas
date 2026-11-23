@@ -19,10 +19,10 @@
   <ng-content />
   <div class="pt-2 pb-5 comment">
     <atlas-comment
-      [formGroup]="formGroup()"
-      controlName="{{ controlName() }}"
+      [field]="commentField()"
+      [fieldName]="fieldName()"
       label="TTH.DIALOG.COMMENT_LABEL"
-      maxChars="{{ maxChars() }}"
+      [maxChars]="maxChars()"
     />
   </div>
   <mat-dialog-actions class="justify-content-end">

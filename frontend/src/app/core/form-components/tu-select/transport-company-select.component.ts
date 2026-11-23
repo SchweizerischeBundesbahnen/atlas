@@ -1,14 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  SimpleChanges,
-  output,
-  input,
-} from '@angular/core';
+import { Component, inject, OnChanges, OnDestroy, OnInit, signal, SimpleChanges, output, input } from '@angular/core';
 import { Observable, of, Subscription } from 'rxjs';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TransportCompany } from '../../../api';
@@ -21,7 +11,6 @@ import { TransportCompanyService } from '../../../api/service/bodi/transport-com
 @Component({
   selector: 'atlas-tu-select',
   templateUrl: './transport-company-select.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SearchSelectComponent, ReactiveFormsModule, AtlasLabelFieldComponent],
   providers: [TranslatePipe],
 })
@@ -35,7 +24,7 @@ export class TransportCompanySelectComponent implements OnInit, OnDestroy, OnCha
   readonly selectedTransportCompanyChanged = output();
   readonly tuSelectionChanged = output<TransportCompany>();
 
-  transportCompanies: Observable<TransportCompany[]> = of([]);
+  readonly transportCompanies = signal<Observable<TransportCompany[]>>(of([]));
   alreadySelectedTransportCompany: TransportCompany[] = [];
   private formSubscription?: Subscription;
   private readonly transportCompanyService = inject(TransportCompanyService);
@@ -45,10 +34,9 @@ export class TransportCompanySelectComponent implements OnInit, OnDestroy, OnCha
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.formGroup) {
-      if (this.formSubscription) {
-        this.formSubscription.unsubscribe();
-      }
+    // the first change is handled by ngOnInit, otherwise the control would be subscribed twice
+    if (changes.formGroup && !changes.formGroup.firstChange) {
+      this.formSubscription?.unsubscribe();
       this.init();
     }
   }
@@ -67,19 +55,21 @@ export class TransportCompanySelectComponent implements OnInit, OnDestroy, OnCha
 
   searchTransportCompany(searchString: string) {
     if (searchString) {
-      this.transportCompanies = this.transportCompanyService
-        .getTransportCompanies([searchString], undefined, undefined, undefined, ['number,ASC'])
-        .pipe(
-          map((value) => {
-            const transportCompaniesNotDuplicated: TransportCompany[] = [];
-            value.objects?.forEach((val) => {
-              if (!this.alreadySelectedTransportCompany.map((tc) => tc.id).includes(val.id)) {
-                transportCompaniesNotDuplicated.push(val);
-              }
-            });
-            return transportCompaniesNotDuplicated ?? [];
-          })
-        );
+      this.transportCompanies.set(
+        this.transportCompanyService
+          .getTransportCompanies([searchString], undefined, undefined, undefined, ['number,ASC'])
+          .pipe(
+            map((value) => {
+              const transportCompaniesNotDuplicated: TransportCompany[] = [];
+              value.objects?.forEach((val) => {
+                if (!this.alreadySelectedTransportCompany.map((tc) => tc.id).includes(val.id)) {
+                  transportCompaniesNotDuplicated.push(val);
+                }
+              });
+              return transportCompaniesNotDuplicated ?? [];
+            })
+          )
+      );
     }
   }
 

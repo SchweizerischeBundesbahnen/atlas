@@ -1,4 +1,4 @@
-import { Component, contentChild, inject, input, OnInit, output, signal, TemplateRef } from '@angular/core';
+import { Component, contentChild, effect, inject, input, OnInit, output, signal, TemplateRef } from '@angular/core';
 import { MatSort, MatSortHeader, Sort, SortDirection } from '@angular/material/sort';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { TableColumn } from './table-column';
@@ -94,6 +94,21 @@ export class TableComponent<DATATYPE> implements OnInit {
 
   private readonly tableService = inject(TableService);
 
+  /**
+   * SelectionModel mutates its selection in place, also when callers select/clear rows programmatically.
+   * Its change stream is mirrored into a signal so the OnPush checkbox state re-renders on every change.
+   */
+  private readonly selectionVersion = signal(0);
+
+  constructor() {
+    effect((onCleanup) => {
+      const subscription = this.checkBoxSelection().changed.subscribe(() =>
+        this.selectionVersion.update((version) => version + 1)
+      );
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
+
   get pageSize(): number {
     return this.tableService.pageSize;
   }
@@ -161,7 +176,13 @@ export class TableComponent<DATATYPE> implements OnInit {
     this.emitTableChangedEvent();
   }
 
+  isSelected(row: DATATYPE): boolean {
+    this.selectionVersion();
+    return this.checkBoxSelection().isSelected(row);
+  }
+
   isAllSelected() {
+    this.selectionVersion();
     const numSelected = this.checkBoxSelection().selected.length;
     return numSelected === this.pageSize || numSelected === this.totalCount();
   }

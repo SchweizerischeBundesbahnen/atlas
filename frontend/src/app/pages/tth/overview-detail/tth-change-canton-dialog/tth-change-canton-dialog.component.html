@@ -1,19 +1,18 @@
 <atlas-base-change-dialog
   (changeEvent)="onClick()"
   [dialogRef]="dialogRef"
-  [formGroup]="formGroup"
-  controlName="cantonChangeComment"
-  maxChars="280"
+  [commentField]="changeCantonForm.cantonChangeComment"
+  [dirty]="changeCantonForm().dirty()"
+  fieldName="cantonChangeComment"
+  [maxChars]="maxChars"
 >
   @if (!showSwissCantonDropdown) {
     <div class="mb-4">
       <atlas-select
-        [additionalLabelspace]="0"
-        [displayExtractor]="extractShort"
-        [control]="formGroup.controls.swissCanton"
+        [field]="changeCantonForm.swissCanton"
+        [displayExtractor]="cantonShort"
         [options]="CANTON_DROPDOWN_OPTIONS_WITHOUT_SWISS"
         [required]="true"
-        [valueExtractor]="extractEnumCanton"
         dataCy="swissCanton"
         label="TTH.SELECT_CANTON"
         optionTranslateLabelPrefix="TTH.CANTON."
@@ -23,7 +22,7 @@
             alt="canton-logo"
             class="pe-1"
             height="28"
-            ngSrc="assets/images/cantons/{{ canton.short.toUpperCase() }}.svg"
+            ngSrc="assets/images/cantons/{{ cantonShort(canton).toUpperCase() }}.svg"
             width="28"
           />
         </ng-template>

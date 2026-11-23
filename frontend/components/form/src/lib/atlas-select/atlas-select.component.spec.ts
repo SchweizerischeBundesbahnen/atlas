@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { By } from '@angular/platform-browser';
 import { inputBinding, signal } from '@angular/core';
-import { Field, disabled, form } from '@angular/forms/signals';
+import { Field, disabled, form, required } from '@angular/forms/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AtlasSelectComponent } from './atlas-select.component';
 import { translateServiceProvider } from '../../testing.mocks';
@@ -112,6 +112,23 @@ describe('AtlasSelectComponent', () => {
     expect(fieldInput()().touched()).toBe(true);
   });
 
+  it('should mark the select invalid once the invalid field is touched', () => {
+    const requiredField = TestBed.runInInjectionContext(() => {
+      const model = signal<{ value: SelectValue }>({ value: null });
+      return form(model, (path) => required(path.value)).value;
+    });
+    fieldInput.set(requiredField);
+    fixture.detectChanges();
+    const select = fixture.debugElement.query(By.css('mat-select')).nativeElement as HTMLElement;
+    expect(select.classList).not.toContain('ng-touched');
+
+    requiredField().markAsTouched();
+    fixture.detectChanges();
+
+    expect(select.classList).toContain('ng-invalid');
+    expect(select.classList).toContain('ng-touched');
+  });
+
   it('should disable the select when the field is disabled', () => {
     fieldInput.set(createDisabledField());
     fixture.detectChanges();
@@ -121,8 +138,39 @@ describe('AtlasSelectComponent', () => {
   });
 });
 
+describe('AtlasSelectComponent with valueExtractor', () => {
+  interface Option {
+    id: string;
+    label: string;
+  }
+  const options: Option[] = [
+    { id: 'one', label: 'One' },
+    { id: 'two', label: 'Two' },
+  ];
 
+  let overlayContainer: OverlayContainer;
 
+  afterEach(() => overlayContainer.ngOnDestroy());
 
+  it('should store the extracted values when selecting all options', () => {
+    TestBed.configureTestingModule({ providers: [translateServiceProvider] });
+    const field = TestBed.runInInjectionContext(() => form(signal<{ value: string[] | null }>({ value: null })).value);
+    const fixture = TestBed.createComponent(AtlasSelectComponent<Option, string>, {
+      bindings: [
+        inputBinding('field', () => field),
+        inputBinding('options', () => options),
+        inputBinding('valueExtractor', () => (option: Option) => option.id),
+        inputBinding('multiple', () => true),
+        inputBinding('isSelectAllEnabled', () => true),
+      ],
+    });
+    overlayContainer = TestBed.inject(OverlayContainer);
+    fixture.detectChanges();
 
+    (fixture.debugElement.query(By.css('.mat-mdc-select-trigger')).nativeElement as HTMLElement).click();
+    const [selectAllOption] = Array.from(overlayContainer.getContainerElement().querySelectorAll('mat-option'));
+    (selectAllOption as HTMLElement).click();
 
+    expect(field().value()).toEqual(['one', 'two']);
+  });
+});

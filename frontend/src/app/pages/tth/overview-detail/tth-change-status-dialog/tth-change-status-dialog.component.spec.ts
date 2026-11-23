@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { TthChangeStatusDialogComponent } from './tth-change-status-dialog.component';
@@ -62,6 +63,7 @@ describe('TthChangeStatusDialogComponent', () => {
         MaintenanceIconComponent,
       ],
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
@@ -108,7 +110,7 @@ describe('TthChangeStatusDialogComponent', () => {
 
     const baseDialog = fixture.debugElement.query(By.css('atlas-base-change-dialog'));
     expect(baseDialog).not.toBeNull();
-    expect(baseDialog.attributes['controlName']).toBe('internalComment');
-    expect(baseDialog.attributes['maxChars']).toBe('5000');
+    expect(baseDialog.attributes['fieldName']).toBe('internalComment');
+    expect((baseDialog.componentInstance as BaseChangeDialogComponent).maxChars()).toBe('5000');
   });
 });

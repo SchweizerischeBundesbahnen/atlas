@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserOpenInMailComponent } from './user-open-in-mail.component';
-import { inputBinding, signal } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ApplicationType, Permission, User } from '../../../api';
 import { of } from 'rxjs';
 import { UserAdministrationService } from '../../../api/service/user-administration/user-administration.service';
@@ -27,7 +27,10 @@ describe('UserOpenInMailComponent', () => {
   beforeEach(() => {
     // Config
     TestBed.configureTestingModule({
-      providers: [{ provide: UserAdministrationService, useValue: userAdminServiceMock }],
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: UserAdministrationService, useValue: userAdminServiceMock },
+      ],
     });
 
     // Arrangement

@@ -17,14 +17,20 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import moment from 'moment';
-import { Component, input } from '@angular/core';
+import { Component, input, output, provideZonelessChangeDetection } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { SelectionModel } from '@angular/cdk/collections';
+import { TableColumn } from '../../../core/components/table/table-column';
+import { TableFilter } from '../../../core/components/table-filter/config/table-filter';
+import { TablePagination } from '../../../core/components/table/table-pagination';
+import { ColumnDropDownEvent } from '../../../core/components/table/column-drop-down-event';
 import {
   adminPermissionServiceMock,
   MockAtlasButtonComponent,
   MockAtlasFieldErrorComponent,
   MockTableComponent,
 } from '../../../app.testing.mocks';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
+import { AtlasSelectComponent } from '@atlas/form';
 import { AtlasSpacerComponent } from '../../../core/components/spacer/atlas-spacer.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { PermissionService } from '../../../core/auth/permission/permission.service';
@@ -126,7 +132,7 @@ function baseTestConfiguration() {
     imports: [
       AppTestingModule,
       OverviewDetailComponent,
-      SelectComponent,
+      AtlasSelectComponent,
       AtlasLabelFieldComponent,
       MockAtlasFieldErrorComponent,
       AtlasSpacerComponent,
@@ -135,6 +141,7 @@ function baseTestConfiguration() {
       MockAtlasButtonComponent,
     ],
     providers: [
+      provideZonelessChangeDetection(),
       {
         provide: TimetableHearingStatementInternalService,
         useValue: mockTimetableHearingStatementsService,
@@ -204,14 +211,14 @@ describe('TimetableHearingOverviewDetailComponent', () => {
     });
 
     it('should open dialog on collectingStatusChangeAction()', () => {
-      component.selectedItems = [{} as TimetableHearingStatementV2];
+      component.selectedItems.set([{} as TimetableHearingStatementV2]);
       component.collectingStatusChangeAction({} as StatementStatus);
 
       expect(dialogServiceSpy.openDialogDataWithConfirmationResult).toHaveBeenCalledTimes(1);
     });
 
     it('should open dialog on collectingCantonDeliveryAction()', () => {
-      component.selectedItems = [{} as TimetableHearingStatementV2];
+      component.selectedItems.set([{} as TimetableHearingStatementV2]);
       component.collectingCantonDeliveryAction('be');
 
       expect(dialogServiceSpy.openDialogDataWithConfirmationResult).toHaveBeenCalledTimes(1);
@@ -245,70 +252,70 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.showManageTimetableHearingButton).toBeTruthy();
-      expect(component.showAddNewStatementButton).toBeFalsy();
-      expect(component.showDownloadCsvButton).toBeTruthy();
-      expect(component.showStartTimetableHearingButton).toBeFalsy();
-      expect(component.showAddNewTimetableHearingButton).toBeFalsy();
-      expect(component.showHearingDetail).toBeFalsy();
-      expect(component.showDownloadCsvButton).toBeTruthy();
+      expect(component.showManageTimetableHearingButton()).toBeTruthy();
+      expect(component.showAddNewStatementButton()).toBeFalsy();
+      expect(component.showDownloadCsvButton()).toBeTruthy();
+      expect(component.showStartTimetableHearingButton()).toBeFalsy();
+      expect(component.showAddNewTimetableHearingButton()).toBeFalsy();
+      expect(component.showHearingDetail()).toBeFalsy();
+      expect(component.showDownloadCsvButton()).toBeTruthy();
     });
 
     it('should display active table columns timetableHearing', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.tableColumns.length).toEqual(11);
-      expect(component.tableColumns[0].value).toEqual('statementStatus');
-      expect(component.tableColumns[1].value).toEqual('swissCanton');
-      expect(component.tableColumns[2].value).toEqual('id');
-      expect(component.tableColumns[3].value).toEqual('statementSender');
-      expect(component.tableColumns[4].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[6].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[7].value).toEqual('topic');
-      expect(component.tableColumns[8].value).toEqual('dataProtectionChecked');
-      expect(component.tableColumns[9].value).toEqual('documents');
-      expect(component.tableColumns[10].value).toEqual('etagVersion');
+      expect(component.tableColumns().length).toEqual(11);
+      expect(component.tableColumns()[0].value).toEqual('statementStatus');
+      expect(component.tableColumns()[1].value).toEqual('swissCanton');
+      expect(component.tableColumns()[2].value).toEqual('id');
+      expect(component.tableColumns()[3].value).toEqual('statementSender');
+      expect(component.tableColumns()[4].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[6].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[7].value).toEqual('topic');
+      expect(component.tableColumns()[8].value).toEqual('dataProtectionChecked');
+      expect(component.tableColumns()[9].value).toEqual('documents');
+      expect(component.tableColumns()[10].value).toEqual('etagVersion');
     });
 
     it('should display active table columns timetableHearing for Canton CH', () => {
       //given
       overviewToTabService.setCantonShort('ch');
       //when
-      component.tableColumns = component.getActiveTableColumns();
+      component.tableColumns.set(component.getActiveTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(11);
-      expect(component.tableColumns[0].value).toEqual('statementStatus');
-      expect(component.tableColumns[1].value).toEqual('swissCanton');
-      expect(component.tableColumns[2].value).toEqual('id');
-      expect(component.tableColumns[3].value).toEqual('statementSender');
-      expect(component.tableColumns[4].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[6].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[7].value).toEqual('topic');
-      expect(component.tableColumns[8].value).toEqual('dataProtectionChecked');
-      expect(component.tableColumns[9].value).toEqual('documents');
-      expect(component.tableColumns[10].value).toEqual('etagVersion');
+      expect(component.tableColumns().length).toEqual(11);
+      expect(component.tableColumns()[0].value).toEqual('statementStatus');
+      expect(component.tableColumns()[1].value).toEqual('swissCanton');
+      expect(component.tableColumns()[2].value).toEqual('id');
+      expect(component.tableColumns()[3].value).toEqual('statementSender');
+      expect(component.tableColumns()[4].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[6].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[7].value).toEqual('topic');
+      expect(component.tableColumns()[8].value).toEqual('dataProtectionChecked');
+      expect(component.tableColumns()[9].value).toEqual('documents');
+      expect(component.tableColumns()[10].value).toEqual('etagVersion');
     });
 
     it('should display active table columns timetableHearing for Canton BL', () => {
       //given
       overviewToTabService.setCantonShort('bl');
       //when
-      component.tableColumns = component.getActiveTableColumns();
+      component.tableColumns.set(component.getActiveTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(10);
-      expect(component.tableColumns[0].value).toEqual('statementStatus');
-      expect(component.tableColumns[1].value).toEqual('id');
-      expect(component.tableColumns[2].value).toEqual('statementSender');
-      expect(component.tableColumns[3].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[6].value).toEqual('topic');
-      expect(component.tableColumns[7].value).toEqual('dataProtectionChecked');
-      expect(component.tableColumns[8].value).toEqual('documents');
-      expect(component.tableColumns[9].value).toEqual('etagVersion');
+      expect(component.tableColumns().length).toEqual(10);
+      expect(component.tableColumns()[0].value).toEqual('statementStatus');
+      expect(component.tableColumns()[1].value).toEqual('id');
+      expect(component.tableColumns()[2].value).toEqual('statementSender');
+      expect(component.tableColumns()[3].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[6].value).toEqual('topic');
+      expect(component.tableColumns()[7].value).toEqual('dataProtectionChecked');
+      expect(component.tableColumns()[8].value).toEqual('documents');
+      expect(component.tableColumns()[9].value).toEqual('etagVersion');
     });
 
     it('should get statements table', async () => {
@@ -380,33 +387,33 @@ describe('TimetableHearingOverviewDetailComponent', () => {
 
     describe('collectingActions', () => {
       beforeEach(() => {
-        component.statusChangeCollectingActionsEnabled = false;
-        component.cantonDeliveryCollectingActionsEnabled = false;
-        component.showCollectingActionButton = true;
+        component.statusChangeCollectingActionsEnabled.set(false);
+        component.cantonDeliveryCollectingActionsEnabled.set(false);
+        component.showCollectingActionButton.set(true);
       });
 
       it('should enable status change collecting actions when STATUS_CHANGE is selected', () => {
         vi.spyOn(component, 'loadData').mockImplementation(() => {});
         component.collectingActions('STATUS_CHANGE');
-        expect(component.statusChangeCollectingActionsEnabled).toBe(true);
-        expect(component.showCollectingActionButton).toBe(false);
+        expect(component.statusChangeCollectingActionsEnabled()).toBe(true);
+        expect(component.showCollectingActionButton()).toBe(false);
         expect(component.loadData).toHaveBeenCalledTimes(1);
       });
 
       it('should enable canton delivery collecting actions when CANTON_DELIVERY is selected', () => {
         vi.spyOn(component, 'loadData').mockImplementation(() => {});
         component.collectingActions('CANTON_DELIVERY');
-        expect(component.cantonDeliveryCollectingActionsEnabled).toBe(true);
-        expect(component.showCollectingActionButton).toBe(false);
+        expect(component.cantonDeliveryCollectingActionsEnabled()).toBe(true);
+        expect(component.showCollectingActionButton()).toBe(false);
         expect(component.loadData).toHaveBeenCalledTimes(1);
       });
 
       it('should not change state when other value is selected', () => {
         vi.spyOn(component, 'loadData').mockImplementation(() => {});
         component.collectingActions('OTHER_ACTION');
-        expect(component.statusChangeCollectingActionsEnabled).toBe(false);
-        expect(component.cantonDeliveryCollectingActionsEnabled).toBe(false);
-        expect(component.showCollectingActionButton).toBe(true);
+        expect(component.statusChangeCollectingActionsEnabled()).toBe(false);
+        expect(component.cantonDeliveryCollectingActionsEnabled()).toBe(false);
+        expect(component.showCollectingActionButton()).toBe(true);
         expect(component.loadData).not.toHaveBeenCalled();
       });
 
@@ -425,13 +432,13 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       it('should not affect cantonDelivery when STATUS_CHANGE is selected', () => {
         vi.spyOn(component, 'loadData').mockImplementation(() => {});
         component.collectingActions('STATUS_CHANGE');
-        expect(component.cantonDeliveryCollectingActionsEnabled).toBe(false);
+        expect(component.cantonDeliveryCollectingActionsEnabled()).toBe(false);
       });
 
       it('should not affect statusChange when CANTON_DELIVERY is selected', () => {
         vi.spyOn(component, 'loadData').mockImplementation(() => {});
         component.collectingActions('CANTON_DELIVERY');
-        expect(component.statusChangeCollectingActionsEnabled).toBe(false);
+        expect(component.statusChangeCollectingActionsEnabled()).toBe(false);
       });
     });
   });
@@ -442,8 +449,8 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       route = TestBed.inject(ActivatedRoute);
       route.snapshot.data = { hearingStatus: HearingStatus.Active };
       component = fixture.componentInstance;
-      component.cantonDeliveryCollectingActionsEnabled = true;
-      component.statusChangeCollectingActionsEnabled = true;
+      component.cantonDeliveryCollectingActionsEnabled.set(true);
+      component.statusChangeCollectingActionsEnabled.set(true);
       fixture.detectChanges();
     });
 
@@ -451,19 +458,19 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.tableColumns.length).toEqual(12);
-      expect(component.tableColumns[0].value).toEqual('id');
-      expect(component.tableColumns[1].value).toEqual('statementStatus');
-      expect(component.tableColumns[2].value).toEqual('swissCanton');
-      expect(component.tableColumns[3].value).toEqual('id');
-      expect(component.tableColumns[4].value).toEqual('statementSender');
-      expect(component.tableColumns[5].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[6].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[7].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[8].value).toEqual('topic');
-      expect(component.tableColumns[9].value).toEqual('dataProtectionChecked');
-      expect(component.tableColumns[10].value).toEqual('documents');
-      expect(component.tableColumns[11].value).toEqual('etagVersion');
+      expect(component.tableColumns().length).toEqual(12);
+      expect(component.tableColumns()[0].value).toEqual('id');
+      expect(component.tableColumns()[1].value).toEqual('statementStatus');
+      expect(component.tableColumns()[2].value).toEqual('swissCanton');
+      expect(component.tableColumns()[3].value).toEqual('id');
+      expect(component.tableColumns()[4].value).toEqual('statementSender');
+      expect(component.tableColumns()[5].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[6].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[7].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[8].value).toEqual('topic');
+      expect(component.tableColumns()[9].value).toEqual('dataProtectionChecked');
+      expect(component.tableColumns()[10].value).toEqual('documents');
+      expect(component.tableColumns()[11].value).toEqual('etagVersion');
     });
   });
 
@@ -500,56 +507,56 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.showAddNewTimetableHearingButton).toBeTruthy();
-      expect(component.showStartTimetableHearingButton).toBeFalsy();
-      expect(component.showHearingDetail).toBeTruthy();
-      expect(component.showAddNewStatementButton).toBeFalsy();
-      expect(component.showDownloadCsvButton).toBeFalsy();
+      expect(component.showAddNewTimetableHearingButton()).toBeTruthy();
+      expect(component.showStartTimetableHearingButton()).toBeFalsy();
+      expect(component.showHearingDetail()).toBeTruthy();
+      expect(component.showAddNewStatementButton()).toBeFalsy();
+      expect(component.showDownloadCsvButton()).toBeFalsy();
     });
 
     it('should display planned table columns timetableHearing', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.tableColumns.length).toEqual(7);
-      expect(component.tableColumns[0].value).toEqual('swissCanton');
-      expect(component.tableColumns[1].value).toEqual('id');
-      expect(component.tableColumns[2].value).toEqual('statementSender');
-      expect(component.tableColumns[3].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[6].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(7);
+      expect(component.tableColumns()[0].value).toEqual('swissCanton');
+      expect(component.tableColumns()[1].value).toEqual('id');
+      expect(component.tableColumns()[2].value).toEqual('statementSender');
+      expect(component.tableColumns()[3].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[6].value).toEqual('documents');
     });
 
     it('should display planned table columns timetableHearing for Canton CH', () => {
       //given
       overviewToTabService.setCantonShort('ch');
       //when
-      component.tableColumns = component.getPlannedOrArchivedTableColumns();
+      component.tableColumns.set(component.getPlannedOrArchivedTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(7);
-      expect(component.tableColumns[0].value).toEqual('swissCanton');
-      expect(component.tableColumns[1].value).toEqual('id');
-      expect(component.tableColumns[2].value).toEqual('statementSender');
-      expect(component.tableColumns[3].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[6].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(7);
+      expect(component.tableColumns()[0].value).toEqual('swissCanton');
+      expect(component.tableColumns()[1].value).toEqual('id');
+      expect(component.tableColumns()[2].value).toEqual('statementSender');
+      expect(component.tableColumns()[3].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[6].value).toEqual('documents');
     });
 
     it('should display planned table columns timetableHearing for Canton BL', () => {
       //given
       overviewToTabService.setCantonShort('bl');
       //when
-      component.tableColumns = component.getPlannedOrArchivedTableColumns();
+      component.tableColumns.set(component.getPlannedOrArchivedTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(6);
-      expect(component.tableColumns[0].value).toEqual('id');
-      expect(component.tableColumns[1].value).toEqual('statementSender');
-      expect(component.tableColumns[2].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[3].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[5].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(6);
+      expect(component.tableColumns()[0].value).toEqual('id');
+      expect(component.tableColumns()[1].value).toEqual('statementSender');
+      expect(component.tableColumns()[2].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[3].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[5].value).toEqual('documents');
     });
 
     it('should startTimetableHearingYear', () => {
@@ -598,57 +605,287 @@ describe('TimetableHearingOverviewDetailComponent', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.showManageTimetableHearingButton).toBeFalsy();
-      expect(component.showAddNewStatementButton).toBeFalsy();
-      expect(component.showStartTimetableHearingButton).toBeFalsy();
-      expect(component.showAddNewTimetableHearingButton).toBeFalsy();
-      expect(component.showHearingDetail).toBeFalsy();
-      expect(component.showDownloadCsvButton).toBeTruthy();
+      expect(component.showManageTimetableHearingButton()).toBeFalsy();
+      expect(component.showAddNewStatementButton()).toBeFalsy();
+      expect(component.showStartTimetableHearingButton()).toBeFalsy();
+      expect(component.showAddNewTimetableHearingButton()).toBeFalsy();
+      expect(component.showHearingDetail()).toBeFalsy();
+      expect(component.showDownloadCsvButton()).toBeTruthy();
     });
 
     it('should display archived table columns timetableHearing', () => {
       //when
       fixture.detectChanges();
       //then
-      expect(component.tableColumns.length).toEqual(7);
-      expect(component.tableColumns[0].value).toEqual('swissCanton');
-      expect(component.tableColumns[1].value).toEqual('id');
-      expect(component.tableColumns[2].value).toEqual('statementSender');
-      expect(component.tableColumns[3].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[6].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(7);
+      expect(component.tableColumns()[0].value).toEqual('swissCanton');
+      expect(component.tableColumns()[1].value).toEqual('id');
+      expect(component.tableColumns()[2].value).toEqual('statementSender');
+      expect(component.tableColumns()[3].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[6].value).toEqual('documents');
     });
 
     it('should display archived table columns timetableHearing for Canton CH', () => {
       //given
       overviewToTabService.setCantonShort('ch');
       //when
-      component.tableColumns = component.getPlannedOrArchivedTableColumns();
+      component.tableColumns.set(component.getPlannedOrArchivedTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(7);
-      expect(component.tableColumns[0].value).toEqual('swissCanton');
-      expect(component.tableColumns[1].value).toEqual('id');
-      expect(component.tableColumns[2].value).toEqual('statementSender');
-      expect(component.tableColumns[3].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[5].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[6].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(7);
+      expect(component.tableColumns()[0].value).toEqual('swissCanton');
+      expect(component.tableColumns()[1].value).toEqual('id');
+      expect(component.tableColumns()[2].value).toEqual('statementSender');
+      expect(component.tableColumns()[3].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[5].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[6].value).toEqual('documents');
     });
 
     it('should display archived table columns timetableHearing for Canton BL', () => {
       //given
       overviewToTabService.setCantonShort('bl');
       //when
-      component.tableColumns = component.getPlannedOrArchivedTableColumns();
+      component.tableColumns.set(component.getPlannedOrArchivedTableColumns());
       //then
-      expect(component.tableColumns.length).toEqual(6);
-      expect(component.tableColumns[0].value).toEqual('id');
-      expect(component.tableColumns[1].value).toEqual('statementSender');
-      expect(component.tableColumns[2].value).toEqual('responsibleTransportCompaniesDisplay');
-      expect(component.tableColumns[3].value).toEqual('timetableFieldNumber');
-      expect(component.tableColumns[4].value).toEqual('timetableFieldDescription');
-      expect(component.tableColumns[5].value).toEqual('documents');
+      expect(component.tableColumns().length).toEqual(6);
+      expect(component.tableColumns()[0].value).toEqual('id');
+      expect(component.tableColumns()[1].value).toEqual('statementSender');
+      expect(component.tableColumns()[2].value).toEqual('responsibleTransportCompaniesDisplay');
+      expect(component.tableColumns()[3].value).toEqual('timetableFieldNumber');
+      expect(component.tableColumns()[4].value).toEqual('timetableFieldDescription');
+      expect(component.tableColumns()[5].value).toEqual('documents');
     });
+  });
+});
+
+@Component({
+  selector: 'atlas-table',
+  template: '<ng-content />',
+})
+class MockProjectingTableComponent<DATATYPE> {
+  readonly tableData = input<DATATYPE[]>([]);
+  readonly tableFilterConfig = input<TableFilter<unknown>[][]>([]);
+  readonly tableColumns = input.required<TableColumn<DATATYPE>[]>();
+  readonly totalCount = input.required<number>();
+  readonly checkBoxModeEnabled = input(false);
+  readonly checkBoxSelection = input(new SelectionModel<TimetableHearingStatementV2>(true, []));
+
+  readonly checkedBoxEvent = output<SelectionModel<TimetableHearingStatementV2>>();
+  readonly editElementEvent = output<DATATYPE>();
+  readonly changeDropdownEvent = output<ColumnDropDownEvent<TimetableHearingStatementV2>>();
+  readonly tableChanged = output<TablePagination>();
+}
+
+/**
+ * Renders the real collecting-action controls (the production MockTableComponent swallows
+ * projected content) so that OnPush refresh of the bulk-selection state is asserted on the DOM.
+ */
+describe('TimetableHearingOverviewDetailComponent bulk collecting actions', () => {
+  let component: OverviewDetailComponent;
+  let fixture: ComponentFixture<OverviewDetailComponent>;
+  let overviewToTabService: OverviewToTabShareDataService;
+  let tableMock: MockProjectingTableComponent<TimetableHearingStatementV2>;
+
+  const statementA: TimetableHearingStatementV2 = { ...timetableHearingStatement, id: 1 };
+  const statementB: TimetableHearingStatementV2 = { ...timetableHearingStatement, id: 2 };
+
+  function statusChangeSelect(): { disabled: boolean } | null {
+    const debugElement = fixture.debugElement
+      .queryAll(By.directive(AtlasSelectComponent))
+      .find((element) => element.componentInstance.dataCy() === 'collect-status-change-action-type');
+    return debugElement ? { disabled: debugElement.componentInstance.field()().disabled() } : null;
+  }
+
+  async function enterStatusChangeMode(): Promise<void> {
+    component.collectingActions('STATUS_CHANGE');
+    await fixture.whenStable();
+  }
+
+  async function selectRows(...rows: TimetableHearingStatementV2[]): Promise<void> {
+    const selection = new SelectionModel<TimetableHearingStatementV2>(true, [...rows]);
+    tableMock.checkedBoxEvent.emit(selection);
+    await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    mockTimetableHearingStatementsService.getStatements.mockReturnValue(of(containerTimetableHearingStatement));
+    mockTimetableHearingYearsService.getHearingYears.mockReturnValue(of([hearingYear2000, hearingYear2001]));
+
+    dialogServiceSpy = {
+      openDialogDataWithConfirmationResult: vi.fn().mockReturnValue(of(true)),
+      openCustomDataWithConfirmationResult: vi.fn().mockReturnValue(of(true)),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        AppTestingModule,
+        OverviewDetailComponent,
+        AtlasSelectComponent,
+        AtlasLabelFieldComponent,
+        MockAtlasFieldErrorComponent,
+        AtlasSpacerComponent,
+        MockAppTthOverviewTabHeadingComponent,
+        MockProjectingTableComponent,
+        MockAtlasButtonComponent,
+      ],
+      providers: [
+        provideZonelessChangeDetection(),
+        {
+          provide: TimetableHearingStatementInternalService,
+          useValue: mockTimetableHearingStatementsService,
+        },
+        {
+          provide: TimetableHearingYearInternalService,
+          useValue: mockTimetableHearingYearsService,
+        },
+        OverviewToTabShareDataService,
+        { provide: TranslatePipe },
+        { provide: DisplayDatePipe },
+        { provide: PermissionService, useValue: adminPermissionServiceMock },
+        { provide: MatDialog, useValue: dialogSpy },
+        { provide: DialogService, useValue: dialogServiceSpy },
+      ],
+    }).overrideComponent(OverviewDetailComponent, {
+      remove: { imports: [TableComponent] },
+      add: { imports: [MockProjectingTableComponent] },
+    });
+
+    fixture = TestBed.createComponent(OverviewDetailComponent);
+    component = fixture.componentInstance;
+    overviewToTabService = TestBed.inject(OverviewToTabShareDataService);
+
+    overviewToTabService.setHearingStatus(HearingStatus.Active);
+    overviewToTabService.setCantonShort('ch');
+    overviewToTabService.setTimetableHearingYear({ ...hearingYear2000, statementEditable: true });
+    overviewToTabService.setTimetableHearingYearFound(true);
+    overviewToTabService.setTimetableHearingYearLoading(false);
+
+    await fixture.whenStable();
+    tableMock = fixture.debugElement.query(By.directive(MockProjectingTableComponent)).componentInstance;
+  });
+
+  it('should keep bulk action dropdown disabled while no row is selected', async () => {
+    await enterStatusChangeMode();
+
+    expect(component.selectedItems()).toEqual([]);
+    expect(statusChangeSelect()?.disabled).toBe(true);
+  });
+
+  it('should enable the bulk action dropdown as soon as rows are selected', async () => {
+    await enterStatusChangeMode();
+    expect(statusChangeSelect()?.disabled).toBe(true);
+
+    await selectRows(statementA, statementB);
+
+    expect(component.selectedItems()).toEqual([statementA, statementB]);
+    expect(statusChangeSelect()?.disabled).toBe(false);
+  });
+
+  it('should disable the bulk action dropdown again when the selection is cleared', async () => {
+    await enterStatusChangeMode();
+    await selectRows(statementA);
+    expect(statusChangeSelect()?.disabled).toBe(false);
+
+    await selectRows();
+
+    expect(component.selectedItems()).toEqual([]);
+    expect(statusChangeSelect()?.disabled).toBe(true);
+  });
+
+  it('should reload the list exactly once after a successful bulk status change', async () => {
+    await enterStatusChangeMode();
+    await selectRows(statementA, statementB);
+    dialogServiceSpy.openDialogDataWithConfirmationResult.mockReturnValue(of(true));
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    component.collectingStatusChangeAction(StatementStatus.Accepted);
+    await fixture.whenStable();
+
+    expect(mockTimetableHearingStatementsService.getStatements).toHaveBeenCalledTimes(1);
+    expect(component.selectedItems()).toEqual([]);
+    expect(component.statusChangeCollectingActionsEnabled()).toBe(false);
+    expect(component.showCollectingActionButton()).toBe(true);
+  });
+
+  it('should reload the list exactly once after a successful bulk canton delivery', async () => {
+    component.collectingActions('CANTON_DELIVERY');
+    await fixture.whenStable();
+    await selectRows(statementA);
+    dialogServiceSpy.openDialogDataWithConfirmationResult.mockReturnValue(of(true));
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    component.collectingCantonDeliveryAction('be');
+    await fixture.whenStable();
+
+    expect(mockTimetableHearingStatementsService.getStatements).toHaveBeenCalledTimes(1);
+    expect(component.cantonDeliveryCollectingActionsEnabled()).toBe(false);
+  });
+
+  it('should preserve the selection and the mode when a bulk action is not confirmed', async () => {
+    await enterStatusChangeMode();
+    await selectRows(statementA, statementB);
+    dialogServiceSpy.openDialogDataWithConfirmationResult.mockReturnValue(of(false));
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    component.collectingStatusChangeAction(StatementStatus.Accepted);
+    await fixture.whenStable();
+
+    expect(component.selectedItems()).toEqual([statementA, statementB]);
+    expect(component.statusChangeCollectingActionsEnabled()).toBe(true);
+    expect(statusChangeSelect()?.disabled).toBe(false);
+    expect(mockTimetableHearingStatementsService.getStatements).not.toHaveBeenCalled();
+  });
+
+  it('should not run a bulk action when nothing is selected', async () => {
+    await enterStatusChangeMode();
+    dialogServiceSpy.openDialogDataWithConfirmationResult.mockClear();
+
+    component.collectingStatusChangeAction(StatementStatus.Accepted);
+    component.collectingCantonDeliveryAction('be');
+    await fixture.whenStable();
+
+    expect(dialogServiceSpy.openDialogDataWithConfirmationResult).not.toHaveBeenCalled();
+  });
+
+  it('should reload exactly once when an effect dependency changes', async () => {
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    overviewToTabService.setCantonShort('be');
+    await fixture.whenStable();
+
+    expect(mockTimetableHearingStatementsService.getStatements).toHaveBeenCalledTimes(1);
+  });
+
+  it('should reload exactly once when entering a collecting action mode', async () => {
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    await enterStatusChangeMode();
+
+    expect(mockTimetableHearingStatementsService.getStatements).toHaveBeenCalledTimes(1);
+    expect(component.isCheckBoxModeActive()).toBe(true);
+  });
+
+  it('should not reload while the hearing year is still loading', async () => {
+    mockTimetableHearingStatementsService.getStatements.mockClear();
+
+    overviewToTabService.setTimetableHearingYearLoading(true);
+    overviewToTabService.setCantonShort('be');
+    await fixture.whenStable();
+
+    expect(mockTimetableHearingStatementsService.getStatements).not.toHaveBeenCalled();
+  });
+
+  it('should render the freshly loaded rows and total count', async () => {
+    mockTimetableHearingStatementsService.getStatements.mockReturnValue(of({ objects: [statementA], totalCount: 1 }));
+
+    overviewToTabService.setCantonShort('be');
+    await fixture.whenStable();
+
+    expect(component.timeTableHearingStatements()).toEqual([statementA]);
+    expect(component.totalCount()).toEqual(1);
+    expect(tableMock.tableData()).toEqual([statementA]);
+    expect(tableMock.totalCount()).toEqual(1);
   });
 });

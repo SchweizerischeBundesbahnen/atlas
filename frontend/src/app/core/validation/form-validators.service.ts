@@ -4,6 +4,10 @@ import { email, pattern, required, SchemaPath, SchemaPathTree, validate, validat
 import { Moment } from 'moment';
 import { DATE_PATTERN } from '../date/date.service';
 
+// Same as the backend's AtlasCharacterSetsRegex.EMAIL_ADDRESS
+const ATLAS_EMAIL_ADDRESS_PATTERN =
+  /^[\w!#$%&’*+/=?`{|}~^-]+(?:\.[\w!#$%&’*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}$/u;
+
 @Service()
 export class FormValidators {
   private readonly translateService = inject(TranslateService);
@@ -13,9 +17,18 @@ export class FormValidators {
     return required(path, { message: () => this.translateService.instant('VALIDATION.REQUIRED') });
   }
 
-  public maxLength(path: SchemaPath<string>, maxLength: number) {
+  // Angular's required treats false as empty, so yes/no choices only fail when unanswered
+  public requiredBoolean(path: SchemaPath<boolean | null>) {
+    return validate(path, ({ value }) =>
+      value() === null || value() === undefined
+        ? { kind: 'required', message: this.translateService.instant('VALIDATION.REQUIRED') }
+        : null
+    );
+  }
+
+  public maxLength<T extends string | null>(path: SchemaPath<T>, maxLength: number) {
     return validate(path, ({ value }) => {
-      if (value()?.length > maxLength) {
+      if ((value()?.length ?? 0) > maxLength) {
         return {
           kind: 'maxlength',
           message: this.translateService.instant('VALIDATION.MAXLENGTH', { length: maxLength }),
@@ -26,8 +39,17 @@ export class FormValidators {
     });
   }
 
-  public email(path: SchemaPath<string>) {
-    return email(path, {
+  // Angular's email validator skips empty values, including null
+  public email<T extends string | null>(path: SchemaPath<T>) {
+    return email(path as SchemaPath<string>, {
+      message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: 'E-Mail Format' }),
+    });
+  }
+
+  // For fields the backend validates with AtlasCharacterSetsRegex.EMAIL_ADDRESS, which is stricter than Angular's
+  // email validator (top-level domain required, 2-6 letters). pattern skips empty values, including null
+  public atlasEmailAddress<T extends string | null>(path: SchemaPath<T>) {
+    return pattern(path as SchemaPath<string>, ATLAS_EMAIL_ADDRESS_PATTERN, {
       message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: 'E-Mail Format' }),
     });
   }
@@ -35,6 +57,23 @@ export class FormValidators {
   public numeric(path: SchemaPath<string>) {
     return pattern(path, /^\d*$/u, {
       message: () => this.translateService.instant('VALIDATION.PATTERN', { allowedChars: '0-9' }),
+    });
+  }
+
+  // Non-numeric values are left to the numeric validator
+  public numberRange(path: SchemaPath<string>, min: number, max: number) {
+    return validate(path, ({ value }) => {
+      if (!/^\d+$/u.test(value())) {
+        return null;
+      }
+      const number = Number(value());
+      if (number < min) {
+        return { kind: 'min', message: this.translateService.instant('VALIDATION.MIN', { min }) };
+      }
+      if (number > max) {
+        return { kind: 'max', message: this.translateService.instant('VALIDATION.MAX', { max }) };
+      }
+      return null;
     });
   }
 

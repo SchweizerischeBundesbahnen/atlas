@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Component } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { FileDropDirective } from './file-drop.directive';
 import { mock } from 'vitest-mock-extended';
@@ -14,24 +14,27 @@ class TestComponent {}
 describe('FileDropDirective', () => {
   let fixture: ComponentFixture<TestComponent>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()],
+    });
     fixture = TestBed.createComponent(TestComponent);
-    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
-  it('should add fileover class on drag events', () => {
+  it('should add fileover class on drag events', async () => {
     const elementWithDirective = fixture.debugElement.query(By.directive(FileDropDirective));
     expect(elementWithDirective).toBeTruthy();
 
     const dragoverEvent = mock<DragEvent>();
     elementWithDirective.triggerEventHandler('dragover', dragoverEvent);
 
-    fixture.detectChanges();
+    await fixture.whenStable();
     expect(elementWithDirective.classes['fileover']).toBe(true);
 
     const dragleaveEvent = mock<DragEvent>();
     elementWithDirective.triggerEventHandler('dragleave', dragleaveEvent);
-    fixture.detectChanges();
+    await fixture.whenStable();
     expect(elementWithDirective.classes['fileover']).toBeFalsy();
   });
 });

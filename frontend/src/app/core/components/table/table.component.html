@@ -83,7 +83,7 @@
             <mat-checkbox
               (change)="toggleCheckBox($event, row)"
               (click)="$event.stopPropagation()"
-              [checked]="checkBoxSelection().isSelected(row)"
+              [checked]="isSelected(row)"
             />
           </td>
         }

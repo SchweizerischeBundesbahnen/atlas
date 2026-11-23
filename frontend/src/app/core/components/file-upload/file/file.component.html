@@ -1,4 +1,4 @@
-<ng-container #checkBox *ngTemplateOutlet="checkBox" />
+<ng-container *ngTemplateOutlet="checkBox() ?? null" />
 <div
   class="file-container d-flex flex-row col-12 p-2 mb-1 mt-1"
   (click)="$event.stopPropagation()"

@@ -9,7 +9,8 @@ import { SearchSelectComponent } from '../search-select/search-select.component'
 import { AtlasFieldErrorComponent } from '../atlas-field-error/atlas-field-error.component';
 import { AtlasLabelFieldComponent } from '@atlas/form';
 import { translateServiceProvider } from '../../../app.testing.mocks';
-import { inputBinding, signal } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { TimetableFieldNumberInternalService } from '../../../api/service/lidi/timetable-field-number-internal.service';
 import { of } from 'rxjs';
 import { ContainerTimetableFieldNumber, Status, TimetableFieldNumber } from '../../../api';
@@ -43,6 +44,7 @@ describe('TimetableFieldNumberSelectComponent', () => {
         AtlasFieldErrorComponent,
       ],
       providers: [
+        provideZonelessChangeDetection(),
         TranslatePipe,
         translateServiceProvider,
         provideHttpClientTesting(),
@@ -113,7 +115,7 @@ describe('TimetableFieldNumberSelectComponent', () => {
     fixture.detectChanges();
 
     const timetableFieldNumbers = await new Promise<TimetableFieldNumber[]>((resolve) =>
-      component.timetableFieldNumbers.subscribe(resolve)
+      component.timetableFieldNumbers().subscribe(resolve)
     );
     expect(timetableFieldNumbers).toEqual([REFERENCED_TTFN]);
   });
@@ -137,5 +139,25 @@ describe('TimetableFieldNumberSelectComponent', () => {
     component.searchTimetableFieldNumber('');
 
     expect(timetableFieldNumberServiceMock.getOverview).not.toHaveBeenCalled();
+  });
+
+  it('should pass the resolved timetable field numbers to the search select', async () => {
+    formGroupInput().controls['testControl'].setValue(TTFNID);
+    await fixture.whenStable();
+
+    const searchSelect: SearchSelectComponent<TimetableFieldNumber> = fixture.debugElement.query(
+      By.directive(SearchSelectComponent)
+    ).componentInstance;
+    const items = await new Promise<TimetableFieldNumber[]>((resolve) => searchSelect.items$().subscribe(resolve));
+    expect(items).toEqual([REFERENCED_TTFN]);
+  });
+
+  it('should subscribe to the control only once', () => {
+    const selectionChanged = vi.fn();
+    component.selectedTimetableFieldNumberChanged.subscribe(selectionChanged);
+
+    formGroupInput().controls['testControl'].setValue(TTFNID);
+
+    expect(selectionChanged).toHaveBeenCalledExactlyOnceWith(TTFNID);
   });
 });

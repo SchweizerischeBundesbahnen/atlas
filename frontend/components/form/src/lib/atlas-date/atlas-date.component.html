@@ -1,0 +1,30 @@
+<div class="col-12 d-flex mt-3">
+  <div class="d-flex flex-column">
+    <atlas-label-field
+      [fieldExamples]="fieldExamples()"
+      [required]="required()"
+      [fieldLabel]="label()"
+      [infoIconTitle]="infoIconTitle()"
+    />
+    <div class="text-field-flex">
+      <input
+        [matDatepicker]="datePicker"
+        [max]="maxDate()"
+        [min]="minDate()"
+        [attr.data-cy]="fieldName()"
+        [formField]="field()"
+      />
+      <div>
+        <atlas-date-icon
+          tabindex="0"
+          (click)="datePicker.open()"
+          (keydown.enter)="datePicker.open()"
+          (keydown.space)="datePicker.open()"
+          [enabled]="!field()().disabled()"
+        />
+        <mat-datepicker #datePicker />
+      </div>
+    </div>
+    <atlas-field-error [field]="field()" />
+  </div>
+</div>

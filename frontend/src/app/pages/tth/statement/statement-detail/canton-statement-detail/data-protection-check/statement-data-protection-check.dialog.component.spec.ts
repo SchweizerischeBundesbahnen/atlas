@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, mockClear } from 'vitest-mock-extended';
@@ -7,7 +8,6 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { StatementDataProtectionCheckDialogComponent } from './statement-data-protection-check.dialog.component';
 import { TimetableHearingStatementInternalService } from '../../../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { translateServiceProvider } from '../../../../../../app.testing.mocks';
-import { TranslatePipe } from '@ngx-translate/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
@@ -46,6 +46,7 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MAT_DIALOG_DATA, useValue: statement },
         { provide: NotificationService, useValue: notificationService },
         { provide: MatDialogRef, useValue: dialogRef },
@@ -53,7 +54,6 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
           provide: TimetableHearingStatementInternalService,
           useValue: timetableHearingStatementsService,
         },
-        { provide: TranslatePipe },
         translateServiceProvider,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -75,7 +75,7 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       expect(component.hasDocuments).toBe(false);
 
       // when
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(false);
+      component.statementForm.hasStatementPersonalInformation().value.set(false);
       component.completeTextDataProtection();
 
       // then
@@ -86,19 +86,21 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
 
     it('should force anonymizing of text if it has personal information', () => {
       // when
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(true);
+      component.statementForm.hasStatementPersonalInformation().value.set(true);
       component.completeTextDataProtection();
 
       // then
-      expect(component.statementFormGroup.hasError('NO_ANONYMIZATION_DETECTED')).toBe(true);
+      expect(hasNoAnonymizationError()).toBe(true);
+      expect(timetableHearingStatementsService.checkDataProtection).not.toHaveBeenCalled();
 
       // when
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(true);
-      component.statementFormGroup.controls.anonymousStatement.setValue('anonymized text');
+      component.statementForm.hasStatementPersonalInformation().value.set(true);
+      component.statementForm.anonymousStatement().value.set('anonymized text');
       component.completeTextDataProtection();
 
       // then
-      expect(component.statementFormGroup.hasError('NO_ANONYMIZATION_DETECTED')).toBe(false);
+      expect(hasNoAnonymizationError()).toBe(false);
+      expect(timetableHearingStatementsService.checkDataProtection).toHaveBeenCalledTimes(1);
     });
 
     it('should cancel', () => {
@@ -111,15 +113,30 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
 
     it('should reset text on radio group set to false', () => {
       // when
-      expect(component.statementFormGroup.controls.anonymousStatement.value).toBe('Canton change statement.');
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(true);
+      expect(component.statementForm.anonymousStatement().value()).toBe('Canton change statement.');
+      component.statementForm.hasStatementPersonalInformation().value.set(true);
 
-      component.statementFormGroup.controls.anonymousStatement.setValue('Anonymized thingi');
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(false);
+      component.statementForm.anonymousStatement().value.set('Anonymized thingi');
+      component.statementForm.hasStatementPersonalInformation().value.set(false);
       component.statementPersonalInformationChanged(false);
 
       // then
-      expect(component.statementFormGroup.controls.anonymousStatement.value).toBe('Canton change statement.');
+      expect(component.statementForm.anonymousStatement().value()).toBe('Canton change statement.');
+    });
+
+    it('should show the missing anonymization when switching back to yes without editing the text', async () => {
+      // when
+      selectPersonalInformation('yes');
+      await fixture.whenStable();
+      selectPersonalInformation('no');
+      await fixture.whenStable();
+      expect(renderedErrors()).not.toContain('NO_ANONYMIZATION_DETECTED');
+
+      selectPersonalInformation('yes');
+      await fixture.whenStable();
+
+      // then
+      expect(renderedErrors()).toContain('NO_ANONYMIZATION_DETECTED');
     });
   });
 
@@ -135,7 +152,11 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       // step 1
       expect(component.stepper().selectedIndex).toBe(0);
 
-      component.statementFormGroup.controls.hasStatementPersonalInformation.setValue(false);
+      component.completeTextDataProtection();
+      expect(component.stepper().selectedIndex).toBe(0);
+
+      component.statementForm.hasStatementPersonalInformation().value.set(false);
+      fixture.detectChanges();
       component.completeTextDataProtection();
 
       expect(timetableHearingStatementsService.checkDataProtection).toHaveBeenCalledTimes(0);
@@ -143,12 +164,20 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       // step 2
       expect(component.stepper().selectedIndex).toBe(1);
 
-      component.documentFormGroup.controls.documents.at(0).controls.hasDocumentPersonalInformation.setValue(false);
-      component.documentFormGroup.controls.documents.at(1).controls.hasDocumentPersonalInformation.setValue(false);
+      component.documentsForm.documents[0].hasDocumentPersonalInformation().value.set(false);
+      component.documentsForm.documents[1].hasDocumentPersonalInformation().value.set(true);
 
       component.completeFileDataProtection();
 
-      expect(timetableHearingStatementsService.checkDataProtection).toHaveBeenCalledTimes(1);
+      expect(timetableHearingStatementsService.checkDataProtection).toHaveBeenCalledExactlyOnceWith({
+        id: 1,
+        statementAnonymous: true,
+        anonymousStatement: undefined,
+        documents: [
+          { id: 1, fileName: '', fileSize: 0, anonymous: true },
+          { id: 2, fileName: '', fileSize: 0, anonymous: false },
+        ],
+      });
     });
 
     it('should cancel', () => {
@@ -159,4 +188,20 @@ describe('StatementDataProtectionCheckDialogComponent', () => {
       expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
+
+  function selectPersonalInformation(answer: 'yes' | 'no') {
+    const radioButton = fixture.nativeElement.querySelector(`[data-cy=statement-personal-information-${answer}] input`);
+    (radioButton as HTMLInputElement).click();
+  }
+
+  function renderedErrors(): string {
+    return fixture.nativeElement.querySelector('atlas-comment atlas-field-error')?.textContent ?? '';
+  }
+
+  function hasNoAnonymizationError() {
+    return component.statementForm
+      .anonymousStatement()
+      .errors()
+      .some((error) => error.kind === 'NO_ANONYMIZATION_DETECTED');
+  }
 });

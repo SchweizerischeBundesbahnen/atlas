@@ -45,6 +45,26 @@ describe('FormValidators', () => {
     });
   });
 
+  describe('requiredBoolean', () => {
+    const createBooleanField = (initialValue: boolean | null) =>
+      TestBed.runInInjectionContext(() => {
+        const model = signal<{ value: boolean | null }>({ value: initialValue });
+        const testForm = form(model, (schemaPath) => formValidators.requiredBoolean(schemaPath.value));
+        return testForm.value;
+      });
+
+    it.each([true, false])('should be valid when answered with %s', (value) => {
+      expect(createBooleanField(value)().valid()).toBe(true);
+    });
+
+    it('should be invalid and expose the translated message when unanswered', () => {
+      const field = createBooleanField(null);
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe('VALIDATION.REQUIRED');
+    });
+  });
+
   describe('maxLength', () => {
     it('should be valid when the value is within the allowed length', () => {
       const field = createStringField('12345', (path) => formValidators.maxLength(path, 5));
@@ -77,6 +97,29 @@ describe('FormValidators', () => {
     });
   });
 
+  describe('atlasEmailAddress', () => {
+    it('should be valid for a correct email address', () => {
+      const field = createStringField('muster@sbb.ch', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(true);
+    });
+
+    it('should be invalid for an email address without top-level domain', () => {
+      const field = createStringField('muster@localhost', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(
+        `VALIDATION.PATTERN|${JSON.stringify({ allowedChars: 'E-Mail Format' })}`
+      );
+    });
+
+    it('should be valid for an empty value', () => {
+      const field = createStringField('', (path) => formValidators.atlasEmailAddress(path));
+
+      expect(field().valid()).toBe(true);
+    });
+  });
+
   describe('numeric', () => {
     it('should be valid for digits only', () => {
       const field = createStringField('12345', (path) => formValidators.numeric(path));
@@ -89,6 +132,28 @@ describe('FormValidators', () => {
 
       expect(field().valid()).toBe(false);
       expect(field().errors()[0].message).toBe(`VALIDATION.PATTERN|${JSON.stringify({ allowedChars: '0-9' })}`);
+    });
+  });
+
+  describe('numberRange', () => {
+    it.each(['', '1000', '99999', 'abc'])('should be valid for %s', (value) => {
+      const field = createStringField(value, (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(true);
+    });
+
+    it('should be invalid and expose the translated message when below min', () => {
+      const field = createStringField('999', (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(`VALIDATION.MIN|${JSON.stringify({ min: 1000 })}`);
+    });
+
+    it('should be invalid and expose the translated message when above max', () => {
+      const field = createStringField('100000', (path) => formValidators.numberRange(path, 1000, 99999));
+
+      expect(field().valid()).toBe(false);
+      expect(field().errors()[0].message).toBe(`VALIDATION.MAX|${JSON.stringify({ max: 99999 })}`);
     });
   });
 

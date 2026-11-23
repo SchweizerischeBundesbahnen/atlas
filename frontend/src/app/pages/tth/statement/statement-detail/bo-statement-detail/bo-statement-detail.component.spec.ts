@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoStatementDetailComponent } from './bo-statement-detail.component';
@@ -28,6 +29,7 @@ describe('BoStatementDetail', () => {
     TestBed.configureTestingModule({
       imports: [BoStatementDetailComponent],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -48,33 +50,30 @@ describe('BoStatementDetail', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get anonymus document', () => {
-    expect(component.anonymDocuments).toHaveLength(1);
-    expect(component.anonymDocuments[0].getRawValue()).toEqual({
-      id: 1,
-      anonymous: true,
-      fileName: 'file1',
-      fileSize: 12,
-    });
+  it('should only list anonymous documents', () => {
+    expect(component.anonymDocuments().map((document) => document.id)).toEqual([1]);
   });
 
   it('should show statement when statementAnonymous is true', () => {
-    //given & when
-    component.form.controls.statementAnonymous.setValue(true);
-    //then
-    expect(component.getStatementControlName()).toBe('statement');
+    component.statement.set({ ...statement, statementAnonymous: true });
+
+    expect(component.statementTextField()).toBe(component.statementForm.statement);
   });
 
   it('should show anonymousStatement when statementAnonymous is false', () => {
-    //given & when
-    component.form.controls.statementAnonymous.setValue(false);
-    //then
-    expect(component.getStatementControlName()).toBe('anonymousStatement');
+    component.statement.set({ ...statement, statementAnonymous: false });
+
+    expect(component.statementTextField()).toBe(component.statementForm.anonymousStatement);
+  });
+
+  it('should render the form read-only', () => {
+    expect(component.statementForm().disabled()).toBe(true);
+    expect(component.statementForm.statement().value()).toBe(statement.statement);
   });
 
   it('should go to dossier', () => {
     //given
-    component.statement = {
+    component.statement.set({
       id: 1,
       swissCanton: SwissCanton.Bern,
       statement: 'Öper isch am YB-Match gsi',
@@ -82,7 +81,7 @@ describe('BoStatementDetail', () => {
         emails: new Set('fan@yb.ch'),
       },
       dossierId: 123,
-    };
+    });
 
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     //when

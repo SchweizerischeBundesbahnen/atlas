@@ -1,9 +1,10 @@
+import { signal } from '@angular/core';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { TableFilter } from './table-filter';
 
 export class TableFilterChip extends TableFilter<string[]> {
-  activeSearch: string[] = [];
   fieldLabel = 'COMMON.SEARCH.SEARCH_CRITERIA';
+  private readonly activeSearchState = signal<string[]>([]);
 
   constructor(row: number, elementWidthCssClass: string, fieldLabel?: string) {
     super(row, elementWidthCssClass);
@@ -12,12 +13,20 @@ export class TableFilterChip extends TableFilter<string[]> {
     }
   }
 
+  get activeSearch(): string[] {
+    return [...this.activeSearchState()];
+  }
+
+  set activeSearch(activeSearch: string[]) {
+    this.activeSearchState.set([...activeSearch]);
+  }
+
   getActiveSearch(): string[] {
     return this.activeSearch;
   }
 
   addSearchFromString(value: string): void {
-    this.activeSearch.push(value);
+    this.activeSearchState.update((activeSearch) => [...activeSearch, value]);
   }
 
   addSearchFromChipInputEvent(event: MatChipInputEvent): void {
@@ -27,7 +36,7 @@ export class TableFilterChip extends TableFilter<string[]> {
       return;
     }
     if (value) {
-      this.activeSearch.push(value);
+      this.addSearchFromString(value);
     }
     // Clear the input value
     event.chipInput.clear();
@@ -36,7 +45,7 @@ export class TableFilterChip extends TableFilter<string[]> {
   removeSearch(search: string): void {
     const index = this.activeSearch.indexOf(search);
     if (index >= 0) {
-      this.activeSearch.splice(index, 1);
+      this.activeSearchState.update((activeSearch) => activeSearch.filter((_, i) => i !== index));
     }
   }
 }

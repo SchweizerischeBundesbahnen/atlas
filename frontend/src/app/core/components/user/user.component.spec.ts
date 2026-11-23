@@ -5,18 +5,25 @@ import { AuthService } from '../../auth/auth.service';
 import { By } from '@angular/platform-browser';
 import { adminUserServiceMock, authServiceMock, translateServiceProvider } from '../../../app.testing.mocks';
 import { UserService } from '../../auth/user/user.service';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { ReplaySubject } from 'rxjs';
 
 describe('UserComponent', () => {
   let component: UserComponent;
   let fixture: ComponentFixture<UserComponent>;
+  let userChanged: ReplaySubject<void>;
 
   beforeEach(() => {
+    // Mocking
+    userChanged = new ReplaySubject<void>(1);
+
     // Config
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         { provide: AuthService, useValue: authServiceMock },
-        { provide: UserService, useValue: adminUserServiceMock },
+        { provide: UserService, useValue: { ...adminUserServiceMock, userChanged } },
       ],
     });
 
@@ -50,7 +57,7 @@ describe('UserComponent', () => {
     });
 
     it('should login', () => {
-      component.isLoggedIn = false;
+      component.isLoggedIn.set(false);
       fixture.detectChanges();
 
       // Login
@@ -59,18 +66,28 @@ describe('UserComponent', () => {
 
       expect(authServiceMock.login).toHaveBeenCalled();
     });
+
+    it('should render user once userChanged emits', async () => {
+      component.isLoggedIn.set(false);
+      await fixture.whenStable();
+      expect(fixture.debugElement.query(By.css('#login'))).toBeTruthy();
+
+      userChanged.next();
+      await fixture.whenStable();
+
+      expect(fixture.debugElement.query(By.css('#login'))).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-cy="user-name"]').textContent.trim()).toBe('Test');
+    });
   });
 
   describe('Component logic', () => {
     it('should extract username', () => {
-      component.extractUserName();
-      expect(component.userName).toBe('Test');
+      expect(component.userName()).toBe('Test');
     });
 
     it('should return null when name is null', () => {
-      component.user = undefined;
-      component.extractUserName();
-      expect(component.userName).toBeUndefined();
+      component.user.set(undefined);
+      expect(component.userName()).toBeUndefined();
     });
 
     it('should return user name if no (', () => {

@@ -1,11 +1,12 @@
+import { signal } from '@angular/core';
 import { TableFilter } from './table-filter';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { FormControl, ValidatorFn } from '@angular/forms';
 
 export class TableFilterSingleSearch extends TableFilter<string | undefined> {
-  protected activeSearch: string | undefined;
   formControl: FormControl;
   label: string;
+  private readonly activeSearchState = signal<string | undefined>(undefined);
 
   constructor(row: number, label: string, elementWidthCssClass: string, validator?: ValidatorFn) {
     super(row, elementWidthCssClass);
@@ -14,6 +15,14 @@ export class TableFilterSingleSearch extends TableFilter<string | undefined> {
     if (validator) {
       this.formControl.addValidators(validator);
     }
+  }
+
+  protected get activeSearch(): string | undefined {
+    return this.activeSearchState();
+  }
+
+  protected set activeSearch(activeSearch: string | undefined) {
+    this.activeSearchState.set(activeSearch);
   }
 
   setActiveSearch(value?: string): void {

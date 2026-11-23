@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 
@@ -45,6 +46,7 @@ describe('TthDossierOverviewMenuComponent', () => {
     TestBed.configureTestingModule({
       imports: [TthDossierOverviewMenuComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: DialogService, useValue: dialogService },
         { provide: DossierInternalService, useValue: dossierInternalService },
         { provide: NotificationService, useValue: notificationService },

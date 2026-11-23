@@ -1,47 +1,45 @@
-<ng-container [formGroup]="form()">
-  <h1 class="font-bold-xl pt-2">
-    {{ 'TTH.STATEMENT.CITIZEN_CONCERN' | translate }}
-    <atlas-spacer [divider]="true" height="10px" />
-  </h1>
+<h1 class="font-bold-xl pt-2">
+  {{ 'TTH.STATEMENT.CITIZEN_CONCERN' | translate }}
+  <atlas-spacer [divider]="true" height="10px" />
+</h1>
 
-  <div class="flex-row mb-4">
-    <atlas-label-field fieldLabel="TTH.STATEMENT.STATEMENT_TEXT" />
+<div class="flex-row mb-4">
+  <atlas-label-field fieldLabel="TTH.STATEMENT.STATEMENT_TEXT" />
 
-    @if (hasAnonymousText) {
-      <div class="d-flex flex-column col-12">
-        <atlas-comment
-          subLabel="TTH.STATEMENT.ANONYMOUS_STATEMENT"
-          [formGroup]="form()"
-          [displayLabel]="true"
-          label=""
-          controlName="anonymousStatement"
-        />
-      </div>
-    }
-    @if (!isNew() && hasAnonymousText) {
-      <atlas-button
-        buttonDataCy="showOriginalStatementText"
-        [buttonText]="showOriginalText ? 'TTH.STATEMENT.HIDE_ORIGINAL_TEXT' : 'TTH.STATEMENT.SHOW_ORIGINAL_TEXT'"
-        buttonType="icon"
-        (buttonClicked)="toggleOriginalText()"
-        wrapperStyleClass="pt-1"
-        buttonStyleClass="atlas-icon-btn font-bold-base"
-      >
-        <ng-template #rightIcon>
-          <i class="bi {{ showOriginalText ? 'bi-lock' : 'bi-lock-fill' }} h5"></i>
-        </ng-template>
-      </atlas-button>
-    }
-    @if (isNew() || showOriginalText) {
-      <div class="pt-2 d-flex flex-column col-12">
-        <atlas-comment
-          subLabel="TTH.STATEMENT.ORIGINAL_STATEMENT"
-          [formGroup]="form()"
-          [displayLabel]="true"
-          label=""
-          controlName="statement"
-        />
-      </div>
-    }
-  </div>
-</ng-container>
+  @if (hasAnonymousText()) {
+    <div class="d-flex flex-column col-12">
+      <atlas-comment
+        subLabel="TTH.STATEMENT.ANONYMOUS_STATEMENT"
+        [field]="statementForm().anonymousStatement"
+        [displayLabel]="true"
+        label=""
+        fieldName="anonymousStatement"
+      />
+    </div>
+  }
+  @if (!isNew() && hasAnonymousText()) {
+    <atlas-button
+      buttonDataCy="showOriginalStatementText"
+      [buttonText]="showOriginalText() ? 'TTH.STATEMENT.HIDE_ORIGINAL_TEXT' : 'TTH.STATEMENT.SHOW_ORIGINAL_TEXT'"
+      buttonType="icon"
+      (buttonClicked)="toggleOriginalText()"
+      wrapperStyleClass="pt-1"
+      buttonStyleClass="atlas-icon-btn font-bold-base"
+    >
+      <ng-template #rightIcon>
+        <i class="bi {{ showOriginalText() ? 'bi-lock' : 'bi-lock-fill' }} h5"></i>
+      </ng-template>
+    </atlas-button>
+  }
+  @if (isNew() || showOriginalText()) {
+    <div class="pt-2 d-flex flex-column col-12">
+      <atlas-comment
+        subLabel="TTH.STATEMENT.ORIGINAL_STATEMENT"
+        [field]="statementForm().statement"
+        [displayLabel]="true"
+        label=""
+        fieldName="statement"
+      />
+    </div>
+  }
+</div>

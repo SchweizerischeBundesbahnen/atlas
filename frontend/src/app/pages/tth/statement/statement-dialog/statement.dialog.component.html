@@ -13,8 +13,8 @@
   <div class="d-flex flex-row col-12 mb-5">
     <div class="d-flex flex-column col-12">
       <atlas-comment
-        [formGroup]="form"
-        controlName="cantonTransferComment"
+        [field]="data.statementForm.cantonTransferComment"
+        fieldName="cantonTransferComment"
         label="TTH.STATEMENT.DIALOG.CANTON_TRANSFER_COMMENT_LABEL"
         maxChars="280"
       />

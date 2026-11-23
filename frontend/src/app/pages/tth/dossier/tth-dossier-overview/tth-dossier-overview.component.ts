@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
-import { catchError, EMPTY } from 'rxjs';
+import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, Subscription } from 'rxjs';
 import { DossierInternalService } from '../../../../api/service/tth/dossier-internal.service';
 import { TableComponent } from '../../../../core/components/table/table.component';
 import { TableColumn } from '../../../../core/components/table/table-column';
@@ -35,7 +36,6 @@ import { Language } from '../../../../api/model/language';
     DownloadIconComponent,
   ],
   templateUrl: './tth-dossier-overview.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [TableService],
 })
 export class TthDossierOverviewComponent {
@@ -47,6 +47,8 @@ export class TthDossierOverviewComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly userService = inject(UserService);
   private readonly translateService = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private overviewSubscription?: Subscription;
 
   readonly cantonShort = this.overviewToTabService.cantonShort;
   readonly timetableYear = this.overviewToTabService.timetableYear;
@@ -56,25 +58,31 @@ export class TthDossierOverviewComponent {
   readonly isSwissCanton = this.overviewToTabService.isSwissCanton;
   readonly isYearLoading = this.overviewToTabService.isYearLoading;
 
-  tthDossiers: TthDossier[] = [];
-  totalCount = 0;
-  tableColumns: TableColumn<TthDossier>[] = [];
-  tableFilterConfig!: TableFilter<unknown>[][];
+  readonly tthDossiers = signal<TthDossier[]>([]);
+  readonly totalCount = signal(0);
+  readonly tableColumns = signal<TableColumn<TthDossier>[]>([]);
+  readonly tableFilterConfig = signal<TableFilter<unknown>[][]>([]);
 
-  userType!: TthApplicationUserType;
+  readonly userType: TthApplicationUserType;
 
   constructor() {
     this.userType = this.permissionService.getTthApplicationUserType();
 
+    // Reload triggers are declared explicitly: only the shared hearing context may re-run a
+    // load. loadData() runs untracked so writing component state cannot re-enter this effect.
     effect(() => {
-      if (!this.isYearLoading()) {
-        this.loadData();
+      const isYearLoading = this.isYearLoading();
+      this.timetableYear();
+      this.cantonShort();
+
+      if (!isYearLoading) {
+        untracked(() => this.loadData());
       }
     });
   }
 
-  loadData() {
-    this.tableColumns = this.getTableColumns();
+  loadData(): void {
+    this.tableColumns.set(this.getTableColumns());
     const filterSettings = TthTableFilterSettingsService.createDossierSettings();
     if (this.userType === 'BO_TTH') {
       filterSettings.multiSelectDossierStatus.activeSearch = [
@@ -86,13 +94,15 @@ export class TthDossierOverviewComponent {
       ];
     }
 
-    this.tableFilterConfig = this.tableService.initializeFilterConfig(filterSettings, Pages.TTH_DOSSIERS);
+    this.tableFilterConfig.set(this.tableService.initializeFilterConfig(filterSettings, Pages.TTH_DOSSIERS));
 
     this.initOverviewTable();
   }
 
   getOverview(pagination: TablePagination) {
-    this.dossierInternalService
+    // Cancel the previous request so a slow, outdated response cannot overwrite the current page
+    this.overviewSubscription?.unsubscribe();
+    this.overviewSubscription = this.dossierInternalService
       .getOverview(
         this.timetableYear().timetableYear,
         Cantons.getSwissCantonFromShort(this.cantonShort()),
@@ -103,10 +113,10 @@ export class TthDossierOverviewComponent {
         pagination.size,
         addElementsToArrayWhenNotUndefined(pagination.sort, 'id,ASC')
       )
-      .pipe(catchError(this.handleError()))
+      .pipe(catchError(this.handleError()), takeUntilDestroyed(this.destroyRef))
       .subscribe((container) => {
-        this.tthDossiers = container.objects!;
-        this.totalCount = container.totalCount!;
+        this.tthDossiers.set(container.objects ?? []);
+        this.totalCount.set(container.totalCount ?? 0);
       });
   }
 

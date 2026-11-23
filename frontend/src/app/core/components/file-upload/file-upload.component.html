@@ -62,9 +62,9 @@
     />
   }
 
-  @if (errorFiles) {
+  @if (errorFiles().length) {
     <div class="errors">
-      @for (errorFile of errorFiles; track errorFile) {
+      @for (errorFile of errorFiles(); track errorFile) {
         <div>
           {{
             errorFile.errorMessage

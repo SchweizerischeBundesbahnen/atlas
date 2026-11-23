@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ContentChild, TemplateRef, ViewChild, output, input } from '@angular/core';
+import { Component, contentChild, input, output, TemplateRef, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, of, Subject } from 'rxjs';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgLabelTemplateDirective, NgOptionTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
@@ -9,7 +10,6 @@ import { AtlasFieldErrorComponent } from '../atlas-field-error/atlas-field-error
 @Component({
   selector: 'atlas-form-search-select',
   templateUrl: './search-select.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     NgSelectComponent,
@@ -37,18 +37,17 @@ export class SearchSelectComponent<TYPE> {
 
   protected readonly changeTrigger = output<TYPE>();
 
-  @ViewChild('ngSelect') ngSelect?: NgSelectComponent;
+  readonly ngSelect = viewChild<NgSelectComponent>('ngSelect');
 
-  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-  @ContentChild('labelOptionTemplates') labelOptionTemplates!: TemplateRef<any>;
+  readonly labelOptionTemplates = contentChild<TemplateRef<{ $implicit: TYPE }>>('labelOptionTemplates');
 
   constructor() {
-    this.searchTriggerSubject.asObservable().subscribe({
+    this.searchTriggerSubject.pipe(takeUntilDestroyed()).subscribe({
       next: (value) => this.searchTrigger.emit(value),
     });
   }
 
   isDropdownOpen(): boolean {
-    return this.ngSelect?.isOpen() ?? false;
+    return this.ngSelect()?.isOpen() ?? false;
   }
 }

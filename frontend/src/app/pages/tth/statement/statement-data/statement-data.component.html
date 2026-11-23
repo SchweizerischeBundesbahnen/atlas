@@ -1,14 +1,14 @@
 <h1 class="font-bold-4xl mt-5">
-  {{ statement() ? ('TTH.STATEMENT.STATEMENT' | translate) + ' ' + statement().id : ('TTH.STATEMENT.NEW' | translate) }}
+  {{ statement() ? ('TTH.STATEMENT.STATEMENT' | translate) + ' ' + statement()!.id : ('TTH.STATEMENT.NEW' | translate) }}
 </h1>
 
-@if (!isNew()) {
-  @if (statement().dossierId) {
+@if (!isNew() && statement(); as statement) {
+  @if (statement.dossierId) {
     <div class="mb-3">
-      {{ 'TTH.STATEMENT.DOSSIER_LINK' | translate: { dossierId: statement().dossierId } }}
+      {{ 'TTH.STATEMENT.DOSSIER_LINK' | translate: { dossierId: statement.dossierId } }}
     </div>
   }
-  @if (statement().dataProtectionChecked) {
+  @if (statement.dataProtectionChecked) {
     <div class="data-protection-checked">
       {{ 'TTH.STATEMENT.DATA_PROTECTION_CHECKED' | translate }}
     </div>
@@ -23,24 +23,19 @@
   <div class="label-input-row">
     <atlas-label-field fieldLabel="TTH.STATEMENT.TOPIC" />
     <div class="col-8">
-      <atlas-text-field [formGroup]="form()" controlName="topic" />
+      <atlas-text-field [field]="statementForm().topic" fieldName="topic" />
     </div>
   </div>
 </div>
 <div class="d-flex flex-row col-12 mb-4">
   <div class="d-flex flex-column col-12">
-    <atlas-tu-select
-      [formGroup]="form()"
-      controlName="responsibleTransportCompanies"
-      data-cy="responsibleTransportCompanies"
-    />
+    <atlas-tu-select [field]="statementForm().responsibleTransportCompanies" data-cy="responsibleTransportCompanies" />
   </div>
 </div>
 <div class="d-flex flex-row col-12 mb-3 mt-4">
   <div class="d-flex flex-column col-12">
     <atlas-ttfn-select
-      [formGroup]="form()"
-      controlName="ttfnid"
+      [field]="statementForm().ttfnid"
       data-cy="ttfnid"
       (ttfnSelectionChanged)="ttfnSelectionChanged($event)"
       [required]="false"
@@ -60,8 +55,8 @@
           arg: { key: 'numberOfChars', value: '255' },
         },
       ]"
-      [formGroup]="form()"
-      controlName="stopPlace"
+      [field]="statementForm().stopPlace"
+      fieldName="stopPlace"
       fieldLabel="TTH.STATEMENT.STOP_POINT"
       infoIconTitle="TTH.STATEMENT.STOP_POINT_INFO"
     />

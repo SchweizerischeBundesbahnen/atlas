@@ -10,6 +10,7 @@ import { Page } from '../../model/page';
 import { OverviewToTabShareDataService } from '../../../pages/tth/overview-tab/service/overview-to-tab-share-data.service';
 import { LidiOverviewComponent } from '../../../pages/lidi/overview/lidi-overview.component';
 import { TimetableFieldNumberOverviewComponent } from '../../../pages/ttfn/overview/timetable-field-number-overview.component';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 describe('SideNavComponent', () => {
   let component: SideNavComponent;
@@ -33,6 +34,7 @@ describe('SideNavComponent', () => {
         ]),
       ],
       providers: [
+        provideZonelessChangeDetection(),
         translateServiceProvider,
         {
           provide: PageService,
@@ -67,35 +69,49 @@ describe('SideNavComponent', () => {
     assertActiveNavItem('PAGES.LIDI.TITLE_MENU');
   });
 
+  it('should update active nav item after navigation without manual change detection', async () => {
+    await fixture.whenStable();
+    expect(activeNavItemTitle()).toBe('PAGES.HOME_MENU');
+
+    await router.navigate(['line-directory']);
+    await fixture.whenStable();
+
+    expect(activeNavItemTitle()).toBe('PAGES.LIDI.TITLE_MENU');
+  });
+
   const assertActiveNavItem = (pageTitle: string) => {
     fixture.detectChanges();
 
+    expect(activeNavItemTitle()).toBe(pageTitle);
+  };
+
+  const activeNavItemTitle = () => {
     const navItems = fixture.debugElement.queryAll(By.css('a'));
     const activeNavItemIndex = navItems.findIndex((item) => Object.keys(item.classes).includes('route-active'));
 
-    expect(navItems[activeNavItemIndex].nativeNode.querySelector('span').textContent).toBe(pageTitle);
+    return navItems[activeNavItemIndex].nativeNode.querySelector('span').textContent;
   };
 
   it('should set activePageIndex correct', () => {
     const currentUrl = '/service-point-directory';
     component['setActivePage'](currentUrl, Pages.pages);
 
-    expect(component.activePageIndex).toBe(3);
+    expect(component.activePageIndex()).toBe(3);
   });
 
   it('should set activeSubPageIndex correct', () => {
     const currentUrl = '/service-point-directory/workflows';
     component['setActivePage'](currentUrl, Pages.pages);
 
-    expect(component.activeSubPageIndex).toBe(0);
-    expect(component.activePageIndex).toBeNull();
+    expect(component.activeSubPageIndex()).toBe(0);
+    expect(component.activePageIndex()).toBeNull();
   });
 
   it('should set index for unknown page to 0', () => {
     component['setActivePage']('/unknown', Pages.pages);
 
-    expect(component.activePageIndex).toBe(0);
-    expect(component.activeSubPageIndex).toBe(0);
+    expect(component.activePageIndex()).toBe(0);
+    expect(component.activeSubPageIndex()).toBe(0);
   });
 
   it('should return path array without params when page has no params', () => {

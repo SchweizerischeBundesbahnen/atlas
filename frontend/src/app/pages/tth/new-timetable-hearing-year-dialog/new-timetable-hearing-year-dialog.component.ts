@@ -1,62 +1,58 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { NewTimetableHearingYearDialogData } from './model/new-timetable-hearing-year-dialog.data';
 import { HearingStatus, TimetableHearingYear } from '../../../api';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AtlasFieldLengthValidator } from '../../../core/validation/field-lengths/atlas-field-length-validator';
-import { AtlasCharsetsValidator } from '../../../core/validation/charsets/atlas-charsets-validator';
-import { DateRangeValidator } from '../../../core/validation/date-range/date-range-validator';
-import { ValidationService } from '../../../core/validation/validation.service';
-import { NewTimetableHearingYearFormGroup } from './model/new-timetable-hearing-year-form-group';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { DialogService } from '../../../core/components/dialog/dialog.service';
 import { Moment } from 'moment';
-import { identity, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { NewHearingYearValidator } from './new-hearing-year-validator';
 import { TthUtils } from '../util/tth-utils';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
-import { AtlasLabelFieldComponent } from '@atlas/form';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
-import { DateRangeComponent } from '../../../core/form-components/date-range/date-range.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { AtlasLabelFieldComponent, AtlasSelectComponent } from '@atlas/form';
+import { AtlasDateRangeComponent } from '../../../core/form-components/atlas-date-range/atlas-date-range.component';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { form, SchemaPath, validate } from '@angular/forms/signals';
+import { FormValidators } from '../../../core/validation/form-validators.service';
+
+export interface NewTimetableHearingYearFormModel {
+  timetableYear: number | null;
+  validFrom: Moment | null;
+  validTo: Moment | null;
+}
 
 @Component({
   selector: 'atlas-tthdialog',
   templateUrl: './new-timetable-hearing-year-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    ReactiveFormsModule,
     MatDialogClose,
     AtlasLabelFieldComponent,
-    SelectComponent,
-    DateRangeComponent,
+    AtlasSelectComponent,
+    AtlasDateRangeComponent,
     MatDialogActions,
     TranslatePipe,
   ],
   providers: [TranslatePipe],
 })
 export class NewTimetableHearingYearDialogComponent implements OnInit {
-  protected readonly identity = identity;
+  private readonly formValidators = inject(FormValidators);
+  private readonly translateService = inject(TranslateService);
 
-  form = new FormGroup<NewTimetableHearingYearFormGroup>(
-    {
-      timetableYear: new FormControl(2000, [
-        Validators.required,
-        AtlasFieldLengthValidator.length_50,
-        AtlasCharsetsValidator.sid4pt,
-      ]),
-      hearingFrom: new FormControl<Moment | null>(null, [Validators.required]),
-      hearingTo: new FormControl<Moment | null>(null, [Validators.required]),
-    },
-    [
-      DateRangeValidator.fromGreaterThenTo('hearingFrom', 'hearingTo'),
-      NewHearingYearValidator.fromAndToOneYearBefore('timetableYear', 'hearingFrom', 'hearingTo'),
-    ]
-  );
-  YEAR_OPTIONS: number[] = [];
-  defaultYearSelection = this.YEAR_OPTIONS[0];
-  saveEnabled = true;
+  readonly formModel = signal<NewTimetableHearingYearFormModel>({
+    timetableYear: null,
+    validFrom: null,
+    validTo: null,
+  });
+  readonly form = form(this.formModel, (schemaPath) => {
+    this.formValidators.required(schemaPath.timetableYear);
+    this.formValidators.required(schemaPath.validFrom);
+    this.formValidators.required(schemaPath.validTo);
+    this.formValidators.validToAfterOrEqualValidFrom(schemaPath);
+    this.inYearBeforeTimetableYear(schemaPath.validFrom, schemaPath.timetableYear);
+    this.inYearBeforeTimetableYear(schemaPath.validTo, schemaPath.timetableYear);
+  });
+  readonly YEAR_OPTIONS = signal<number[]>([]);
+  readonly saveEnabled = signal(true);
 
   private readonly ngUnsubscribe = new Subject<void>();
 
@@ -82,21 +78,22 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
         if (sortedTimetableHearingYears) {
           const activeYear = this.getActiveYear(sortedTimetableHearingYears);
           const plannedAndArchivedYears = this.getAllPlanedAndArchivedYears(sortedTimetableHearingYears);
-          this.YEAR_OPTIONS = this.calculateProposedYears(activeYear, plannedAndArchivedYears);
-          this.defaultYearSelection = this.YEAR_OPTIONS[0];
+          const proposedYears = this.calculateProposedYears(activeYear, plannedAndArchivedYears);
+          this.YEAR_OPTIONS.set(proposedYears);
+          this.formModel.update((model) => ({ ...model, timetableYear: proposedYears[0] ?? null }));
         }
       });
   }
 
   createNewTimetableHearingYear() {
-    this.saveEnabled = false;
-    ValidationService.validateForm(this.form);
-    if (this.form.valid) {
-      const { timetableYear, hearingFrom, hearingTo } = this.form.value;
+    this.saveEnabled.set(false);
+    this.form().markAsTouched();
+    if (this.form().valid()) {
+      const { timetableYear, validFrom, validTo } = this.formModel();
       const timetableHearingYear: TimetableHearingYear = {
         timetableYear: timetableYear!,
-        hearingFrom: hearingFrom!.toDate(),
-        hearingTo: hearingTo!.toDate(),
+        hearingFrom: validFrom!.toDate(),
+        hearingTo: validTo!.toDate(),
       };
       this.timetableHearingYearsService
         .createHearingYear(timetableHearingYear)
@@ -106,10 +103,10 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
             this.notificationService.success('TTH.NEW_YEAR.DIALOG.NOTIFICATION_SUCCESS');
             this.dialogRef.close(true);
           },
-          error: () => (this.saveEnabled = true),
+          error: () => this.saveEnabled.set(true),
         });
     } else {
-      this.saveEnabled = true;
+      this.saveEnabled.set(true);
     }
   }
 
@@ -154,6 +151,20 @@ export class NewTimetableHearingYearDialogComponent implements OnInit {
       if (confirm) {
         this.dialogRef.close();
       }
+    });
+  }
+
+  private inYearBeforeTimetableYear(path: SchemaPath<Moment | null>, timetableYearPath: SchemaPath<number | null>) {
+    validate(path, ({ value, valueOf }) => {
+      const timetableYear = valueOf(timetableYearPath);
+      const date = value();
+      if (timetableYear && date && date.year() !== timetableYear - 1) {
+        return {
+          kind: 'oneYearBefore',
+          message: this.translateService.instant('VALIDATION.ONE_YEAR_BEFORE', { number: timetableYear - 1 }),
+        };
+      }
+      return null;
     });
   }
 }

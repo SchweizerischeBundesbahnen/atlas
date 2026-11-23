@@ -1,18 +1,25 @@
-import { ChangeDetectionStrategy, Component, ElementRef, model, output, ViewChild, input } from '@angular/core';
-import { FileUploadError } from './file-upload-error';
-import { FileDropDirective } from './file-drop/file-drop.directive';
+import { Component, computed, ElementRef, input, model, output, signal, viewChild } from '@angular/core';
 import { NgStyle } from '@angular/common';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { AtlasButtonComponent } from '../button/atlas-button.component';
 import { DownloadIconComponent } from '../../form-components/download-icon/download-icon.component';
 import { UploadIconComponent } from '../../form-components/upload-icon/upload-icon.component';
-import { FileComponent } from './file/file.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import { FileUploadError } from './file-upload-error';
+import { FileDropDirective } from './file-drop/file-drop.directive';
 import { FileSizePipe } from './file-size/file-size.pipe';
+import { FileComponent } from './file/file.component';
+
+const ERROR_TYPE = 'COMMON.FILEUPLOAD.ERROR.TYPE';
+const ERROR_FILE_SIZE = 'COMMON.FILEUPLOAD.ERROR.FILE_SIZE';
+const ERROR_FILE_COUNT = 'COMMON.FILEUPLOAD.ERROR.FILE_COUNT';
+const ERROR_ALREADY_ADDED = 'COMMON.FILEUPLOAD.ERROR.ALREADY_ADDED';
+const ERROR_ALREADY_SAVED = 'COMMON.FILEUPLOAD.ERROR.ALREADY_SAVED';
 
 @Component({
   selector: 'atlas-file-upload',
   templateUrl: './file-upload.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file-upload.component.scss'],
   imports: [
     FileDropDirective,
@@ -44,19 +51,22 @@ export class FileUploadComponent {
 
   readonly downloadExcelClick = output<void>();
 
-  errorFiles: FileUploadError[] = [];
+  private readonly errorFilesState = signal<FileUploadError[]>([]);
+  readonly errorFiles = this.errorFilesState.asReadonly();
 
-  @ViewChild('fileInput') fileInputRef!: ElementRef;
+  readonly fileInputRef = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
-  onFilesDropped(fileList: FileList) {
+  readonly combinedFileSize = computed(() => this.uploadedFiles().reduce((sum, file) => sum + file.size, 0));
+
+  onFilesDropped(fileList: FileList): void {
     this.addFileListToFile(fileList);
   }
 
-  selectFilesFromSystem() {
-    this.fileInputRef.nativeElement.click();
+  selectFilesFromSystem(): void {
+    this.fileInputRef().nativeElement.click();
   }
 
-  onFileInputChanged($event: Event) {
+  onFileInputChanged($event: Event): void {
     const element = $event.target as HTMLInputElement;
     const fileList = element.files;
     if (fileList) {
@@ -65,73 +75,68 @@ export class FileUploadComponent {
     element.value = '';
   }
 
-  addFileListToFile(fileList: FileList) {
-    this.clearErrors();
+  addFileListToFile(fileList: FileList): void {
+    const errors: FileUploadError[] = [];
+    const accepted: File[] = [];
+
     for (let i = 0; i < fileList.length; i++) {
-      if (fileList.item(i)) {
-        const item = fileList.item(i)!;
-        if (this.validateFile(item)) {
-          this.uploadedFiles.update((files) => [...files, item]);
-        }
+      const item = fileList.item(i);
+      if (item && this.validateFile(item, accepted, errors)) {
+        accepted.push(item);
       }
     }
+
+    this.errorFilesState.set(errors);
+
+    if (accepted.length > 0) {
+      this.uploadedFiles.set([...this.uploadedFiles(), ...accepted]);
+    }
   }
 
-  get combinedFileSize() {
-    return this.uploadedFiles()
-      .map((file) => file.size)
-      .reduce((sum, current) => sum + current, 0);
+  fileDeleted(file: { name: string }): void {
+    this.uploadedFiles.set(this.uploadedFiles().filter((item) => item.name !== file.name));
+    this.clearErrors();
   }
 
-  private validateFile(file: File) {
+  downloadExcel(): void {
+    this.downloadExcelClick.emit();
+  }
+
+  private validateFile(file: File, pending: readonly File[], errors: FileUploadError[]): boolean {
+    const current = [...this.uploadedFiles(), ...pending];
+
     if (!this.acceptedFileType().includes(file.type)) {
-      this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.TYPE');
+      errors.push(this.buildError(file, ERROR_TYPE));
       return false;
     }
-    if (this.combinedFileSize + file.size > this.maxFileSize()) {
-      this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.FILE_SIZE');
+    const combinedSize = current.reduce((sum, item) => sum + item.size, 0);
+    if (combinedSize + file.size > this.maxFileSize()) {
+      errors.push(this.buildError(file, ERROR_FILE_SIZE));
       return false;
     }
-    if (this.uploadedFiles().length >= this.maxFileCount()) {
-      if (this.fileCountErrorAlreadyAdded()) {
+    if (current.length >= this.maxFileCount()) {
+      if (errors.some((error) => error.errorMessage === ERROR_FILE_COUNT)) {
         return false;
       }
-      this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.FILE_COUNT');
+      errors.push(this.buildError(file, ERROR_FILE_COUNT));
       return false;
     }
-    if (this.uploadedFiles().some((i) => i.name === file.name)) {
-      this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_ADDED');
+    if (current.some((item) => item.name === file.name)) {
+      errors.push(this.buildError(file, ERROR_ALREADY_ADDED));
       return false;
     }
-    if (this.alreadySavedFileNames().some((i) => i === file.name)) {
-      this.addFileError(file, 'COMMON.FILEUPLOAD.ERROR.ALREADY_SAVED');
+    if (this.alreadySavedFileNames().some((name) => name === file.name)) {
+      errors.push(this.buildError(file, ERROR_ALREADY_SAVED));
       return false;
     }
     return true;
   }
 
-  private fileCountErrorAlreadyAdded() {
-    return this.errorFiles.filter((error) => error.errorMessage === 'COMMON.FILEUPLOAD.ERROR.FILE_COUNT').length > 0;
+  private buildError(file: File, errorMessage: string): FileUploadError {
+    return { errorMessage, file, maxFileCount: this.maxFileCount() };
   }
 
-  private addFileError(file: File, errorMessage: string) {
-    this.errorFiles.push({
-      errorMessage: errorMessage,
-      file: file,
-      maxFileCount: this.maxFileCount(),
-    });
-  }
-
-  private clearErrors() {
-    this.errorFiles = [];
-  }
-
-  fileDeleted(file: { name: string }) {
-    this.clearErrors();
-    this.uploadedFiles.update((files) => files.filter((item) => item.name !== file.name));
-  }
-
-  downloadExcel() {
-    this.downloadExcelClick.emit();
+  private clearErrors(): void {
+    this.errorFilesState.set([]);
   }
 }

@@ -154,4 +154,19 @@ describe('StringListComponent', () => {
     component.addItem();
     expect(form.controls.emails.value).toEqual(['not-an-email']);
   });
+
+  it('should follow formGroup enable/disable when formGroupEnabled is not bound', () => {
+    const formGroup = new FormGroup({
+      emails: new FormControl(['a@a.ch']),
+    });
+    formGroup.disable();
+    formGroupInput.set(formGroup);
+    controlNameInput.set('emails');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('atlas-text-field')).toBeNull();
+
+    formGroup.enable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('atlas-text-field')).not.toBeNull();
+  });
 });

@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { AddToDossierData, AddToDossierDialogComponent } from './add-to-dossier-dialog.component';
@@ -41,6 +42,7 @@ describe('AddToDossierDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, AddToDossierDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MatDialogRef, useValue: dialogRefSpy },
         {
           provide: MAT_DIALOG_DATA,
@@ -68,14 +70,24 @@ describe('AddToDossierDialogComponent', () => {
 
   it('should confirm dialog', () => {
     //when
-    component.form.controls.dossier.setValue({
-      id: 1,
-      topic: 'Dossier 1',
-      statementIds: [],
+    component.formModel.set({
+      dossier: {
+        id: 1,
+        topic: 'Dossier 1',
+        swissCanton: SwissCanton.Bern,
+        statementIds: [],
+        questions: [],
+      },
     });
     component.confirm();
     //then
-    expect(dossierInternalService.updateDossier).toHaveBeenCalledTimes(1);
+    expect(dossierInternalService.updateDossier).toHaveBeenCalledWith({
+      id: 1,
+      topic: 'Dossier 1',
+      swissCanton: SwissCanton.Bern,
+      statementIds: [456],
+      questions: [],
+    });
     expect(dialogRefSpy.close).toHaveBeenCalledWith(true);
   });
 });

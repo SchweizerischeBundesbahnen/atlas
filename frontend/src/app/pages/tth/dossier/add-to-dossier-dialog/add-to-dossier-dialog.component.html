@@ -11,7 +11,7 @@
     {{ data.message | translate }}
   </div>
   <atlas-dossier-select
-    [form]="form"
+    [field]="form.dossier"
     [canton]="data.statement.swissCanton"
     [year]="data.statement.timetableYear"
     [statusRestriction]="addableDossierStates"

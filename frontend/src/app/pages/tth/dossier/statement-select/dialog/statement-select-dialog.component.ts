@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StatementSelectComponent } from '../statement-select.component';
@@ -22,11 +21,9 @@ import { StatementTableHandler } from '../../../util/statement-table-handler';
 @Component({
   selector: 'atlas-statement-select-dialog',
   templateUrl: './statement-select-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./statement-select-dialog.component.scss'],
   imports: [
     MatDialogClose,
-    ReactiveFormsModule,
     MatDialogActions,
     TranslatePipe,
     StatementSelectComponent,
@@ -60,37 +57,39 @@ export class StatementSelectDialogComponent extends StatementTableHandler implem
   ];
 
   readonly data = inject<StatementSelectData>(MAT_DIALOG_DATA);
-  selectedStatements: number[] = [];
 
-  selectedIncludes(row: TimetableHearingStatementV2) {
-    return this.selectedStatements.includes(row.id!);
+  readonly selectedStatements = signal<number[]>([]);
+  readonly statements = signal<TimetableHearingStatementV2[]>([]);
+  readonly totalCount = signal(0);
+  readonly tableFilterConfig = signal<TableFilter<unknown>[][]>([]);
+
+  selectedIncludes(row: TimetableHearingStatementV2): boolean {
+    return row.id !== undefined && this.selectedStatements().includes(row.id);
   }
 
-  statements: TimetableHearingStatementV2[] = [];
-  totalCount$ = 0;
-  tableFilterConfig!: TableFilter<unknown>[][];
-
-  ngOnInit() {
-    this.selectedStatements = this.data.selectedStatements;
-    this.tableFilterConfig = this.tableService.initializeFilterConfig(
-      TthTableFilterSettingsService.createSettings(),
-      Pages.TTH_STATEMENTS
+  ngOnInit(): void {
+    this.selectedStatements.set(this.data.selectedStatements);
+    this.tableFilterConfig.set(
+      this.tableService.initializeFilterConfig(TthTableFilterSettingsService.createSettings(), Pages.TTH_STATEMENTS)
     );
   }
 
-  confirm() {
-    this.dialogRef.close(this.selectedStatements);
+  confirm(): void {
+    this.dialogRef.close(this.selectedStatements());
   }
 
-  cancel() {
+  cancel(): void {
     this.dialogRef.close();
   }
 
-  addStatement(row: TimetableHearingStatementV2) {
-    if (this.selectedStatements.includes(row.id!)) {
+  addStatement(row: TimetableHearingStatementV2): void {
+    const statementId = row.id;
+    if (statementId === undefined) {
       return;
     }
-    this.selectedStatements = [...this.selectedStatements, row.id!];
+    this.selectedStatements.update((selected) =>
+      selected.includes(statementId) ? selected : [...selected, statementId]
+    );
   }
 
   getAdditionalStatements(pagination: TablePagination) {
@@ -108,8 +107,8 @@ export class StatementSelectDialogComponent extends StatementTableHandler implem
         addElementsToArrayWhenNotUndefined(pagination.sort, 'id,ASC')
       )
       .subscribe((container) => {
-        this.statements = container.objects!;
-        this.totalCount$ = container.totalCount!;
+        this.statements.set(container.objects ?? []);
+        this.totalCount.set(container.totalCount ?? 0);
       });
   }
 }

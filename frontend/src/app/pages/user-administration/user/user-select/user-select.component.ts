@@ -29,7 +29,7 @@ export type SearchMode = 'default' | 'inAtlas' | 'boDossierAnsweringUsers';
     TranslatePipe,
   ],
 })
-export class UserSelectComponent implements OnInit {
+export class UserSelectComponent<TValue extends User | string = User> implements OnInit {
   private readonly userService = inject(UserAdministrationService);
   private readonly tthUserService = inject(TthUserAdministrationService);
 
@@ -37,7 +37,8 @@ export class UserSelectComponent implements OnInit {
 
   readonly applicationType = input<ApplicationType | undefined>(undefined);
 
-  readonly field = input<Field<User | null>>();
+  // TValue is a string when bindValue selects a user property, e.g. the mail address
+  readonly field = input<Field<TValue | null>>();
   readonly searchMode = input<SearchMode>('default');
   readonly controlName = input<string>('userSearch');
   readonly bindValue = input<string>('');

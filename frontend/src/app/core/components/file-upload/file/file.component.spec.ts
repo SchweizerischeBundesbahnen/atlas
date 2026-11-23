@@ -2,13 +2,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FileComponent } from './file.component';
 import { By } from '@angular/platform-browser';
-import { inputBinding } from '@angular/core';
+import { inputBinding, provideZonelessChangeDetection } from '@angular/core';
 
 describe('FileComponent', () => {
   let component: FileComponent;
   let fixture: ComponentFixture<FileComponent>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()],
+    });
     const fileInputName: keyof FileComponent = 'file';
     const downloadEnabledInputName: keyof FileComponent = 'downloadEnabled';
     const deleteEnabledInputName: keyof FileComponent = 'deleteEnabled';
@@ -28,7 +31,7 @@ describe('FileComponent', () => {
       ],
     });
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
   it('should create', () => {

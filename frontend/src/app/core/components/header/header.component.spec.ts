@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { HeaderComponent } from './header.component';
 import { AuthService } from '../../auth/auth.service';
 import { authServiceMock, translateServiceProvider } from '../../../app.testing.mocks';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { DateModule } from '../../module/date.module';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 import { UserComponent } from '../user/user.component';
-import { Component } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 
 @Component({
   selector: 'atlas-language-switcher',
@@ -21,14 +21,27 @@ class MockLanguageSwitcherComponent {}
 })
 class MockUserComponent {}
 
+@Component({
+  selector: 'atlas-dummy',
+  template: '',
+})
+class DummyComponent {}
+
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [DateModule.forRoot(), RouterModule.forRoot([])],
-      providers: [{ provide: AuthService, useValue: authServiceMock }, translateServiceProvider],
+      imports: [
+        DateModule.forRoot(),
+        RouterModule.forRoot([{ path: 'lidi', component: DummyComponent, data: { headerTitle: 'PAGES.LIDI.TITLE' } }]),
+      ],
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: AuthService, useValue: authServiceMock },
+        translateServiceProvider,
+      ],
     }).overrideComponent(HeaderComponent, {
       remove: { imports: [LanguageSwitcherComponent, UserComponent] },
       add: { imports: [MockLanguageSwitcherComponent, MockUserComponent] },
@@ -42,6 +55,15 @@ describe('HeaderComponent', () => {
   describe('Component Rendering', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
+    });
+
+    it('should render header title of the current route after navigation', async () => {
+      expect(fixture.nativeElement.querySelector('[data-cy="header-title"]')).toBeNull();
+
+      await TestBed.inject(Router).navigateByUrl('/lidi');
+      await fixture.whenStable();
+
+      expect(fixture.nativeElement.querySelector('[data-cy="header-title"]').textContent).toBe('PAGES.LIDI.TITLE');
     });
   });
 

@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig, MatSnackBarRef } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationParamMessage } from './notification-param-message';
@@ -16,12 +16,15 @@ const VERSIONING_NO_CHANGES_HTTP_STATUS = 520;
   providedIn: 'root',
 })
 export class NotificationService {
-  displayCode = '';
+  private readonly _displayCode = signal('');
+  readonly displayCode = this._displayCode.asReadonly();
+  readonly showOnlyCode = computed(() => this.displayCode().length === 0);
   SNACK_BAR_CONFIG: MatSnackBarConfig = {
     horizontalPosition: 'right',
     verticalPosition: 'top',
   };
-  correlationId: string | null | undefined;
+  private readonly _correlationId = signal<string | null | undefined>(undefined);
+  readonly correlationId = this._correlationId.asReadonly();
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translateService = inject(TranslateService);
@@ -42,9 +45,9 @@ export class NotificationService {
   }
 
   error(error: HttpErrorResponse | Error, code?: string) {
-    this.displayCode = '';
+    this._displayCode.set('');
     if (error instanceof HttpErrorResponse) {
-      this.correlationId = error.headers.get('Correlation-Id');
+      this._correlationId.set(error.headers.get('Correlation-Id'));
     }
     this.SNACK_BAR_CONFIG['duration'] = undefined;
     this.SNACK_BAR_CONFIG['panelClass'] = ['error', 'notification'];
@@ -67,10 +70,6 @@ export class NotificationService {
 
   info(msg: string, param?: NotificationParamMessage) {
     this.notify(msg, 'info', param);
-  }
-
-  showOnlyCode() {
-    return !this.displayCode || this.displayCode.length === 0;
   }
 
   notify(msg: string, type: string, param?: NotificationParamMessage) {
@@ -113,16 +112,16 @@ export class NotificationService {
   }
 
   private configureGenericErrorNotification() {
-    this.displayCode = 'ERROR.GENERIC';
+    this._displayCode.set('ERROR.GENERIC');
   }
 
   private configureGenericClientErrorNotification(error: Error) {
     console.error('Client error: ' + error);
-    this.displayCode = 'ERROR.CLIENT.GENERIC';
+    this._displayCode.set('ERROR.CLIENT.GENERIC');
   }
 
   private configureErrorCodeNotification(code: string) {
-    this.displayCode = code;
+    this._displayCode.set(code);
   }
 
   private configureMultilineErrorNotification(errorResponse: HttpErrorResponse) {
@@ -131,6 +130,6 @@ export class NotificationService {
 
   private configureWarningNotification(errorResponse: HttpErrorResponse) {
     this.SNACK_BAR_CONFIG['panelClass'] = ['warning', 'notification'];
-    this.displayCode = errorResponse.error.details[0].displayInfo.code;
+    this._displayCode.set(errorResponse.error.details[0].displayInfo.code);
   }
 }

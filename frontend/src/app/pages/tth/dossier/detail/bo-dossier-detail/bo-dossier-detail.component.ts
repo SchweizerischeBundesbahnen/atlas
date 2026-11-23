@@ -1,29 +1,27 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { disabled, form, readonly } from '@angular/forms/signals';
 import { AtlasButtonComponent } from '../../../../../core/components/button/atlas-button.component';
-import { AtlasLabelFieldComponent } from '@atlas/form';
+import {
+  AtlasCommentComponent,
+  AtlasDateComponent,
+  AtlasLabelFieldComponent,
+  AtlasTextFieldComponent,
+} from '@atlas/form';
 import { AtlasSpacerComponent } from '../../../../../core/components/spacer/atlas-spacer.component';
 import { DetailFooterComponent } from '../../../../../core/components/detail-footer/detail-footer.component';
 import { DetailPageContainerComponent } from '../../../../../core/components/detail-page-container/detail-page-container.component';
 import { DetailPageContentComponent } from '../../../../../core/components/detail-page-content/detail-page-content.component';
 import { ScrollToTopDirective } from '../../../../../core/scroll-to-top/scroll-to-top.directive';
 import { StatementSelectComponent } from '../../statement-select/statement-select.component';
-import { TextFieldComponent } from '../../../../../core/form-components/text-field/text-field.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DetailFormComponent } from '../../../../../core/leave-guard/leave-dirty-form-guard.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup } from '@angular/forms';
-import {
-  BoAnswerFormGroupBuilder,
-  DossierDetailFormGroup,
-  DossierFormGroupBuilder,
-} from '../dossier-detail-form-group';
+import { DOSSIER_TEXT_MAX_LENGTH, DossierDetailForm } from '../dossier-detail-form';
 import { TthDossier } from '../../../../../api/model/tthDossier';
-import { DateComponent } from '../../../../../core/form-components/date/date.component';
-import { CommentComponent } from '../../../../../core/form-components/comment/comment.component';
 import { DossierInternalService } from '../../../../../api/service/tth/dossier-internal.service';
 import { BoAnswer } from '../../../../../api/model/boAnswer';
 import { NotificationService } from '../../../../../core/notification/notification.service';
-import { ValidationService } from '../../../../../core/validation/validation.service';
+import { FormValidators } from '../../../../../core/validation/form-validators.service';
 import { OpenBoDossierInMailService } from './open-bo-dossier-in-mail.service';
 
 @Component({
@@ -37,14 +35,13 @@ import { OpenBoDossierInMailService } from './open-bo-dossier-in-mail.service';
     DetailPageContentComponent,
     ScrollToTopDirective,
     StatementSelectComponent,
-    TextFieldComponent,
+    AtlasTextFieldComponent,
     TranslatePipe,
-    DateComponent,
-    CommentComponent,
+    AtlasDateComponent,
+    AtlasCommentComponent,
   ],
   providers: [OpenBoDossierInMailService, TranslatePipe],
   templateUrl: './bo-dossier-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./bo-dossier-detail.component.scss'],
 })
 export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
@@ -53,54 +50,35 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
   private readonly dossierInternalService = inject(DossierInternalService);
   private readonly notificationService = inject(NotificationService);
   private readonly openBoDossierInMailService = inject(OpenBoDossierInMailService);
+  private readonly formValidators = inject(FormValidators);
 
-  dossierForm!: FormGroup<DossierDetailFormGroup>;
-  form = BoAnswerFormGroupBuilder.buildFormGroup(null);
-  currentDossier?: TthDossier;
+  readonly currentDossier: TthDossier | undefined = this.activatedRoute.snapshot.data.dossier;
+  readonly cantonQuestion = this.currentDossier?.questions[0].question ?? '';
+  readonly isDossierStatusBoCheck = signal(false);
+  readonly selectedStatements = signal<number[]>(this.currentDossier?.statementIds ?? []);
+  readonly textMaxChars = String(DOSSIER_TEXT_MAX_LENGTH);
 
-  private _selectedStatements!: number[];
-  private _cantonQuestion!: string;
-  private _isDossierStatusBoCheck = false;
+  readonly dossierForm = form(signal(DossierDetailForm.toFormModel(this.currentDossier)), (schemaPath) => {
+    disabled(schemaPath);
+    readonly(schemaPath.boDeadlineToAnswer);
+  });
 
-  get selectedStatements(): number[] {
-    return this._selectedStatements;
-  }
+  readonly answerModel = signal({ answerToCanton: '' });
+  readonly answerForm = form(this.answerModel, (schemaPath) => {
+    disabled(schemaPath, { when: () => !this.isDossierStatusBoCheck() });
+    this.formValidators.required(schemaPath.answerToCanton);
+    this.formValidators.maxLength(schemaPath.answerToCanton, DOSSIER_TEXT_MAX_LENGTH);
+    this.formValidators.blankOrEmptySpaceSurrounding(schemaPath.answerToCanton);
+  });
 
-  set selectedStatements(value: number[]) {
-    this._selectedStatements = value;
-    this.dossierForm.controls.statementIds.setValue(value);
-  }
-
-  get cantonQuestion(): string {
-    return this._cantonQuestion;
-  }
-
-  set cantonQuestion(value: string) {
-    this._cantonQuestion = value;
-  }
-
-  get isDossierStatusBoCheck(): boolean {
-    return this._isDossierStatusBoCheck;
-  }
-
-  set isDossierStatusBoCheck(value: boolean) {
-    this._isDossierStatusBoCheck = value;
-  }
+  readonly dirty = computed(() => this.answerForm().dirty());
 
   ngOnInit() {
-    this.initDossierForm();
     if (this.currentDossier) {
-      this.selectedStatements = this.currentDossier.statementIds;
-      const tthDossierQuestion = this.currentDossier.questions[0];
-      this.cantonQuestion = tthDossierQuestion.question ?? '';
-      this.dossierForm.disable();
-      if (this.currentDossier.dossierStatus !== 'DOSSIER_BO_CHECK') {
-        this.form.disable();
-        this.isDossierStatusBoCheck = false;
-        this.form.controls.answerToCanton.setValue(tthDossierQuestion.answerToCanton!);
-      } else {
-        this.form.enable();
-        this.isDossierStatusBoCheck = true;
+      const isBoCheck = this.currentDossier.dossierStatus === 'DOSSIER_BO_CHECK';
+      this.isDossierStatusBoCheck.set(isBoCheck);
+      if (!isBoCheck) {
+        this.answerForm().reset({ answerToCanton: this.currentDossier.questions[0].answerToCanton ?? '' });
       }
     }
   }
@@ -120,23 +98,18 @@ export class BoDossierDetailComponent implements DetailFormComponent, OnInit {
   }
 
   sendAnswer() {
-    ValidationService.validateForm(this.form);
-    if (this.form.valid) {
-      const questionId = this.currentDossier?.questions[0].id;
-      const boAnswer: BoAnswer = {
-        answerToCanton: this.form.controls.answerToCanton.getRawValue()!,
-      };
-      this.dossierInternalService.answerQuestion(questionId!, boAnswer).subscribe(() => {
-        this.notificationService.success('TTH.DOSSIER.NOTIFICATION.SENT_TO_CANTON');
-        this.form.disable();
-        this.form.markAsPristine();
-        this.isDossierStatusBoCheck = false;
-      });
+    this.answerForm().markAsTouched();
+    if (this.answerForm().invalid()) {
+      return;
     }
-  }
-
-  private initDossierForm() {
-    this.currentDossier = this.activatedRoute.snapshot.data.dossier;
-    this.dossierForm = DossierFormGroupBuilder.buildFormGroup(this.currentDossier);
+    const questionId = this.currentDossier?.questions[0].id;
+    const boAnswer: BoAnswer = {
+      answerToCanton: this.answerModel().answerToCanton,
+    };
+    this.dossierInternalService.answerQuestion(questionId!, boAnswer).subscribe(() => {
+      this.notificationService.success('TTH.DOSSIER.NOTIFICATION.SENT_TO_CANTON');
+      this.isDossierStatusBoCheck.set(false);
+      this.answerForm().reset();
+    });
   }
 }

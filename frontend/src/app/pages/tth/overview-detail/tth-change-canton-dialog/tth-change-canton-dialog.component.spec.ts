@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach, vi, type Mocked } from 'vitest';
 import { TthChangeCantonDialogComponent } from './tth-change-canton-dialog.component';
@@ -45,6 +46,7 @@ describe('TthChangeCantonDialogComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, TthChangeCantonDialogComponent, BaseChangeDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
@@ -72,13 +74,23 @@ describe('TthChangeCantonDialogComponent', () => {
     fixture = TestBed.createComponent(TthChangeCantonDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    vi.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should not update hearing statement without canton', () => {
+    //when
+    component.onClick();
+    //then
+    expect(mockTimetableHearingStatementsService.updateHearingCanton).not.toHaveBeenCalled();
+  });
+
   it('should update hearing statement', () => {
+    //given
+    component.formModel.update((model) => ({ ...model, swissCanton: SwissCanton.Bern }));
     //when
     component.onClick();
     //then

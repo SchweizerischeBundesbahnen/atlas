@@ -1,24 +1,26 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, linkedSignal, OnInit, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+
+import { filter } from 'rxjs/operators';
+
 import { OverviewToTabShareDataService } from '../overview-tab/service/overview-to-tab-share-data.service';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
 import { HearingStatus, TimetableHearingYear } from '../../../api';
 import { Cantons } from '../../../core/cantons/Cantons';
 import { TthUtils } from '../util/tth-utils';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Pages } from '../../pages';
 import { OverviewTabHeadingComponent } from '../overview-tab/overview-tab-heading/overview-tab-heading.component';
-import { SelectComponent } from '../../../core/form-components/select/select.component';
-import { NgOptimizedImage } from '@angular/common';
+import { AtlasSelectComponent } from '@atlas/form';
+import { form } from '@angular/forms/signals';
 import { TableService } from '../../../core/components/table/table.service';
-import { filter } from 'rxjs/operators';
 import { identity } from 'rxjs';
 
 @Component({
   selector: 'atlas-tth-overview-base',
-  imports: [OverviewTabHeadingComponent, SelectComponent, NgOptimizedImage, RouterOutlet],
+  imports: [OverviewTabHeadingComponent, AtlasSelectComponent, NgOptimizedImage, RouterOutlet],
   templateUrl: './tth-overview-base.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TthOverviewBaseComponent implements OnInit {
   protected readonly identity = identity;
@@ -40,10 +42,20 @@ export class TthOverviewBaseComponent implements OnInit {
   readonly isHearingYearArchived = this.overviewToTabService.isHearingYearArchived;
   readonly yearSelection = this.overviewToTabService.yearSelection;
 
-  YEAR_DROPDOWN_OPTIONS: number[] = [];
+  readonly CANTON_DROPDOWN_OPTIONS: string[] = Cantons.cantonsWithSwiss.map((value) => value.short);
 
-  CANTON_DROPDOWN_OPTIONS = Cantons.cantonsWithSwiss.map((value) => value.short);
-  defaultDropdownCantonSelection = this.CANTON_DROPDOWN_OPTIONS[0];
+  /** Populated asynchronously once hearing years are loaded, therefore a signal. */
+  readonly yearDropdownOptions = signal<number[]>([]);
+
+  readonly defaultDropdownCantonSelection = signal<string | undefined>(this.CANTON_DROPDOWN_OPTIONS[0]);
+
+  /** Mirrors the shared hearing context; a user selection writes here and is then propagated via the change handlers. */
+  readonly selectionForm = form(
+    linkedSignal<{ year: number | null; canton: string | null }>(() => ({
+      year: this.yearSelection(),
+      canton: this.defaultDropdownCantonSelection() ?? null,
+    }))
+  );
 
   ngOnInit(): void {
     this.init();
@@ -60,12 +72,12 @@ export class TthOverviewBaseComponent implements OnInit {
   init(): void {
     this.overviewToTabService.setHearingStatus(this.route.snapshot.data.hearingStatus);
     this.checkIfRoutedCantonExists();
-    this.defaultDropdownCantonSelection = this.initDefaultDropdownCantonSelection();
+    this.defaultDropdownCantonSelection.set(this.initDefaultDropdownCantonSelection());
 
     this.initTable();
   }
 
-  initTable() {
+  initTable(): void {
     if (this.isHearingYearActive()) {
       this.initOverviewActiveTable();
     } else if (this.isHearingYearPlanned()) {
@@ -109,10 +121,9 @@ export class TthOverviewBaseComponent implements OnInit {
     }
   }
 
-  private initDefaultDropdownCantonSelection(): string {
-    return this.CANTON_DROPDOWN_OPTIONS[
-      this.CANTON_DROPDOWN_OPTIONS.findIndex((value) => value.toLowerCase() === this.cantonShort().toLowerCase())
-    ];
+  private initDefaultDropdownCantonSelection(): string | undefined {
+    const currentCantonShort = this.cantonShort().toLowerCase();
+    return this.CANTON_DROPDOWN_OPTIONS.find((value) => value.toLowerCase() === currentCantonShort);
   }
 
   private initOverviewActiveTable(): void {
@@ -176,14 +187,15 @@ export class TthOverviewBaseComponent implements OnInit {
   }
 
   private setFoundHearingYear(timetableHearingYears: TimetableHearingYear[]): void {
-    this.YEAR_DROPDOWN_OPTIONS = timetableHearingYears.map((value) => value.timetableYear);
+    const yearOptions = timetableHearingYears.map((value) => value.timetableYear);
+    this.yearDropdownOptions.set(yearOptions);
 
     const paramYear = this.route.snapshot.queryParams.year;
     if (paramYear) {
       this.overviewToTabService.setYearSelection(paramYear);
       this.setFoundHearingYearWhenQueryParamIsProvided(timetableHearingYears, Number(paramYear));
     } else {
-      this.overviewToTabService.setYearSelection(this.YEAR_DROPDOWN_OPTIONS[0]);
+      this.overviewToTabService.setYearSelection(yearOptions[0]);
       this.overviewToTabService.setTimetableHearingYear(timetableHearingYears[0]);
     }
   }
@@ -198,7 +210,7 @@ export class TthOverviewBaseComponent implements OnInit {
       this.overviewToTabService.setTimetableHearingYear(matchedHearingYear);
       this.overviewToTabService.setYearSelection(paramYear);
     } else {
-      this.overviewToTabService.setYearSelection(this.YEAR_DROPDOWN_OPTIONS[0]);
+      this.overviewToTabService.setYearSelection(this.yearDropdownOptions()[0]);
       this.overviewToTabService.setTimetableHearingYear(timetableHearingYears[0]);
       this.router
         .navigate([Pages.TTH.path, this.cantonShort().toLowerCase(), this.hearingStatus().toLowerCase()], {

@@ -7,3 +7,9 @@
 .max-text-width {
   max-width: 600px;
 }
+
+.dialog-width-text {
+  display: block;
+  width: 0;
+  min-width: 100%;
+}

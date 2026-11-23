@@ -2,15 +2,13 @@ import {
   HearingStatus,
   StatementStatus,
   SwissCanton,
-  TimetableFieldNumber,
   TimetableHearingStatementAlternating,
   TimetableHearingStatementV2,
   TimetableHearingYear,
   TransportCompany,
 } from '../../../../../api';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CantonStatementDetailComponent } from './canton-statement-detail.component';
@@ -22,10 +20,12 @@ import { PermissionService } from '../../../../../core/auth/permission/permissio
 import { TimetableHearingStatementInternalService } from '../../../../../api/service/tth/timetable-hearing-statement-internal.service';
 import { TimetableHearingYearInternalService } from '../../../../../api/service/tth/timetable-hearing-year-internal.service';
 import { TimetableYearChangeInternalService } from '../../../../../api/service/lidi/timetable-year-change-internal.service';
-import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { DialogService } from '../../../../../core/components/dialog/dialog.service';
 import { mock, mockClear } from 'vitest-mock-extended';
 import { Pages } from '../../../../pages';
+import { StatementDialogData } from '../../statement-dialog/statement.dialog.component';
 
 const existingStatement: TimetableHearingStatementV2 = {
   id: 1,
@@ -133,46 +133,48 @@ describe('StatementDetailComponent for existing statement', () => {
 
   it('should be created', () => {
     expect(component).toBeTruthy();
-    expect(component.isNew).toBe(false);
+    expect(component.isNew()).toBe(false);
   });
 
   it('should load existing Statement form successfully', () => {
-    expect(component.form.controls.statement.value).toBe(existingStatement.statement);
+    expect(component.statementForm.statement().value()).toBe(existingStatement.statement);
   });
 
   it('should switch to edit mode successfully', () => {
-    expect(component.form.enabled).toBe(false);
+    expect(component.statementForm().disabled()).toBe(true);
 
     component.toggleEdit();
-    expect(component.form.enabled).toBe(true);
+    expect(component.editMode()).toBe(true);
+    expect(component.statementForm().disabled()).toBe(false);
   });
 
   it('should not enable form when hearingStatus is Archived', () => {
-    component.hearingStatus = HearingStatus.Archived;
+    component.hearingStatus.set(HearingStatus.Archived);
 
-    expect(component.form.enabled).toBeFalsy();
+    expect(component.statementForm().disabled()).toBe(true);
   });
 
   it('should not enable form when hearingStatus is Archived and clicking on toggleEdit', () => {
     //given
-    component.hearingStatus = HearingStatus.Archived;
+    component.hearingStatus.set(HearingStatus.Archived);
 
     //when
     component.toggleEdit();
 
     //then
-    expect(component.form.enabled).toBeFalsy();
+    expect(component.editMode()).toBe(false);
+    expect(component.statementForm().disabled()).toBe(true);
   });
 
   it('should go to next statement', () => {
-    component.hearingStatus = HearingStatus.Archived;
+    component.hearingStatus.set(HearingStatus.Archived);
 
     component.next();
     expect(mockTimetableHearingStatementsService.getNextStatement).toHaveBeenCalledTimes(1);
   });
 
   it('should go to previous statement', () => {
-    component.hearingStatus = HearingStatus.Archived;
+    component.hearingStatus.set(HearingStatus.Archived);
 
     component.previous();
     expect(mockTimetableHearingStatementsService.getPreviousStatement).toHaveBeenCalledTimes(1);
@@ -181,40 +183,54 @@ describe('StatementDetailComponent for existing statement', () => {
   it('should update statement', () => {
     mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
     component.toggleEdit();
-    expect(component.form.enabled).toBe(true);
+    expect(component.editMode()).toBe(true);
 
-    component.form.controls.timetableYear.setValue(2025);
-    component.form.controls.statementStatus.setValue(StatementStatus.Received);
-    component.form.controls.statement.setValue('New comment');
-    component.form.controls.statementSender.controls.emails.setValue(['test@bav.ch']);
+    component.statementForm.timetableYear().value.set(2025);
+    component.statementForm.statementStatus().value.set(StatementStatus.Received);
+    component.statementForm.statement().value.set('New comment');
+    component.statementForm.statementSender.emails().value.set(['test@bav.ch']);
     component.save();
     expect(mockTimetableHearingStatementsService.updateHearingStatement).toHaveBeenCalledTimes(1);
+    expect(mockTimetableHearingStatementsService.updateHearingStatement.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ id: 1, timetableYear: 2025, statement: 'New comment' })
+    );
   });
 
-  it('should cantonSelectionChanged', () => {
+  it('should ask for a transfer comment when the canton changed on save', () => {
     //given
-    mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    component.toggleEdit();
+    component.statementForm.swissCanton().value.set(SwissCanton.Zurich);
     //when
-    component.cantonSelectionChanged();
+    component.save();
     //then
-    expect(component.form.controls.editor.getRawValue()).toBe(existingStatement.editor);
-    expect(component.form.controls.oldSwissCanton.getRawValue()).toBe(component.initialValueForCanton);
+    expect(mockTimetableHearingStatementsService.updateHearingStatement).not.toHaveBeenCalled();
+    const dialogData = dialogService.openCustomDataWithConfirmationResult.mock.calls[0][0] as StatementDialogData;
+    expect(dialogData.toApiModel()).toEqual(
+      expect.objectContaining({
+        editor: existingStatement.editor,
+        swissCanton: SwissCanton.Zurich,
+        oldSwissCanton: SwissCanton.Bern,
+      })
+    );
+    expect(router.navigate).toHaveBeenCalledWith(['..', 1], expect.any(Object));
   });
 
   it('should removeDocument', () => {
     //given
-    mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
-    expect(component.form.controls.documents.controls.length).toBe(2);
+    component.toggleEdit();
+    expect(component.documents().length).toBe(2);
 
     //when
     component.removeDocument('fileName.pdf');
     //then
-    expect(component.form.controls.documents.controls.length).toBe(1);
+    expect(component.documents().map((document) => document.fileName)).toEqual(['fileName']);
+    expect(component.statementForm.documents().dirty()).toBe(true);
   });
 
   it('should downloadLocalFile', () => {
     //given
-    expect(component.uploadedFiles.length).toBe(2);
+    expect(component.uploadedFiles().length).toBe(2);
     mockTimetableHearingStatementsService.updateHearingStatement.mockReturnValue(of(existingStatement));
     const blob = 'Blob' as unknown as Blob;
     mockTimetableHearingStatementsService.getStatementDocument.mockReturnValue(of(blob));
@@ -222,9 +238,9 @@ describe('StatementDetailComponent for existing statement', () => {
     //when
     component.downloadLocalFile(1, documents);
     //then
-    expect(component.uploadedFiles.length).toBe(4);
-    expect(component.uploadedFiles[0].name).toBeDefined();
-    expect(component.uploadedFiles[1].name).toBeDefined();
+    expect(component.uploadedFiles().length).toBe(4);
+    expect(component.uploadedFiles()[0].name).toBeDefined();
+    expect(component.uploadedFiles()[1].name).toBeDefined();
   });
 
   it('should open data protection dialog and reload on save', () => {
@@ -239,7 +255,7 @@ describe('StatementDetailComponent for existing statement', () => {
 
   it('should go to dossier', () => {
     //given
-    component.statement = {
+    component.statement.set({
       id: 1,
       swissCanton: SwissCanton.Bern,
       statement: 'Öper isch am YB-Match gsi',
@@ -247,7 +263,7 @@ describe('StatementDetailComponent for existing statement', () => {
         emails: new Set('fan@yb.ch'),
       },
       dossierId: 123,
-    };
+    });
 
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     //when
@@ -326,7 +342,7 @@ describe('StatementDetailComponent for new statement', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.isNew).toBe(true);
+    expect(component.isNew()).toBe(true);
   });
 
   describe('create new statement', () => {
@@ -334,9 +350,9 @@ describe('StatementDetailComponent for new statement', () => {
       vi.spyOn(router, 'navigate').mockResolvedValue(true);
       mockTimetableHearingStatementsService.createStatement.mockReturnValue(of(existingStatement));
 
-      component.form.controls.swissCanton.setValue(SwissCanton.Bern);
-      component.form.controls.statement.setValue('my yb busses');
-      component.form.controls.statementSender.controls.emails.setValue(['fan@yb.ch']);
+      component.statementForm.swissCanton().value.set(SwissCanton.Bern);
+      component.statementForm.statement().value.set('my yb busses');
+      component.statementForm.statementSender.emails().value.set(['fan@yb.ch']);
       fixture.detectChanges();
 
       component.save();
@@ -351,12 +367,27 @@ describe('StatementDetailComponent for new statement', () => {
       expect(router.navigate).toHaveBeenCalledTimes(1);
     });
   });
+});
 
-  it('should fill responsible transport companies on ttfn change', () => {
-    component.ttfnSelectionChanged({
-      ttfnid: 'ch:1:ttfnid:123',
-    } as TimetableFieldNumber);
-    expect(mockTimetableHearingStatementsService.getResponsibleTransportCompanies).toHaveBeenCalledTimes(1);
+describe('StatementDetailComponent duplicating a statement', () => {
+  afterEach(() => mockTimetableHearingStatementsService.getStatementDocument.mockReturnValue(of(blob)));
+
+  it('should show the copied documents in the file upload once they are downloaded', () => {
+    const documentDownload = new Subject<Blob>();
+    mockTimetableHearingStatementsService.getStatementDocument.mockReturnValue(documentDownload);
+    const mockRoute = { snapshot: { data: { statement: undefined }, params: { canton: 'be' } } };
+    setupTestBed(mockRoute);
+
+    fixture = TestBed.createComponent(CantonStatementDetailComponent);
+    fixture.detectChanges();
+    const renderedFiles = () =>
+      fixture.debugElement.query(By.css('atlas-file-upload')).queryAll(By.css('atlas-file')).length;
+    expect(renderedFiles()).toBe(0);
+
+    documentDownload.next(blob);
+    fixture.detectChanges();
+
+    expect(renderedFiles()).toBe(2);
   });
 });
 
@@ -368,8 +399,8 @@ function setupTestBed(activatedRoute: { snapshot: { data: { statement: undefined
 
   TestBed.configureTestingModule({
     providers: [
+      provideZonelessChangeDetection(),
       translateServiceProvider,
-      { provide: FormBuilder },
       {
         provide: LoadingSpinnerService,
         useValue: { loading: new BehaviorSubject(false) },

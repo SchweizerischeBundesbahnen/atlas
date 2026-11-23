@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
 import { SearchSelectComponent } from './search-select.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { FormControl, FormGroup } from '@angular/forms';
 import { translateServiceProvider } from '../../../app.testing.mocks';
-import { inputBinding, signal } from '@angular/core';
-import { mock } from 'vitest-mock-extended';
+import { inputBinding, provideZonelessChangeDetection } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('SearchSelectComponent', () => {
   let component: SearchSelectComponent<unknown>;
@@ -13,11 +14,12 @@ describe('SearchSelectComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [translateServiceProvider],
+      providers: [provideZonelessChangeDetection(), translateServiceProvider],
     });
 
     const formGroupInputName: keyof SearchSelectComponent<unknown> = 'formGroup';
     const controlNameInputName: keyof SearchSelectComponent<unknown> = 'controlName';
+    const itemsInputName: keyof SearchSelectComponent<unknown> = 'items$';
     fixture = TestBed.createComponent(SearchSelectComponent, {
       bindings: [
         inputBinding(
@@ -28,6 +30,7 @@ describe('SearchSelectComponent', () => {
             })
         ),
         inputBinding(controlNameInputName, () => 'testControl'),
+        inputBinding(itemsInputName, () => of(['Bern', 'Basel'])),
       ],
     });
     component = fixture.componentInstance;
@@ -39,9 +42,14 @@ describe('SearchSelectComponent', () => {
   });
 
   it('isDropdownOpen should return true', () => {
-    const ngSelectMock = mock<NgSelectComponent>();
-    ngSelectMock.isOpen.mockImplementation(signal(true));
-    component.ngSelect = ngSelectMock;
+    const ngSelect: NgSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).componentInstance;
+    ngSelect.open();
     expect(component.isDropdownOpen()).toBe(true);
+  });
+
+  it('should pass the asynchronously loaded items to ng-select', async () => {
+    await fixture.whenStable();
+    const ngSelect: NgSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).componentInstance;
+    expect(ngSelect.itemsList.items.map((item) => item.value)).toEqual(['Bern', 'Basel']);
   });
 });

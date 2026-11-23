@@ -1,9 +1,9 @@
-@if (statements.length > 0) {
+@if (statements().length > 0) {
   <atlas-table
     (buttonClickEvent)="removeStatement($event)"
     (editElementEvent)="goToStatement($event)"
-    [tableColumns]="tableColumns"
-    [tableData]="statements"
+    [tableColumns]="tableColumns()"
+    [tableData]="statements()"
     [sortingDisabled]="true"
     [showTableFilter]="false"
     [showPaginator]="false"

@@ -10,6 +10,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { mock, mockClear } from 'vitest-mock-extended';
 import { firstValueFrom, of } from 'rxjs';
 import { provideRouter } from '@angular/router';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 
 describe('LanguageSwitcherComponent', () => {
   let component: LanguageSwitcherComponent;
@@ -18,11 +19,14 @@ describe('LanguageSwitcherComponent', () => {
   const dateAdapter = { setLocale: vi.fn() } as const;
   const translateService = mock<TranslateService>();
   translateService.use.mockReturnValue(of({}));
+  const currentLang = signal<string | null>('de');
+  translateService.getCurrentLang.mockImplementation(() => currentLang());
 
   beforeEach(() => {
     // Config
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         { provide: DateAdapter, useValue: dateAdapter },
         { provide: TranslateService, useValue: translateService },
         provideRouter([]),
@@ -30,6 +34,7 @@ describe('LanguageSwitcherComponent', () => {
     });
 
     // Arrangement
+    currentLang.set('de');
     fixture = TestBed.createComponent(LanguageSwitcherComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -89,5 +94,15 @@ describe('LanguageSwitcherComponent', () => {
   it('should create links for languages', () => {
     const links = fixture.debugElement.queryAll(By.css('a'));
     expect(links.length).toBe(component.languages.length);
+  });
+
+  it('should highlight the current language when it changes', async () => {
+    const selectedLink = () => fixture.debugElement.query(By.css('a.isSelected')).nativeElement.textContent.trim();
+    expect(selectedLink()).toBe('DE');
+
+    currentLang.set('fr');
+    await fixture.whenStable();
+
+    expect(selectedLink()).toBe('FR');
   });
 });

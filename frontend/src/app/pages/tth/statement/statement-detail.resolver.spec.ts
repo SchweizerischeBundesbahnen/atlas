@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, convertToParamMap } from '@angular/router';
 import { HearingStatus, SwissCanton, TimetableHearingStatementV2 } from '../../../api';
@@ -27,6 +28,7 @@ describe('StatementDetailResolver', () => {
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [
+        provideZonelessChangeDetection(),
         StatementDetailResolver,
         {
           provide: TimetableHearingStatementInternalService,

@@ -1,3 +1,4 @@
+import { Injector, inputBinding, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 import { BaseChangeDialogComponent } from './base-change-dialog.component';
@@ -9,10 +10,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SwissCanton, TimetableHearingStatementV2 } from '../../../../api';
-import { FormControl, FormGroup } from '@angular/forms';
-import { TthChangeStatusFormGroup } from '../tth-change-status-dialog/model/tth-change-status-form-group';
-import { AtlasFieldLengthValidator } from '../../../../core/validation/field-lengths/atlas-field-length-validator';
-import { WhitespaceValidator } from '../../../../core/validation/whitespace/whitespace-validator';
+import { form } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { mock, mockClear } from 'vitest-mock-extended';
 
@@ -35,12 +33,15 @@ const dialogRefSpy = mock<MatDialogRef<BaseChangeDialogComponent>>();
 describe('BaseChangeDialogComponent', () => {
   let component: BaseChangeDialogComponent;
   let fixture: ComponentFixture<BaseChangeDialogComponent>;
+  let formModel: ReturnType<typeof signal<{ internalComment: string }>>;
+  let changeForm: ReturnType<typeof form<{ internalComment: string }>>;
 
   beforeEach(() => {
     mockClear(dialogRefSpy);
     TestBed.configureTestingModule({
       imports: [AppTestingModule, FormModule, BaseChangeDialogComponent],
       providers: [
+        provideZonelessChangeDetection(),
         { provide: MatSnackBarRef, useValue: {} },
         { provide: MAT_SNACK_BAR_DATA, useValue: {} },
         { provide: DialogService, useValue: dialogServiceSpy },
@@ -60,20 +61,23 @@ describe('BaseChangeDialogComponent', () => {
       ],
     });
 
-    fixture = TestBed.createComponent(BaseChangeDialogComponent);
-    fixture.componentRef.setInput('maxChars', 'test max chars');
+    const maxCharsInputName: keyof BaseChangeDialogComponent = 'maxChars';
+    const fieldNameInputName: keyof BaseChangeDialogComponent = 'fieldName';
+    const dialogRefInputName: keyof BaseChangeDialogComponent = 'dialogRef';
+    const commentFieldInputName: keyof BaseChangeDialogComponent = 'commentField';
+    const dirtyInputName: keyof BaseChangeDialogComponent = 'dirty';
+    formModel = signal({ internalComment: '' });
+    changeForm = form(formModel, { injector: TestBed.inject(Injector) });
+    fixture = TestBed.createComponent(BaseChangeDialogComponent, {
+      bindings: [
+        inputBinding(maxCharsInputName, () => 'test max chars'),
+        inputBinding(fieldNameInputName, () => 'internalComment'),
+        inputBinding(dialogRefInputName, () => dialogRefSpy),
+        inputBinding(commentFieldInputName, () => changeForm.internalComment),
+        inputBinding(dirtyInputName, () => changeForm().dirty()),
+      ],
+    });
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('controlName', 'internalComment');
-    fixture.componentRef.setInput('dialogRef', dialogRefSpy);
-    fixture.componentRef.setInput(
-      'formGroup',
-      new FormGroup<TthChangeStatusFormGroup>({
-        internalComment: new FormControl('', [
-          AtlasFieldLengthValidator.statement,
-          WhitespaceValidator.blankOrEmptySpaceSurrounding,
-        ]),
-      })
-    );
     fixture.detectChanges();
   });
 
@@ -86,15 +90,17 @@ describe('BaseChangeDialogComponent', () => {
 
   it('should close dialog when form is dirty', () => {
     //when
-    component.formGroup().markAsDirty();
+    changeForm.internalComment().markAsDirty();
+    fixture.detectChanges();
     component.closeDialog();
     //then
     expect(dialogServiceSpy.confirmLeave).toHaveBeenCalledTimes(1);
     expect(dialogRefSpy.close).toHaveBeenCalledTimes(1);
   });
 
-  it('should render tth change status dialog', () => {
-    component.formGroup().controls['internalComment'].setValue('Forza Napoli');
+  it('should render tth change status dialog', async () => {
+    formModel.set({ internalComment: 'Forza Napoli' });
+    await fixture.whenStable();
 
     const title = fixture.debugElement.query(By.css('div.dialog > div.mb-5 > span.font-bold-4xl'));
     expect(title.nativeElement.textContent).toBe('Title');

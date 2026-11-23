@@ -1,20 +1,22 @@
-import { ChangeDetectionStrategy, Component, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
-import { TimetableHearingYear } from '../../../api';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
+
 import { take } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { TimetableHearingYear } from '../../../api';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { TimetableHearingYearInternalService } from '../../../api/service/tth/timetable-hearing-year-internal.service';
-import { NgTemplateOutlet } from '@angular/common';
 import { AtlasSlideToggleComponent } from '../../../core/form-components/atlas-slide-toggle/atlas-slide-toggle.component';
 import { AtlasButtonComponent } from '../../../core/components/button/atlas-button.component';
-import { TranslatePipe } from '@ngx-translate/core';
+
+export type ManageTthView = 'loading' | 'manage' | 'closeTimetableHearing';
 
 @Component({
   selector: 'atlas-dialog-manage-tth',
   templateUrl: './dialog-manage-tth.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dialog-manage-tth.component.scss'],
-  imports: [MatDialogClose, NgTemplateOutlet, AtlasSlideToggleComponent, AtlasButtonComponent, TranslatePipe],
+  imports: [MatDialogClose, AtlasSlideToggleComponent, AtlasButtonComponent, TranslatePipe],
 })
 export class DialogManageTthComponent implements OnInit {
   private readonly year: number = inject(MAT_DIALOG_DATA);
@@ -22,33 +24,27 @@ export class DialogManageTthComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly dialogRef = inject(MatDialogRef<DialogManageTthComponent, boolean>);
 
-  @ViewChild('loadingView', { static: true }) loadingView!: TemplateRef<this>;
-  @ViewChild('manageView', { static: true }) manageView!: TemplateRef<this>;
-  @ViewChild('closeTimetableHearingView', { static: true })
-  closeTimetableHearingView!: TemplateRef<this>;
+  readonly statementCreatableExternalSliderValue = signal(false);
+  readonly statementCreatableInternalSliderValue = signal(false);
+  readonly statementEditableSliderValue = signal(false);
 
-  statementCreatableExternalSliderValue = false;
-  statementCreatableInternalSliderValue = false;
-  statementEditableSliderValue = false;
+  readonly currentView = signal<ManageTthView>('loading');
+  readonly actionButtonsDisabled = signal(false);
 
-  timetableHearingYear?: TimetableHearingYear;
-  currentView: TemplateRef<this> | null = null;
-  actionButtonsDisabled = false;
+  private timetableHearingYear?: TimetableHearingYear;
 
-  ngOnInit() {
-    this.currentView = this.loadingView;
+  ngOnInit(): void {
+    this.currentView.set('loading');
     this.timetableHearingYearsService
       .getHearingYear(this.year)
       .pipe(take(1))
       .subscribe({
         next: (year) => {
           this.timetableHearingYear = year;
-          [
-            this.statementCreatableExternalSliderValue,
-            this.statementCreatableInternalSliderValue,
-            this.statementEditableSliderValue,
-          ] = [!!year.statementCreatableExternal, !!year.statementCreatableInternal, !!year.statementEditable];
-          this.currentView = this.manageView;
+          this.statementCreatableExternalSliderValue.set(!!year.statementCreatableExternal);
+          this.statementCreatableInternalSliderValue.set(!!year.statementCreatableInternal);
+          this.statementEditableSliderValue.set(!!year.statementEditable);
+          this.currentView.set('manage');
         },
         error: (err) => {
           this.dialogRef.close(true);
@@ -62,24 +58,19 @@ export class DialogManageTthComponent implements OnInit {
   }
 
   handleSaveAndCloseClick(): void {
-    if (!this.timetableHearingYear) {
+    const timetableHearingYear = this.timetableHearingYear;
+    if (!timetableHearingYear) {
       throw new Error('TimetableHearingYear should be defined here');
     }
 
-    this.actionButtonsDisabled = true;
+    this.actionButtonsDisabled.set(true);
 
-    [
-      this.timetableHearingYear.statementCreatableExternal,
-      this.timetableHearingYear.statementCreatableInternal,
-      this.timetableHearingYear.statementEditable,
-    ] = [
-      this.statementCreatableExternalSliderValue,
-      this.statementCreatableInternalSliderValue,
-      this.statementEditableSliderValue,
-    ];
+    timetableHearingYear.statementCreatableExternal = this.statementCreatableExternalSliderValue();
+    timetableHearingYear.statementCreatableInternal = this.statementCreatableInternalSliderValue();
+    timetableHearingYear.statementEditable = this.statementEditableSliderValue();
 
     this.timetableHearingYearsService
-      .updateTimetableHearingSettings(this.year, this.timetableHearingYear)
+      .updateTimetableHearingSettings(this.year, timetableHearingYear)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -94,15 +85,15 @@ export class DialogManageTthComponent implements OnInit {
   }
 
   handleManageViewTthCloseClick(): void {
-    this.currentView = this.closeTimetableHearingView;
+    this.currentView.set('closeTimetableHearing');
   }
 
   handleCloseViewCancelClick(): void {
-    this.currentView = this.manageView;
+    this.currentView.set('manage');
   }
 
   handleCloseViewTthCloseClick(): void {
-    this.actionButtonsDisabled = true;
+    this.actionButtonsDisabled.set(true);
     this.timetableHearingYearsService
       .closeTimetableHearingYear(this.year)
       .pipe(take(1))

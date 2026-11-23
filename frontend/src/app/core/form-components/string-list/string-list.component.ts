@@ -32,6 +32,16 @@ export class StringListComponent implements OnChanges {
   readonly maxItems = input(10);
 
   readonly itemValidator = input<ValidatorFn[]>([]);
+
+  /**
+   * Prefers the reactive formGroupEnabled input. FormGroup.enabled is a plain property mutated in
+   * place, so it cannot trigger change detection in OnPush callers; it only serves as a fallback
+   * for callers that do not bind formGroupEnabled. Deliberately not a computed: the computed would
+   * cache the non-reactive fallback and never notice a later enable()/disable().
+   */
+  protected enabled(): boolean {
+    return this.formGroupEnabled() ?? this.formGroup()?.enabled ?? false;
+  }
   readonly fieldLabel = input.required<string>();
   readonly infoIconTitle = input<string>();
   readonly infoIconLink = input<string>();

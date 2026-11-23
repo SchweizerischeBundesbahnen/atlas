@@ -1,30 +1,34 @@
-import { Directive, HostBinding, HostListener, output } from '@angular/core';
+import { Directive, HostListener, output, signal } from '@angular/core';
 
-@Directive({ selector: '[atlasFileDrop]' })
+@Directive({
+  selector: '[atlasFileDrop]',
+  host: { '[class.fileover]': 'fileOver()' },
+})
 export class FileDropDirective {
-  @HostBinding('class.fileover') fileOver!: boolean;
+  private readonly fileOverState = signal(false);
+  readonly fileOver = this.fileOverState.asReadonly();
   readonly filesDropped = output<FileList>();
 
   @HostListener('dragover', ['$event']) onDragOver(dragEvent: DragEvent) {
     dragEvent.preventDefault();
     dragEvent.stopPropagation();
-    this.fileOver = true;
+    this.fileOverState.set(true);
   }
 
   @HostListener('dragleave', ['$event'])
   public onDragLeave(dragEvent: DragEvent) {
     dragEvent.preventDefault();
     dragEvent.stopPropagation();
-    this.fileOver = false;
+    this.fileOverState.set(false);
   }
 
   @HostListener('drop', ['$event'])
   public onDrop(dragEvent: DragEvent) {
     dragEvent.preventDefault();
     dragEvent.stopPropagation();
-    this.fileOver = false;
-    const files = dragEvent.dataTransfer!.files;
-    if (files.length > 0) {
+    this.fileOverState.set(false);
+    const files = dragEvent.dataTransfer?.files;
+    if (files && files.length > 0) {
       this.filesDropped.emit(files);
     }
   }

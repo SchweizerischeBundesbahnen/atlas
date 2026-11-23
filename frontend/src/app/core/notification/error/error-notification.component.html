@@ -14,15 +14,15 @@
   }
   @if (!notificationService.showOnlyCode()) {
     <div class="snack-bar-error-generic-text mt-3 mb-3 ms-3 me-3">
-      {{ notificationService.displayCode | translate }}
+      {{ notificationService.displayCode() | translate }}
     </div>
   }
   <div class="dismiss">
     <i (click)="snackBarRef.dismiss()" class="bi bi-x-circle"></i>
   </div>
 </div>
-@if (notificationService.correlationId) {
+@if (notificationService.correlationId(); as correlationId) {
   <div class="data ms-3 me-3 mb-3">
-    {{ 'ERROR.CORRELATION_ID' | translate: { correlationId: notificationService.correlationId } }}
+    {{ 'ERROR.CORRELATION_ID' | translate: { correlationId: correlationId } }}
   </div>
 }

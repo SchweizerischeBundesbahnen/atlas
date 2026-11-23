@@ -1,6 +1,6 @@
-@if (control()?.dirty || control()?.touched) {
+@if (showErrors()) {
   <div>
-    @for (validationError of errors$ | async; track $index) {
+    @for (validationError of errors(); track $index) {
       <span class="font-regular-sm">
         {{ validationError.error | translate: validationError.params }}
       </span>

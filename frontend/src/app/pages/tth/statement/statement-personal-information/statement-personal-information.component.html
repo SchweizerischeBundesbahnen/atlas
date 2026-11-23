@@ -6,15 +6,15 @@
 <div class="d-flex flex-row col-12 mb-2">
   <div class="d-flex flex-column col-6 pe-3">
     <atlas-text-field
-      [formGroup]="form().controls.statementSender"
-      controlName="firstName"
+      [field]="statementForm().statementSender.firstName"
+      fieldName="firstName"
       fieldLabel="TTH.STATEMENT.FIRST_NAME"
     />
   </div>
   <div class="d-flex flex-column col-6">
     <atlas-text-field
-      [formGroup]="form().controls.statementSender"
-      controlName="lastName"
+      [field]="statementForm().statementSender.lastName"
+      fieldName="lastName"
       fieldLabel="TTH.STATEMENT.LAST_NAME"
     />
   </div>
@@ -23,8 +23,8 @@
 <div class="d-flex flex-row col-12 mb-2">
   <div class="d-flex flex-column col-12">
     <atlas-text-field
-      [formGroup]="form().controls.statementSender"
-      controlName="organisation"
+      [field]="statementForm().statementSender.organisation"
+      fieldName="organisation"
       fieldLabel="TTH.STATEMENT.ORGANISATION"
     />
   </div>
@@ -32,19 +32,15 @@
 
 <div class="d-flex flex-row col-12 mb-2">
   <div class="d-flex flex-column col-2 pe-3">
-    <atlas-text-field [formGroup]="form().controls.statementSender" controlName="zip" fieldLabel="TTH.STATEMENT.ZIP" />
+    <atlas-text-field [field]="statementForm().statementSender.zip" fieldName="zip" fieldLabel="TTH.STATEMENT.ZIP" />
   </div>
   <div class="d-flex flex-column col-5 pe-3">
-    <atlas-text-field
-      [formGroup]="form().controls.statementSender"
-      controlName="city"
-      fieldLabel="TTH.STATEMENT.CITY"
-    />
+    <atlas-text-field [field]="statementForm().statementSender.city" fieldName="city" fieldLabel="TTH.STATEMENT.CITY" />
   </div>
   <div class="d-flex flex-column col-5">
     <atlas-text-field
-      [formGroup]="form().controls.statementSender"
-      controlName="street"
+      [field]="statementForm().statementSender.street"
+      fieldName="street"
       fieldLabel="TTH.STATEMENT.STREET"
     />
   </div>
@@ -52,9 +48,8 @@
 
 <div class="mb-4">
   <atlas-text-list
-    [formGroup]="form()"
-    [formGroupEnabled]="form().enabled"
-    [itemValidator]="emailValidator"
+    [field]="statementForm().statementSender.emails"
+    [itemSchema]="emailSchema"
     fieldLabel="TTH.STATEMENT.E_MAIL"
     [required]="true"
     placeHolderText="TTH.STATEMENT.E_MAIL_ITEMS_LIMIT_REACHED"
@@ -66,8 +61,7 @@
       { label: ' | ' },
       { label: 'TTH.STATEMENT.E_MAIL_TEXT' },
     ]"
-    controlName="statementSender.emails"
   >
-    <atlas-clipboard [value]="emails" [showMe]="form().disabled" class="ps-2 pt-2" />
+    <atlas-clipboard [value]="emails()" [showMe]="!editMode()" class="ps-2 pt-2" />
   </atlas-text-list>
 </div>

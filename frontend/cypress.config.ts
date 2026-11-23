@@ -6,7 +6,7 @@ import cypress_mochawesome_reporter from 'cypress-mochawesome-reporter/plugin';
  * Non-secret variables that specs may read synchronously via Cypress.expose().
  * Everything else stays in the Node process and must be read with cy.env().
  */
-const PUBLIC_CONFIG_KEYS = ['API_URL', 'API_URL_UNAUTHORIZED'] as const;
+const PUBLIC_CONFIG_KEYS = ['API_URL', 'API_URL_UNAUTHORIZED', 'FAIL_ON_NG0100'] as const;
 
 /**
  * Re-enables the software renderer for WebGL.
