@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1672.0"
+version = "2.1673.0"
 
 dependencies {
     // Libraries
