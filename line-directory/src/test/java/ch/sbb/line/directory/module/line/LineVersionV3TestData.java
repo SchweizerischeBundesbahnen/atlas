@@ -1,5 +1,6 @@
 package ch.sbb.line.directory.module.line;
 
+import ch.sbb.atlas.api.lidi.UpdateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.enumaration.OfferCategory;
 import ch.sbb.atlas.api.lidi.enumaration.v3.TransportRight;
 import ch.sbb.atlas.api.lidi.enumaration.v3.Financing;
@@ -100,6 +101,27 @@ public class LineVersionV3TestData {
 
   public static LineVersionV3 zone() {
     return zoneBuilder().build();
+  }
+
+  public static UpdateLineVersionModelV3.UpdateLineVersionModelV3Builder<?, ?> updateModelOf(LineVersionV3 version) {
+    return UpdateLineVersionModelV3.builder()
+        .etagVersion(version.getVersion())
+        .description(version.getDescription())
+        .longName(version.getLongName())
+        .number(version.getNumber())
+        .offerCategory(version.getOfferCategory())
+        .shortNumber(version.getShortNumber())
+        .swissLineNumber(version.getSwissLineNumber())
+        .transportRight(version.getTransportRight())
+        .linienId(version.getLinienId())
+        .businessOrganisation(version.getBusinessOrganisation())
+        .meansOfTransport(version.getMeansOfTransport())
+        .financing(version.getFinancing())
+        .cablewayInstallationNumber(version.getCablewayInstallationNumber())
+        .cablewayInstallationType(version.getCablewayInstallationType())
+        .cablewayInstallationName(version.getCablewayInstallationName())
+        .validFrom(version.getValidFrom())
+        .validTo(version.getValidTo());
   }
 
 }

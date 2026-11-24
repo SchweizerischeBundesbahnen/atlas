@@ -1,9 +1,12 @@
 package ch.sbb.line.directory.module.line.controller;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.assertj.core.api.Assertions.assertThat;
 import static ch.sbb.line.directory.module.line.LineVersionV3TestData.CHILD_SLNID;
 import static ch.sbb.line.directory.module.line.LineVersionV3TestData.PARENT_SLNID;
+import static ch.sbb.line.directory.module.line.LineVersionV3TestData.updateModelOf;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -111,41 +114,56 @@ class LineControllerInternalV3ApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldCheckAffectedReferencedByReturnsEmptyListForValidRequest() throws Exception {
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+  void shouldReturnAllowedAndNotAllowedReferencingLinesWhenShorteningValidTo() throws Exception {
+    //given
+    LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionReferencingLineBuilder()
+        .validTo(LocalDate.of(2027, 12, 31)).build());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.concessionReferencingLineBuilder()
+        .validFrom(LocalDate.of(2028, 1, 1)).build());
+    UpdateLineVersionModelV3 updateRequest = updateModelOf(parent).validTo(LocalDate.of(2027, 6, 30)).build();
 
-    UpdateLineVersionModelV3 updateRequest = UpdateLineVersionModelV3.builder()
-        .description("Val-Surses-Bus")
-        .longName("Savognin - Pensa")
-        .businessOrganisation("ch:1:sboid:100001")
-        .validFrom(LocalDate.of(2024, 1, 1))
-        .validTo(LocalDate.of(2030, 12, 31))
-        .etagVersion(1)
-        .build();
-
-    mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/999")
+    //when && then
+    mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/{id}", parent.getId())
             .contentType(MediaType.APPLICATION_JSON)
             .content(mapper.writeValueAsString(updateRequest)))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
+        .andExpect(jsonPath("$.allowedReferencingLines", contains(CHILD_SLNID)))
+        .andExpect(jsonPath("$.notAllowedReferencingLines",
+            contains(LineVersionV3TestData.CONCESSION_REFERENCING_LINE_SLNID)));
+
+    assertThat(lineVersionV3Repository.findAllBySlnidOrderByValidFrom(CHILD_SLNID))
+        .extracting(LineVersionV3::getValidTo).containsExactly(LocalDate.of(9999, 12, 31));
   }
 
   @Test
-  void shouldCheckAffectedReferencedByReturnsEmptyListEvenWithNonexistentId() throws Exception {
-    UpdateLineVersionModelV3 updateRequest = UpdateLineVersionModelV3.builder()
-        .description("Val-Surses-Bus")
-        .longName("Savognin - Pensa")
-        .businessOrganisation("ch:1:sboid:100001")
-        .validFrom(LocalDate.of(2024, 1, 1))
-        .validTo(LocalDate.of(2030, 12, 31))
-        .etagVersion(1)
+  void shouldReturnNoAffectedReferencingLinesWhenNotOnlyValidityChanged() throws Exception {
+    //given
+    LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    UpdateLineVersionModelV3 updateRequest = updateModelOf(parent)
+        .description("Updated description")
+        .validTo(LocalDate.of(2027, 6, 30))
         .build();
+
+    //when && then
+    mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/{id}", parent.getId())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mapper.writeValueAsString(updateRequest)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.allowedReferencingLines", hasSize(0)))
+        .andExpect(jsonPath("$.notAllowedReferencingLines", hasSize(0)));
+  }
+
+  @Test
+  void shouldReturnNotFoundWhenCheckingAffectedReferencedByOfUnknownId() throws Exception {
+    UpdateLineVersionModelV3 updateRequest = updateModelOf(LineVersionV3TestData.line()).etagVersion(0).build();
 
     mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/99999")
             .contentType(MediaType.APPLICATION_JSON)
             .content(mapper.writeValueAsString(updateRequest)))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
+        .andExpect(status().isNotFound());
   }
 
   @Test
@@ -164,20 +182,15 @@ class LineControllerInternalV3ApiTest extends BaseControllerApiTest {
   @Test
   @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
   void shouldCheckAffectedReferencedByAsUnauthorized() throws Exception {
-    UpdateLineVersionModelV3 updateRequest = UpdateLineVersionModelV3.builder()
-        .description("Val-Surses-Bus")
-        .longName("Savognin - Pensa")
-        .businessOrganisation("ch:1:sboid:100001")
-        .validFrom(LocalDate.of(2024, 1, 1))
-        .validTo(LocalDate.of(2030, 12, 31))
-        .etagVersion(1)
-        .build();
+    LineVersionV3 parent = lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    UpdateLineVersionModelV3 updateRequest = updateModelOf(parent).validTo(LocalDate.of(2027, 6, 30)).build();
 
-    mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/999")
+    mvc.perform(post(AFFECTED_REFERENCED_BY_URL + "/{id}", parent.getId())
             .contentType(MediaType.APPLICATION_JSON)
             .content(mapper.writeValueAsString(updateRequest)))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
+        .andExpect(jsonPath("$.allowedReferencingLines", contains(CHILD_SLNID)));
   }
 
   @Test
@@ -267,6 +280,49 @@ class LineControllerInternalV3ApiTest extends BaseControllerApiTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalCount", is(1)))
         .andExpect(jsonPath("$.objects[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)));
+  }
+
+  @Test
+  void shouldFilterByLineCategoryRestrictions() throws Exception {
+    //given
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.zone());
+
+    //when && then
+    mvc.perform(get(OVERVIEW_URL + "?lineCategoryRestrictions=ORDERLY&lineCategoryRestrictions=ZONE"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalCount", is(2)))
+        .andExpect(jsonPath("$.objects[*].lineCategory", containsInAnyOrder("ORDERLY", "ZONE")));
+  }
+
+  @Test
+  void shouldFilterBySearchCriteria() throws Exception {
+    //given
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.cableway());
+
+    //when && then
+    mvc.perform(get(OVERVIEW_URL + "?searchCriteria=wengen"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalCount", is(1)))
+        .andExpect(jsonPath("$.objects[0].slnid", is(LineVersionV3TestData.CABLEWAY_SLNID)));
+  }
+
+  @Test
+  void shouldCombineMultipleSearchCriteriaWithAnd() throws Exception {
+    //given
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
+    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.cableway());
+
+    //when && then
+    mvc.perform(get(OVERVIEW_URL + "?searchCriteria=90.583&searchCriteria=Surses"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalCount", is(1)))
+        .andExpect(jsonPath("$.objects[0].slnid", is(LineVersionV3TestData.PARENT_SLNID)));
+    mvc.perform(get(OVERVIEW_URL + "?searchCriteria=90.583&searchCriteria=Wengen"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalCount", is(0)));
   }
 
   @Test

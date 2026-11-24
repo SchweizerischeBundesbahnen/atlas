@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.List;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.data.domain.Pageable;
@@ -39,8 +38,9 @@ public interface LineApiInternalV3 {
 
   @UnauthorizedAllowed(limitations = FurtherLimitations.NONE)
   @PostMapping("affectedReferencedBy/{id}")
-  @Operation(description = "Returns referenced lines potentially affected by an update.")
-  List<LineVersionModelV3> checkAffectedReferencedBy(
+  @Operation(operationId = "checkAffectedReferencedByV3", description = "Returns the referencing lines whose validity would be "
+      + "affected by the given update of a line version, split into those that can be shortened along with it and those that cannot.")
+  AffectedReferencingLinesModelV3 checkAffectedReferencedBy(
       @PathVariable Long id,
       @RequestBody @Valid UpdateLineVersionModelV3 updateRequest
   );
