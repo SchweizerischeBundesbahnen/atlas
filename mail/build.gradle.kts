@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1670.0"
+version = "2.1671.0"
 
 description = "Atlas Mail Service"
 
