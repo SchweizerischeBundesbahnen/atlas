@@ -79,7 +79,15 @@ export class AuthService {
     this.oidcSecurityService.authorize();
   }
 
+  private loggingOut = false;
+
+  /** Set on deliberate logout, so the session loss does not trigger recovery. */
+  isLoggingOut(): boolean {
+    return this.loggingOut;
+  }
+
   logout() {
+    this.loggingOut = true;
     this.oidcSecurityService
       .logoffAndRevokeTokens()
       .pipe(take(1))

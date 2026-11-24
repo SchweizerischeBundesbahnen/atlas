@@ -19,6 +19,8 @@ const app: OpenIdConfiguration = {
   scope: 'openid profile email offline_access api://87e6e634-6ba1-4e7a-869d-3348b4c3eafc/.default',
   silentRenew: true,
   useRefreshToken: true,
+  renewTimeBeforeTokenExpiresInSeconds: 90,
+  useRefreshTokenLock: true,
   autoUserInfo: false,
   maxIdTokenIatOffsetAllowedInSeconds: 600,
   ignoreNonceAfterRefresh: true, // see https://github.com/damienbod/angular-auth-oidc-client/issues/1947

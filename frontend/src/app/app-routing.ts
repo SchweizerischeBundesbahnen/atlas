@@ -5,7 +5,7 @@ import { canActivateTimetableHearing } from './core/auth/guards/timetable-hearin
 import { adminUser } from './core/auth/guards/admin.guard';
 import { UserPermissionCurrentUserService } from './pages/user-profile/user-permission-current-user.service';
 import { UserPermissionProviderService } from './core/components/permissions/application-permission/user-permission-provider-service';
-import { autoLoginPartialRoutesGuard } from 'angular-auth-oidc-client';
+import { autoLoginWithRefreshGuard } from './core/auth/auto-login-with-refresh.guard';
 
 export const routes: Routes = [
   {
@@ -17,7 +17,7 @@ export const routes: Routes = [
     path: Pages.BULK_IMPORT.path,
     loadChildren: () => import('./pages/bulk-import/bulk-import-routing').then((r) => r.routes),
     data: { headerTitle: Pages.BULK_IMPORT.headerTitle },
-    canActivate: [autoLoginPartialRoutesGuard],
+    canActivate: [autoLoginWithRefreshGuard],
   },
   {
     path: Pages.LIDI.path,
@@ -49,7 +49,7 @@ export const routes: Routes = [
     path: Pages.USER_ADMINISTRATION.path,
     loadChildren: () => import('./pages/user-administration/user-administration-routing').then((r) => r.routes),
     data: { headerTitle: Pages.USER_ADMINISTRATION.headerTitle },
-    canActivate: [autoLoginPartialRoutesGuard, adminUser],
+    canActivate: [autoLoginWithRefreshGuard, adminUser],
   },
   {
     path: Pages.HOME.path,
@@ -70,7 +70,7 @@ export const routes: Routes = [
         useClass: UserPermissionCurrentUserService,
       },
     ],
-    canActivate: [autoLoginPartialRoutesGuard],
+    canActivate: [autoLoginWithRefreshGuard],
   },
   { path: '**', redirectTo: Pages.HOME.path },
 ];

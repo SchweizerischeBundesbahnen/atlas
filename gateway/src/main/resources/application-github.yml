@@ -15,6 +15,7 @@ spring:
                 allowed-headers: "*"
                 exposed-headers:
                   - "Correlation-Id"
+                  - "WWW-Authenticate"
           observability:
             enabled: true
 management:

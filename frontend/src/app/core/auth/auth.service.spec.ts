@@ -131,7 +131,10 @@ describe('AuthService', () => {
     // Act
     authService.login();
     // Assert
-    expect(sessionSetCalled).toHaveBeenCalledTimes(1);
+    expect(sessionSetCalled).toHaveBeenCalledExactlyOnceWith(
+      'returnUrl',
+      `${location.pathname}${location.search}${location.hash}`
+    );
     expect(oidcSecurityServiceSpy.authorize).toHaveBeenCalledExactlyOnceWith();
   });
 
@@ -144,6 +147,22 @@ describe('AuthService', () => {
     // Assert
     expect(oidcSecurityServiceSpy.logoffAndRevokeTokens).toHaveBeenCalledExactlyOnceWith();
     expect(localRemoveCalled).toHaveBeenCalledExactlyOnceWith('tryLogin');
+  });
+
+  it('should mark the session as logging out before the tokens are removed', () => {
+    // Given
+    authService = TestBed.inject(AuthService);
+    let loggingOutDuringLogoff: boolean | undefined;
+    oidcSecurityServiceSpy.logoffAndRevokeTokens.mockImplementation(() => {
+      loggingOutDuringLogoff = authService.isLoggingOut();
+      return of(null);
+    });
+
+    // When
+    authService.logout();
+
+    // Then
+    expect(loggingOutDuringLogoff).toBe(true);
   });
 
   it('should initAuth when userData defined', async () => {

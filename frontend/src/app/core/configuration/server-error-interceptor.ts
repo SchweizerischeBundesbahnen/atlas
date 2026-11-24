@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { catchError, EMPTY, Observable, retry } from 'rxjs';
+import { catchError, Observable, retry } from 'rxjs';
 import { NotificationService } from '../notification/notification.service';
+import { environment } from '../../../environments/environment';
+import { isAtlasApiUnauthorized } from '../auth/auth-error.util';
 
 @Injectable()
 export class ServerErrorInterceptor implements HttpInterceptor {
@@ -13,27 +15,24 @@ export class ServerErrorInterceptor implements HttpInterceptor {
     next: HttpHandler
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Observable<HttpEvent<any>> {
+    if (this.isAuthorityRequest(request.url)) {
+      return next.handle(request);
+    }
+
     return next.handle(request).pipe(
       retry(0),
       catchError((error: HttpErrorResponse) => {
-        if (!this.isCypressRefreshTokenError(error)) {
+        if (!isAtlasApiUnauthorized(request.url, error)) {
           this.notificationService.error(error);
-          throw error;
         }
-        console.error(error);
-        return EMPTY;
+        throw error;
       })
     );
   }
 
-  isCypressRefreshTokenError(error: HttpErrorResponse) {
-    return (
-      error.error?.error === 'invalid_grant' &&
-      error.status === 400 &&
-      error.name == 'HttpErrorResponse' &&
-      error.statusText === 'Bad Request' &&
-      error.url?.includes('https://login.microsoftonline.com/') &&
-      error.message.includes('Http failure response for https://login.microsoftonline.com/')
-    );
+  private isAuthorityRequest(url: string): boolean {
+    const config = environment.authConfig.config;
+    const authority = Array.isArray(config) ? config[0]?.authority : config?.authority;
+    return !!authority && new URL(url, location.origin).origin === new URL(authority).origin;
   }
 }

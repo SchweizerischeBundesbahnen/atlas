@@ -29,6 +29,8 @@ const app: OpenIdConfiguration = {
   scope: process.env.API_SCOPE,
   silentRenew: true,
   useRefreshToken: true,
+  renewTimeBeforeTokenExpiresInSeconds: 90,
+  useRefreshTokenLock: true,
   autoUserInfo: false,
   maxIdTokenIatOffsetAllowedInSeconds: 600,
   ignoreNonceAfterRefresh: true, // see https://github.com/damienbod/angular-auth-oidc-client/issues/1947

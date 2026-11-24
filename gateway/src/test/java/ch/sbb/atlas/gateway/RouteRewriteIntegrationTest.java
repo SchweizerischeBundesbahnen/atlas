@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -62,6 +63,32 @@ class RouteRewriteIntegrationTest {
         .responseTimeout(Duration.ofSeconds(10))
         .baseUrl(baseUri)
         .build();
+  }
+
+  @Test
+  void shouldExposeAuthenticationChallengeOnCrossOriginUnauthorizedResponse() throws InterruptedException {
+    // Given
+    String challenge = "Bearer realm=\"atlas\", error=\"invalid_token\", error_description=\"The access token expired\"";
+    lineDirectoryMockServer.enqueue(new MockResponse()
+        .setResponseCode(401)
+        .addHeader(HttpHeaders.WWW_AUTHENTICATE, challenge)
+        .addHeader("Correlation-Id", "test-correlation-id"));
+
+    // When
+    webClient.get().uri("/line-directory/v1/lines")
+        .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+        .exchange()
+        // Then
+        .expectStatus().isUnauthorized()
+        .expectBody().consumeWith(result -> {
+          HttpHeaders headers = result.getResponseHeaders();
+          assertThat(headers.getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)).isEqualTo("http://localhost:4200");
+          assertThat(headers.getAccessControlExposeHeaders()).contains("Correlation-Id", HttpHeaders.WWW_AUTHENTICATE);
+          assertThat(headers.getFirst(HttpHeaders.WWW_AUTHENTICATE)).isEqualTo(challenge);
+          assertThat(headers.getFirst("Correlation-Id")).isEqualTo("test-correlation-id");
+        });
+
+    assertThat(lineDirectoryMockServer.takeRequest(BACKEND_REQUEST_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)).isNotNull();
   }
 
   @Test
