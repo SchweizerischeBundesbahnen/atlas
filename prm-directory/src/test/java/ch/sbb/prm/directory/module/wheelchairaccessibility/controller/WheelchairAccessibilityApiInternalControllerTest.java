@@ -104,6 +104,18 @@ class WheelchairAccessibilityApiInternalControllerTest extends BaseControllerApi
 
   @Test
   @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
+  void shouldReturnNotFoundForUnknownPlatform() throws Exception {
+    mvc.perform(get("/internal/wheelchair-accessibility/platform/ch:1:sloid:0000000")
+            .param("startingFrom", "2026-11-23"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status", is(404)))
+        .andExpect(jsonPath("$.message", is("Entity not found")))
+        .andExpect(jsonPath("$.details[0].field", is("sloid")))
+        .andExpect(jsonPath("$.details[0].displayInfo.code", is("ERROR.ENTITY_NOT_FOUND")));
+  }
+
+  @Test
+  @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
   void shouldGetWheelchairAccessibilityValidTodayStopPoint() throws Exception {
     //given
     StopPointVersion stopPointVersion = StopPointTestData.getStopPointVersion();
