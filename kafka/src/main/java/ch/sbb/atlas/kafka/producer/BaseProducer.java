@@ -18,11 +18,11 @@ public abstract class BaseProducer<T extends AtlasEvent> {
   public void produceEvent(T event, String kafkaKey) {
     CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(getTopic(), kafkaKey, event);
     future.whenComplete((result, exception) -> {
-      String traceparent = new String(result.getProducerRecord().headers().headers("traceparent").iterator().next().value());
       if (exception == null) {
+        String traceparent = new String(result.getProducerRecord().headers().headers("traceparent").iterator().next().value());
         log.debug("Kafka, traceparent={}: Sent message with offset=[{}]", traceparent, result.getRecordMetadata().offset());
       } else {
-        log.error("Kafka, traceparent={}: Unable to send message due to {}: ", traceparent, exception.getMessage());
+        log.error("Kafka: Unable to send message to topic={} due to: {}", getTopic(), exception.getMessage(), exception);
       }
     });
   }

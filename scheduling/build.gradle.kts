@@ -17,7 +17,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("org.springframework.boot:spring-boot-starter-kafka")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-micrometer-tracing")
     implementation("org.springframework.cloud:spring-cloud-starter-vault-config")
@@ -42,7 +41,6 @@ dependencies {
 
     // Project dependencies
     implementation(project(":base-atlas"))
-    implementation(project(":kafka"))
 
     runtimeOnly("org.postgresql:postgresql")
 
