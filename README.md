@@ -110,9 +110,9 @@ See [Gateway documentation](gateway/README.md);
 
 ### Kafka
 
-This folder [kafka](kafka) is used to store `json` files that create topics using kafka-automation
-with estaCloudPipeline.
-More information can be found in the [kafka documentation](documentation/kafka.md).
+Shared library for the models sent over Kafka and the shared Kafka configuration.
+Topics, infrastructure (atlas-argocd) and configuration (atlas-config) are documented in the
+[Kafka documentation](kafka/README.md).
 
 ### Line-directory
 
