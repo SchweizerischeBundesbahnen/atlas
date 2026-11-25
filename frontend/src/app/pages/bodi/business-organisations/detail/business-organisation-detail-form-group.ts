@@ -72,7 +72,7 @@ export class BusinessOrganisationDetailForm {
       abbreviationIt: model.abbreviationIt,
       abbreviationEn: model.abbreviationEn,
       organisationNumber: Number(model.organisationNumber),
-      contactEnterpriseEmail: model.contactEnterpriseEmail,
+      contactEnterpriseEmail: model.contactEnterpriseEmail || undefined,
       businessTypes: model.businessTypes as unknown as Set<BusinessType>,
       validFrom: model.validFrom!.toDate(),
       validTo: model.validTo!.toDate(),

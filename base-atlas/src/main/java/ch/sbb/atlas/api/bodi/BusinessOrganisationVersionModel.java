@@ -7,6 +7,7 @@ import ch.sbb.atlas.api.model.BaseVersionModel;
 import ch.sbb.atlas.model.IdCheckable;
 import ch.sbb.atlas.model.Status;
 import ch.sbb.atlas.validation.DatesValidator;
+import ch.sbb.atlas.validation.TrimmedNotBlank;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.AccessMode;
 import jakarta.validation.constraints.Max;
@@ -104,6 +105,7 @@ public class BusinessOrganisationVersionModel extends BaseVersionModel implement
   @Schema(description = "Enterprise E-Mail address", example = "hans.muster@enterprise.ch")
   @Pattern(regexp = AtlasCharacterSetsRegex.EMAIL_ADDRESS)
   @Size(max = AtlasFieldLengths.LENGTH_255)
+  @TrimmedNotBlank
   private String contactEnterpriseEmail;
 
   @Schema(description = "Status", accessMode = AccessMode.READ_ONLY)
