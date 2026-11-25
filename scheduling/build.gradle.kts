@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1675.0"
+version = "2.1676.0"
 
 description = "Atlas Scheduling Service"
 
