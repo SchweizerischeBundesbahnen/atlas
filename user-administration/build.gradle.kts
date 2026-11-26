@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1679.0"
+version = "2.1680.0"
 
 description = "Atlas User Administration"
 
