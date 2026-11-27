@@ -8,8 +8,10 @@ import ch.sbb.atlas.revoke.service.RevokeService;
 import ch.sbb.atlas.service.OverviewDisplayBuilder;
 import ch.sbb.atlas.versioning.model.VersionedObject;
 import ch.sbb.atlas.versioning.service.VersionableService;
+import ch.sbb.line.directory.module.line.entity.LineOverviewV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import ch.sbb.line.directory.module.line.mapper.LineVersionV3Mapper;
+import ch.sbb.line.directory.module.line.repository.LineOverviewV3Repository;
 import ch.sbb.line.directory.module.line.repository.LineVersionV3Repository;
 import ch.sbb.line.directory.module.line.search.LineVersionV3SearchRestrictions;
 import ch.sbb.line.directory.module.line.validation.LineVersionV3ValidationService;
@@ -21,7 +23,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.StaleObjectStateException;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LineVersionV3Service extends RevokeService<LineVersionV3> {
 
   private final LineVersionV3Repository lineVersionV3Repository;
+  private final LineOverviewV3Repository lineOverviewV3Repository;
   private final VersionableService versionableService;
   private final LineVersionV3ValidationService lineVersionV3ValidationService;
   private final LineV3ShorteningService lineV3ShorteningService;
@@ -53,12 +56,16 @@ public class LineVersionV3Service extends RevokeService<LineVersionV3> {
   }
 
   public Container<LineVersionModelV3> findAll(LineVersionV3SearchRestrictions searchRestrictions) {
-    Pageable pageable = searchRestrictions.getPageable();
-    List<LineVersionV3> versions = lineVersionV3Repository.findAll(searchRestrictions.getSpecification(), pageable.getSort());
+    Page<LineOverviewV3> lines = lineOverviewV3Repository.findAll(searchRestrictions.getSpecification(), searchRestrictions.getPageable());
 
-    List<LineVersionModelV3> displayableVersions = OverviewDisplayBuilder.mergeVersionsForDisplay(toModels(versions),
-        LineVersionModelV3::getSlnid);
-    return OverviewDisplayBuilder.toPagedContainer(displayableVersions, pageable);
+    Map<String, List<LineVersionV3>> parentsBySlnid = loadParents(
+        lines.stream().map(LineOverviewV3::getReferencedLineSlnid).toList());
+    return Container.<LineVersionModelV3>builder()
+        .objects(lines.stream()
+            .map(line -> LineVersionV3Mapper.toModel(line, findParent(parentsBySlnid, line.getReferencedLineSlnid())))
+            .toList())
+        .totalCount(lines.getTotalElements())
+        .build();
   }
 
   public List<LineVersionModelV3> findBySlnid(String slnid) {
@@ -158,15 +165,15 @@ public class LineVersionV3Service extends RevokeService<LineVersionV3> {
   }
 
   public List<LineVersionModelV3> toModels(List<LineVersionV3> versions) {
-    Map<String, List<LineVersionV3>> parentsBySlnid = loadParents(versions);
+    Map<String, List<LineVersionV3>> parentsBySlnid = loadParents(
+        versions.stream().map(LineVersionV3::getReferencedLineSlnid).toList());
     return versions.stream()
-        .map(version -> LineVersionV3Mapper.toModel(version, findParent(parentsBySlnid, version)))
+        .map(version -> LineVersionV3Mapper.toModel(version, findParent(parentsBySlnid, version.getReferencedLineSlnid())))
         .toList();
   }
 
-  private Map<String, List<LineVersionV3>> loadParents(List<LineVersionV3> versions) {
-    Set<String> referencedSlnids = versions.stream()
-        .map(LineVersionV3::getReferencedLineSlnid)
+  private Map<String, List<LineVersionV3>> loadParents(List<String> referencedLineSlnids) {
+    Set<String> referencedSlnids = referencedLineSlnids.stream()
         .filter(Objects::nonNull)
         .collect(Collectors.toSet());
     if (referencedSlnids.isEmpty()) {
@@ -176,8 +183,7 @@ public class LineVersionV3Service extends RevokeService<LineVersionV3> {
         .collect(Collectors.groupingBy(LineVersionV3::getSlnid));
   }
 
-  private static LineVersionV3 findParent(Map<String, List<LineVersionV3>> parentsBySlnid, LineVersionV3 version) {
-    String referencedLineSlnid = version.getReferencedLineSlnid();
+  private static LineVersionV3 findParent(Map<String, List<LineVersionV3>> parentsBySlnid, String referencedLineSlnid) {
     if (referencedLineSlnid == null) {
       return null;
     }

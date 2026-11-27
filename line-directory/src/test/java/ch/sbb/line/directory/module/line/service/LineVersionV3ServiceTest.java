@@ -25,7 +25,9 @@ import ch.sbb.atlas.versioning.model.VersionedObject;
 import ch.sbb.atlas.versioning.service.VersionableService;
 import ch.sbb.line.directory.exception.RevokedException;
 import ch.sbb.line.directory.module.line.LineVersionV3TestData;
+import ch.sbb.line.directory.module.line.entity.LineOverviewV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
+import ch.sbb.line.directory.module.line.repository.LineOverviewV3Repository;
 import ch.sbb.line.directory.module.line.repository.LineVersionV3Repository;
 import ch.sbb.line.directory.module.line.search.LineVersionV3SearchRestrictions;
 import ch.sbb.line.directory.module.line.validation.LineVersionV3ValidationService;
@@ -42,9 +44,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 class LineVersionV3ServiceTest {
@@ -54,6 +56,9 @@ class LineVersionV3ServiceTest {
 
   @Mock
   private LineVersionV3Repository lineVersionV3Repository;
+
+  @Mock
+  private LineOverviewV3Repository lineOverviewV3Repository;
 
   @Mock
   private VersionableService versionableService;
@@ -71,7 +76,7 @@ class LineVersionV3ServiceTest {
   @BeforeEach
   void setUp() {
     mocks = MockitoAnnotations.openMocks(this);
-    lineVersionV3Service = new LineVersionV3Service(lineVersionV3Repository, versionableService,
+    lineVersionV3Service = new LineVersionV3Service(lineVersionV3Repository, lineOverviewV3Repository, versionableService,
         lineVersionV3ValidationService, lineV3ShorteningService);
   }
 
@@ -83,14 +88,13 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldResolveParentsWithOneBatchQueryPerPageAndNotPerRow() {
     //given
-    List<LineVersionV3> referencingLines = IntStream.range(0, REFERENCING_LINE_ROW_COUNT)
-        .mapToObj(index -> LineVersionV3TestData.referencingLineBuilder()
+    List<LineOverviewV3> referencingLines = IntStream.range(0, REFERENCING_LINE_ROW_COUNT)
+        .mapToObj(index -> LineOverviewV3.builder()
             .slnid(LineVersionV3TestData.CHILD_SLNID + index)
             .referencedLineSlnid("ch:1:slnid:parent" + index)
             .build())
-        .map(LineVersionV3.class::cast)
         .toList();
-    when(lineVersionV3Repository.findAll(any(Specification.class), any(Sort.class))).thenReturn(referencingLines);
+    when(lineOverviewV3Repository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(new PageImpl<>(referencingLines));
     when(lineVersionV3Repository.findAllBySlnidIn(anySet())).thenReturn(List.of());
 
     //when
@@ -106,7 +110,8 @@ class LineVersionV3ServiceTest {
   @Test
   void shouldNotQueryParentsWhenPageHoldsOnlyLines() {
     //given
-    when(lineVersionV3Repository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of(LineVersionV3TestData.line()));
+    when(lineOverviewV3Repository.findAll(any(Specification.class), any(Pageable.class)))
+        .thenReturn(new PageImpl<>(List.of(LineOverviewV3.builder().slnid(LineVersionV3TestData.PARENT_SLNID).build())));
 
     //when
     Container<LineVersionModelV3> result = lineVersionV3Service.findAll(searchRestrictions(PageRequest.of(0, 20)));

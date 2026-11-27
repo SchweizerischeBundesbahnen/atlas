@@ -6,7 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
-import ch.sbb.line.directory.module.line.entity.LineVersionV3;
+import ch.sbb.line.directory.module.line.entity.LineOverviewV3;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Path;
@@ -22,7 +22,7 @@ import org.mockito.MockitoAnnotations;
 class LineObjectTypeSpecificationTest {
 
   @Mock
-  private Root<LineVersionV3> root;
+  private Root<LineOverviewV3> root;
 
   @Mock
   private CriteriaQuery<?> query;
@@ -80,7 +80,7 @@ class LineObjectTypeSpecificationTest {
   @Test
   void shouldFilterOnNullReferenceForLine() {
     //given
-    when(root.get(LineVersionV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
+    when(root.get(LineOverviewV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
 
     //when
     new LineObjectTypeSpecification(List.of(LineObjectType.LINE)).toPredicate(root, query, criteriaBuilder);
@@ -93,7 +93,7 @@ class LineObjectTypeSpecificationTest {
   @Test
   void shouldFilterOnNonNullReferenceForReferencingLine() {
     //given
-    when(root.get(LineVersionV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
+    when(root.get(LineOverviewV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
 
     //when
     new LineObjectTypeSpecification(List.of(LineObjectType.REFERENCING_LINE)).toPredicate(root, query, criteriaBuilder);
@@ -106,7 +106,7 @@ class LineObjectTypeSpecificationTest {
   @Test
   void shouldIgnoreNullAndDuplicateEntries() {
     //given
-    when(root.get(LineVersionV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
+    when(root.get(LineOverviewV3.Fields.referencedLineSlnid)).thenReturn(referencedLineSlnidPath);
 
     //when
     new LineObjectTypeSpecification(Arrays.asList(LineObjectType.LINE, null, LineObjectType.LINE))

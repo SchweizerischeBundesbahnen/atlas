@@ -1,7 +1,7 @@
 package ch.sbb.line.directory.module.line.search;
 
 import ch.sbb.atlas.api.lidi.enumaration.v3.LineObjectType;
-import ch.sbb.line.directory.module.line.entity.LineVersionV3;
+import ch.sbb.line.directory.module.line.entity.LineOverviewV3;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
@@ -16,7 +16,7 @@ import org.springframework.data.jpa.domain.Specification;
  * {@code referencedLineSlnid}, otherwise it is a {@code LINE}. The discriminator is not persisted as its own column, so it cannot
  * be expressed with a plain enum specification.
  */
-public class LineObjectTypeSpecification implements Specification<LineVersionV3> {
+public class LineObjectTypeSpecification implements Specification<LineOverviewV3> {
 
   @Serial
   private static final long serialVersionUID = 1;
@@ -29,14 +29,14 @@ public class LineObjectTypeSpecification implements Specification<LineVersionV3>
   }
 
   @Override
-  public Predicate toPredicate(Root<LineVersionV3> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
+  public Predicate toPredicate(Root<LineOverviewV3> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
     if (typeRestrictions.isEmpty() || typeRestrictions.size() == LineObjectType.values().length) {
       return criteriaBuilder.and();
     }
     if (typeRestrictions.contains(LineObjectType.LINE)) {
-      return criteriaBuilder.isNull(root.get(LineVersionV3.Fields.referencedLineSlnid));
+      return criteriaBuilder.isNull(root.get(LineOverviewV3.Fields.referencedLineSlnid));
     }
-    return criteriaBuilder.isNotNull(root.get(LineVersionV3.Fields.referencedLineSlnid));
+    return criteriaBuilder.isNotNull(root.get(LineOverviewV3.Fields.referencedLineSlnid));
   }
 
 }
