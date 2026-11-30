@@ -63,6 +63,7 @@ dependencies {
     testImplementation("org.springframework.restdocs:spring-restdocs-mockmvc")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation(libs.s3mock.testcontainers)
+    testImplementation(libs.netex2.java.model)
     testImplementation(libs.mockito.inline)
     testImplementation(project(":base-atlas", "test"))
     testImplementation(project(":auto-rest-doc"))

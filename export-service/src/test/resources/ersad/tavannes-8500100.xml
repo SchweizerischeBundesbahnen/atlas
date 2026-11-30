@@ -104,185 +104,367 @@
       delivery, and a version="1" attribute triggers a NeTEx keyref constraint that then fails for
       refs to places outside the delivery; omitting version avoids the keyref check per NeTEx
       reference semantics.
+
+  UC09 revision (documentation/stories/ersad-uc09-accessibility-xml-changes.md, DR-1..DR-8,
+  changes C1..C10; supersedes items 11, 15, 17 and 19 where they conflict):
+  C1. StopPlace AccessibilityAssessment aggregates the quays and relations per DR-2 (all equal ->
+      that value, otherwise partial): WheelchairAccess, StepFreeAccess, LevelAccessIntoVehicle,
+      AudibleSignalsAvailable, VisualSignsAvailable (dynamicOpticSystem), TactileGuidanceAvailable.
+      MobilityImpairedAccess = DR-2 over Wheelchair/StepFree/Tactile/Visual.
+  C2. Every Quay has an AccessibilityAssessment; WheelchairAccess from the ATLAS calculator (DR-8),
+      LevelAccessWheelchair YES_WITH_STAFF_ASSISTANCE -> false.
+  C3. StopPlace facilities/SiteFacilitySet (":facilities") between AccessibilityAssessment and entrances.
+  C4. Quay facilities/SiteFacilitySet: stepFreeAccess (levelAccess YES), tactilePlatformEdges
+      (contrastingAreas YES, DR-3); omitted when empty.
+  C5. Station TicketingEquipment ":ticketing" (ticketMachine) with LowCounterAccess,
+      TactileInterfaceAvailable, AudioInterfaceAvailable, WheelchairSuitable.
+  C6. Counter TicketingEquipment: TicketCounter + LowCounterAccess; AudioInterfaceAvailable removed.
+  C7. AccessVehicleEquipment ("<quay>:access") moved from the Quay to the StopPlace placeEquipments.
+  C8. AssistanceService: AssistanceFacilityList from assistanceService (DR-3), AssistanceAvailability
+      from assistanceAvailability + assistanceService.
+  C9. New AssistanceBookingService ":assistancebooking" (WheelchairBookingRequired, VehicleMode).
+  C10. Every StopPlaceEntrance (DR-5) with an AccessibilityAssessment from its relations and
+      DroppedKerbOutside/DropOffPointClose for a step-free relation to a parking lot.
 -->
 <PublicationDelivery xmlns="http://www.netex.org.uk/netex" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:siri="http://www.siri.org.uk/siri" version="1.0">
-<PublicationTimestamp>2026-09-16T03:00:00+02:00</PublicationTimestamp>
-<ParticipantRef>ch:1:atlas</ParticipantRef>
-<Description>ERSAD Accessibility Export - Vollexport / Snapshot</Description>
-<dataObjects>
-<CompositeFrame id="ch:1:CompositeFrame:ERSAD:20260916" version="1">
-<frames>
-<SiteFrame id="ch:1:SiteFrame:ERSAD:20260916" version="1">
-<stopPlaces>
-<!-- ===== STATION ===== -->
-<StopPlace id="ch:1:sloid:100" version="1">
-<Name>Tavannes</Name>
-<PrivateCode type="didok">8500100</PrivateCode>
-<Centroid>
-<Location>
-<Longitude>7.20164539670</Longitude>
-<Latitude>47.21984467076</Latitude>
-</Location>
-</Centroid>
-<Url>https://www.sbb.ch/bahnhof/tavannes</Url>
-<PostalAddress id="ch:1:sloid:100:address" version="1">
-<AddressLine1>Rue de la Gare</AddressLine1>
-<Town>Tavannes</Town>
-<PostCode>2710</PostCode>
-</PostalAddress>
-<!-- accessibleStation / prmTsiCompliantStation / Signaletik -->
-<AccessibilityAssessment id="ch:1:sloid:100:aa" version="1">
-<MobilityImpairedAccess>true</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>true</WheelchairAccess>
-<AudibleSignalsAvailable>true</AudibleSignalsAvailable>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<!-- ===== REFERENCE_POINT ===== -->
-<entrances>
-<StopPlaceEntrance id="ch:1:sloid:100:ref:1" version="1">
-<Name>Haupteingang</Name>
-</StopPlaceEntrance>
-</entrances>
-<placeEquipments>
-<!-- CONTACT_POINT TICKET_COUNTER (Ausstattungs-Sicht) -->
-<!-- STOP_POINT ticketMachine (independent of any ticket counter) -->
-<TicketingEquipment id="ch:1:sloid:100:ticketing" version="1">
-<TicketMachines>true</TicketMachines>
-</TicketingEquipment>
-<TicketingEquipment id="ch:1:sloid:100:1234" version="1">
-<TicketOffice>true</TicketOffice>
-<InductionLoops>true</InductionLoops>
-<AudioInterfaceAvailable>true</AudioInterfaceAvailable>
-<WheelchairSuitable>true</WheelchairSuitable>
-</TicketingEquipment>
-<!-- ===== TOILET ===== -->
-<SanitaryEquipment id="ch:1:sloid:100:617340" version="1">
-<Name>Toilette</Name>
-<AccessibilityAssessment id="ch:1:sloid:100:617340:aa" version="1">
-<MobilityImpairedAccess>true</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>true</WheelchairAccess>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
-</SanitaryEquipment>
-</placeEquipments>
-<!-- PRM-Hilfestellung / CONTACT_POINT INFORMATION_DESK (Service-Sicht) -->
-<localServices>
-<AssistanceService id="ch:1:sloid:100:assistance" version="1">
-<Note>Bedingungen Hilfestellung (assistanceCondition)</Note>
-<AssistanceFacilityList>boardingAssistance</AssistanceFacilityList>
-<AssistanceAvailability>availableIfBooked</AssistanceAvailability>
-</AssistanceService>
-<TicketingService id="ch:1:sloid:100:9999" version="1">
-<Name>Infoschalter</Name>
-</TicketingService>
-</localServices>
-<TransportMode>rail</TransportMode>
-<StopPlaceType>railStation</StopPlaceType>
-<!-- ===== PLATFORM ===== -->
-<quays>
-<Quay id="ch:1:sloid:100:0:3" version="1">
-<AccessibilityAssessment id="ch:1:sloid:100:0:3:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>false</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-<Comment>Hinweise zum Zugang (adviceAccessInfo)</Comment>
-</AccessibilityAssessment>
-<placeEquipments>
-<AccessVehicleEquipment id="ch:1:sloid:100:0:3:access" version="1">
-<Hoist>false</Hoist>
-<Ramp>false</Ramp>
-</AccessVehicleEquipment>
-</placeEquipments>
-<PublicCode>3</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:100:0:2" version="1">
-<PublicCode>2</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:100:0:782050" version="1">
-<AccessibilityAssessment id="ch:1:sloid:100:0:782050:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-</Quay>
-<Quay id="ch:1:sloid:100:0:636655" version="1">
-<AccessibilityAssessment id="ch:1:sloid:100:0:636655:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-</Quay>
-</quays>
-<!-- ===== RELATION: stufenfreier Zugang ab Referenzpunkt ===== -->
-<pathLinks>
-<SitePathLink id="ch:1:sloid:100:pathLink:1" version="1">
-<From><PlaceRef ref="ch:1:sloid:100:ref:1"/></From>
-<To><PlaceRef ref="ch:1:sloid:100:0:3"/></To>
-<AccessibilityAssessment id="ch:1:sloid:100:pathLink:1:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<StepFreeAccess>true</StepFreeAccess>
-<TactileGuidanceAvailable>true</TactileGuidanceAvailable>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<TactileWarningStripContrast>true</TactileWarningStripContrast>
-</SitePathLink>
-<SitePathLink id="ch:1:sloid:100:pathLink:2" version="1">
-<From><PlaceRef ref="ch:1:sloid:100:ref:1"/></From>
-<To><PlaceRef ref="ch:1:sloid:100:617340"/></To>
-<AccessibilityAssessment id="ch:1:sloid:100:pathLink:2:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<StepFreeAccess>true</StepFreeAccess>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-</SitePathLink>
-</pathLinks>
-</StopPlace>
-</stopPlaces>
-<!-- ===== PARKING_LOT ===== -->
-<parkings>
-<Parking id="ch:1:sloid:100:parking:1" version="1">
-<Name>Parkplatz Bahnhof</Name>
-<ParentSiteRef ref="ch:1:sloid:100" version="1"/>
-<parkingAreas>
-<ParkingArea id="ch:1:sloid:100:parking:1:parkingArea" version="1">
-<parkingProperties>
-<ParkingProperties id="ch:1:sloid:100:parking:1:parkingArea:parkingProperties" version="1">
-<ParkingUserTypes>registeredDisabled</ParkingUserTypes>
-</ParkingProperties>
-</parkingProperties>
-</ParkingArea>
-</parkingAreas>
-</Parking>
-</parkings>
-</SiteFrame>
-</frames>
-</CompositeFrame>
-</dataObjects>
+  <PublicationTimestamp>2026-09-16T03:00:00+02:00</PublicationTimestamp>
+  <ParticipantRef>ch:1:atlas</ParticipantRef>
+  <Description>ERSAD Accessibility Export - Vollexport / Snapshot</Description>
+  <dataObjects>
+    <CompositeFrame id="ch:1:CompositeFrame:ERSAD:20260916" version="1">
+      <frames>
+        <SiteFrame id="ch:1:SiteFrame:ERSAD:20260916" version="1">
+          <stopPlaces>
+            <!-- ===== STATION ===== -->
+            <StopPlace id="ch:1:sloid:100" version="1">
+              <Name>Tavannes</Name>
+              <PrivateCode type="didok">8500100</PrivateCode>
+              <Centroid>
+                <Location>
+                  <Longitude>7.20164539670</Longitude>
+                  <Latitude>47.21984467076</Latitude>
+                </Location>
+              </Centroid>
+              <Url>https://www.sbb.ch/bahnhof/tavannes</Url>
+              <PostalAddress id="ch:1:sloid:100:address" version="1">
+                <AddressLine1>Rue de la Gare</AddressLine1>
+                <Town>Tavannes</Town>
+                <PostCode>2710</PostCode>
+              </PostalAddress>
+              <!-- accessibleStation / prmTsiCompliantStation / Signaletik -->
+              <AccessibilityAssessment id="ch:1:sloid:100:aa" version="1">
+                <MobilityImpairedAccess>partial</MobilityImpairedAccess>
+                <limitations>
+                  <AccessibilityLimitation>
+                    <WheelchairAccess>partial</WheelchairAccess>
+                    <StepFreeAccess>partial</StepFreeAccess>
+                    <LevelAccessIntoVehicle>partial</LevelAccessIntoVehicle>
+                    <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                    <VisualSignsAvailable>true</VisualSignsAvailable>
+                    <TactileGuidanceAvailable>partial</TactileGuidanceAvailable>
+                  </AccessibilityLimitation>
+                </limitations>
+              </AccessibilityAssessment>
+              <facilities>
+                <SiteFacilitySet id="ch:1:sloid:100:facilities" version="1">
+                  <AccessibilityInfoFacilityList>visualDisplays audioInformation</AccessibilityInfoFacilityList>
+                  <AssistanceFacilityList>boardingAssistance personalAssistance wheelchairAssistance</AssistanceFacilityList>
+                  <MobilityFacilityList>suitableForWheelchairs boardingAssistance</MobilityFacilityList>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                  <TicketingFacilityList>ticketMachines ticketOffice</TicketingFacilityList>
+                  <ParkingFacilityList>carPark</ParkingFacilityList>
+                </SiteFacilitySet>
+              </facilities>
+              <!-- ===== REFERENCE_POINT ===== -->
+              <entrances>
+                <StopPlaceEntrance id="ch:1:sloid:100:ref:1" version="1">
+                  <Name>Haupteingang</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:100:ref:1:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </StopPlaceEntrance>
+                <StopPlaceEntrance id="ch:1:sloid:100:ref:2" version="1">
+                  <Name>Eingang Parkplatz</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:100:ref:2:aa" version="1">
+                    <MobilityImpairedAccess>partial</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>partial</WheelchairAccess>
+                        <StepFreeAccess>partial</StepFreeAccess>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <DroppedKerbOutside>true</DroppedKerbOutside>
+                  <DropOffPointClose>true</DropOffPointClose>
+                </StopPlaceEntrance>
+              </entrances>
+              <placeEquipments>
+                <!-- STOP_POINT ticketMachine (independent of any ticket counter) -->
+                <TicketingEquipment id="ch:1:sloid:100:ticketing" version="1">
+                  <TicketMachines>true</TicketMachines>
+                  <LowCounterAccess>true</LowCounterAccess>
+                  <TactileInterfaceAvailable>false</TactileInterfaceAvailable>
+                  <AudioInterfaceAvailable>false</AudioInterfaceAvailable>
+                  <WheelchairSuitable>true</WheelchairSuitable>
+                </TicketingEquipment>
+                <!-- CONTACT_POINT TICKET_COUNTER (Ausstattungs-Sicht) -->
+                <TicketingEquipment id="ch:1:sloid:100:1234" version="1">
+                  <TicketOffice>true</TicketOffice>
+                  <TicketCounter>true</TicketCounter>
+                  <LowCounterAccess>true</LowCounterAccess>
+                  <InductionLoops>true</InductionLoops>
+                  <WheelchairSuitable>true</WheelchairSuitable>
+                </TicketingEquipment>
+                <AccessVehicleEquipment id="ch:1:sloid:100:0:3:access" version="1">
+                  <Ramp>true</Ramp>
+                </AccessVehicleEquipment>
+                <AccessVehicleEquipment id="ch:1:sloid:100:0:782050:access" version="1">
+                  <Hoist>false</Hoist>
+                  <Ramp>false</Ramp>
+                </AccessVehicleEquipment>
+                <!-- ===== TOILET ===== -->
+                <SanitaryEquipment id="ch:1:sloid:100:617340" version="1">
+                  <Name>Toilette</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:100:617340:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SanitaryEquipment>
+              </placeEquipments>
+              <!-- PRM-Hilfestellung / CONTACT_POINT INFORMATION_DESK (Service-Sicht) -->
+              <localServices>
+                <AssistanceService id="ch:1:sloid:100:assistance" version="1">
+                  <Note>Bitte 1 Stunde vor Abfahrt anmelden.</Note>
+                  <AssistanceFacilityList>boardingAssistance personalAssistance wheelchairAssistance</AssistanceFacilityList>
+                  <AssistanceAvailability>availableIfBooked</AssistanceAvailability>
+                </AssistanceService>
+                <AssistanceBookingService id="ch:1:sloid:100:assistancebooking" version="1">
+                  <WheelchairBookingRequired>true</WheelchairBookingRequired>
+                  <VehicleMode>rail</VehicleMode>
+                </AssistanceBookingService>
+                <TicketingService id="ch:1:sloid:100:9999" version="1">
+                  <Name>Infoschalter</Name>
+                </TicketingService>
+              </localServices>
+              <TransportMode>rail</TransportMode>
+              <StopPlaceType>railStation</StopPlaceType>
+              <!-- ===== PLATFORM (AccessVehicleEquipment is on the StopPlace, C7) ===== -->
+              <quays>
+                <Quay id="ch:1:sloid:100:0:3" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:100:0:3:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <LevelAccessIntoVehicle>false</LevelAccessIntoVehicle>
+                        <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                        <VisualSignsAvailable>true</VisualSignsAvailable>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                    <Comment>Rampe beim Zugpersonal verlangen</Comment>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:100:0:3:facilities" version="1">
+                      <MobilityFacilityList>tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>3</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:100:0:2" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:100:0:2:aa" version="1">
+                    <MobilityImpairedAccess>false</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>false</WheelchairAccess>
+                        <StepFreeAccess>false</StepFreeAccess>
+                        <AudibleSignalsAvailable>false</AudibleSignalsAvailable>
+                        <VisualSignsAvailable>false</VisualSignsAvailable>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <PublicCode>2</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:100:0:782050" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:100:0:782050:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                        <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                        <VisualSignsAvailable>true</VisualSignsAvailable>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:100:0:782050:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                </Quay>
+                <Quay id="ch:1:sloid:100:0:636655" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:100:0:636655:aa" version="1">
+                    <MobilityImpairedAccess>partial</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <AudibleSignalsAvailable>false</AudibleSignalsAvailable>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </Quay>
+              </quays>
+              <!-- ===== RELATION: stufenfreier Zugang ab Referenzpunkt ===== -->
+              <pathLinks>
+                <SitePathLink id="ch:1:sloid:100:pathLink:1" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:1"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:0:3"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:1:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+                <SitePathLink id="ch:1:sloid:100:pathLink:2" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:1"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:617340"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:2:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+                <SitePathLink id="ch:1:sloid:100:pathLink:3" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:1"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:0:782050"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:3:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>true</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+                <SitePathLink id="ch:1:sloid:100:pathLink:4" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:2"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:0:636655"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:4:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+                <SitePathLink id="ch:1:sloid:100:pathLink:5" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:2"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:0:2"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:5:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>false</StepFreeAccess>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+                <SitePathLink id="ch:1:sloid:100:pathLink:6" version="1">
+                  <From>
+                    <PlaceRef ref="ch:1:sloid:100:ref:2"/>
+                  </From>
+                  <To>
+                    <PlaceRef ref="ch:1:sloid:100:parking:1"/>
+                  </To>
+                  <AccessibilityAssessment id="ch:1:sloid:100:pathLink:6:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                        <StepFreeAccess>true</StepFreeAccess>
+                        <TactileGuidanceAvailable>false</TactileGuidanceAvailable>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </SitePathLink>
+              </pathLinks>
+            </StopPlace>
+          </stopPlaces>
+          <!-- ===== PARKING_LOT ===== -->
+          <parkings>
+            <Parking id="ch:1:sloid:100:parking:1" version="1">
+              <Name>Parkplatz Bahnhof</Name>
+              <ParentSiteRef ref="ch:1:sloid:100" version="1"/>
+              <parkingAreas>
+                <ParkingArea id="ch:1:sloid:100:parking:1:parkingArea" version="1">
+                  <parkingProperties>
+                    <ParkingProperties id="ch:1:sloid:100:parking:1:parkingArea:parkingProperties" version="1">
+                      <ParkingUserTypes>registeredDisabled</ParkingUserTypes>
+                    </ParkingProperties>
+                  </parkingProperties>
+                </ParkingArea>
+              </parkingAreas>
+            </Parking>
+          </parkings>
+        </SiteFrame>
+      </frames>
+    </CompositeFrame>
+  </dataObjects>
 </PublicationDelivery>

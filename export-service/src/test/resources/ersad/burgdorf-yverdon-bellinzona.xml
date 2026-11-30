@@ -56,336 +56,472 @@
   14. StopPlace child order corrected to the Site/SiteElement/StopPlace XSD group sequence:
       Name, PrivateCode, Centroid, AccessibilityAssessment, placeEquipments, localServices,
       TransportMode, StopPlaceType, quays (no Url/PostalAddress exist for these stations).
+
+  UC09 revision (documentation/stories/ersad-uc09-accessibility-xml-changes.md, DR-1..DR-8,
+  changes C1..C10): every Quay has an AccessibilityAssessment (C2, WheelchairAccess from the ATLAS
+  calculator, DR-8); the StopPlace AccessibilityAssessment aggregates the quays per DR-2 (C1);
+  StopPlace/Quay facilities/SiteFacilitySet (C3/C4); AccessVehicleEquipment ("<quay>:access")
+  moved from the Quay to the StopPlace placeEquipments (C7); AssistanceService facility list and
+  availability per DR-3 (C8) and AssistanceBookingService ":assistancebooking" (C9).
 -->
 <PublicationDelivery xmlns="http://www.netex.org.uk/netex" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:siri="http://www.siri.org.uk/siri" version="1.0">
-<PublicationTimestamp>2026-09-16T03:00:00+02:00</PublicationTimestamp>
-<ParticipantRef>ch:1:atlas</ParticipantRef>
-<Description>ERSAD Accessibility Export - Vollexport / Snapshot</Description>
-<dataObjects>
-<CompositeFrame id="ch:1:CompositeFrame:ERSAD:20260916" version="1">
-<frames>
-<SiteFrame id="ch:1:SiteFrame:ERSAD:20260916" version="1">
-<stopPlaces>
-<!-- ==================== STATION 1: Burgdorf (8508005) ==================== -->
-<StopPlace id="ch:1:sloid:8005" version="1">
-<Name>Burgdorf</Name>
-<PrivateCode type="didok">8508005</PrivateCode>
-<Centroid>
-<Location>
-<Longitude>7.62169447355</Longitude>
-<Latitude>47.06070072639</Latitude>
-</Location>
-</Centroid>
-<!-- accessibility = NO_ACCESS (actual-date-wheelchair-accessibility, STOP_POINT) -->
-<AccessibilityAssessment id="ch:1:sloid:8005:aa" version="1">
-<MobilityImpairedAccess>false</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>false</WheelchairAccess>
-<AudibleSignalsAvailable>true</AudibleSignalsAvailable>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<!-- ===== TOILET ===== -->
-<placeEquipments>
-<SanitaryEquipment id="ch:1:sloid:8005:269286" version="1">
-<Name>Toilette</Name>
-<AccessibilityAssessment id="ch:1:sloid:8005:269286:aa" version="1">
-<MobilityImpairedAccess>true</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>true</WheelchairAccess>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
-</SanitaryEquipment>
-</placeEquipments>
-<TransportMode>rail</TransportMode>
-<StopPlaceType>railStation</StopPlaceType>
-<!-- ===== PLATFORM (6 Haltekanten); boardingDevice = TO_BE_COMPLETED everywhere: no AccessVehicleEquipment ===== -->
-<quays>
-<Quay id="ch:1:sloid:8005:1:1" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:1:1:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>1</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:8005:1:11" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:1:11:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>11</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:8005:2:2" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:2:2:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>2</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:8005:2:3" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:2:3:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>3</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:8005:3:4" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:3:4:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>4</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:8005:3:5" version="1">
-<AccessibilityAssessment id="ch:1:sloid:8005:3:5:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>5</PublicCode>
-</Quay>
-</quays>
-</StopPlace>
-<!-- ==================== STATION 2: Yverdon-les-Bains (8504200) ==================== -->
-<StopPlace id="ch:1:sloid:4200" version="1">
-<Name>Yverdon-les-Bains</Name>
-<PrivateCode type="didok">8504200</PrivateCode>
-<Centroid>
-<Location>
-<Longitude>6.64094400151</Longitude>
-<Latitude>46.78154518698</Latitude>
-</Location>
-</Centroid>
-<!-- accessibility = PRE_REGISTRATION (Zugang nur mit Voranmeldung) -->
-<AccessibilityAssessment id="ch:1:sloid:4200:aa" version="1">
-<MobilityImpairedAccess>partial</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>partial</WheelchairAccess>
-<AudibleSignalsAvailable>true</AudibleSignalsAvailable>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<!-- ===== TOILET ===== -->
-<placeEquipments>
-<SanitaryEquipment id="ch:1:sloid:4200:628513" version="1">
-<Name>Toilette</Name>
-<AccessibilityAssessment id="ch:1:sloid:4200:628513:aa" version="1">
-<MobilityImpairedAccess>true</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>true</WheelchairAccess>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
-</SanitaryEquipment>
-</placeEquipments>
-<localServices>
-<AssistanceService id="ch:1:sloid:4200:assistance" version="1">
-<AssistanceFacilityList>boardingAssistance</AssistanceFacilityList>
-<AssistanceAvailability>availableIfBooked</AssistanceAvailability>
-</AssistanceService>
-</localServices>
-<TransportMode>rail</TransportMode>
-<StopPlaceType>railStation</StopPlaceType>
-<!-- ===== PLATFORM (6 Haltekanten) ===== -->
-<quays>
-<Quay id="ch:1:sloid:4200:1:1" version="1">
-<AccessibilityAssessment id="ch:1:sloid:4200:1:1:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-<Comment>Der Ein- / Ausstieg ist bei entsprechenden Fahrzeugen barrierefrei moeglich. Bitte beachten Sie die Information im Fahrplan und melden Sie sich noetigenfalls bis spaetestens 1 Stunde vor Abfahrt unter swisspass.ch/handicap oder beim Contact Center Handicap taeglich 5.00-24.00 Uhr, Telefon 0800 007 102.</Comment>
-</AccessibilityAssessment>
-<PublicCode>1</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:4200:2:2" version="1">
-<AccessibilityAssessment id="ch:1:sloid:4200:2:2:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>2</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:4200:2:3" version="1">
-<AccessibilityAssessment id="ch:1:sloid:4200:2:3:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>3</PublicCode>
-</Quay>
-<!-- boardingDevice = RAMPS -->
-<Quay id="ch:1:sloid:4200:0:619346" version="1">
-<placeEquipments>
-<AccessVehicleEquipment id="ch:1:sloid:4200:0:619346:access" version="1">
-<Ramp>true</Ramp>
-</AccessVehicleEquipment>
-</placeEquipments>
-</Quay>
-<!-- boardingDevice = NOT_APPLICABLE: kein AccessVehicleEquipment -->
-<Quay id="ch:1:sloid:4200:0:534539" version="1">
-</Quay>
-<Quay id="ch:1:sloid:4200:0:814902" version="1">
-</Quay>
-</quays>
-</StopPlace>
-<!-- ==================== STATION 3: Bellinzona (8505213) ==================== -->
-<StopPlace id="ch:1:sloid:5213" version="1">
-<Name>Bellinzona</Name>
-<PrivateCode type="didok">8505213</PrivateCode>
-<Centroid>
-<Location>
-<Longitude>9.02951851227</Longitude>
-<Latitude>46.19543179221</Latitude>
-</Location>
-</Centroid>
-<!-- accessibility = PRE_REGISTRATION -->
-<AccessibilityAssessment id="ch:1:sloid:5213:aa" version="1">
-<MobilityImpairedAccess>partial</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>partial</WheelchairAccess>
-<AudibleSignalsAvailable>true</AudibleSignalsAvailable>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<!-- ===== TOILET ===== -->
-<placeEquipments>
-<SanitaryEquipment id="ch:1:sloid:5213:308649" version="1">
-<Name>Toilette</Name>
-<AccessibilityAssessment id="ch:1:sloid:5213:308649:aa" version="1">
-<MobilityImpairedAccess>true</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>true</WheelchairAccess>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
-</SanitaryEquipment>
-</placeEquipments>
-<localServices>
-<AssistanceService id="ch:1:sloid:5213:assistance" version="1">
-<AssistanceFacilityList>boardingAssistance</AssistanceFacilityList>
-<AssistanceAvailability>availableIfBooked</AssistanceAvailability>
-</AssistanceService>
-</localServices>
-<TransportMode>rail</TransportMode>
-<StopPlaceType>railStation</StopPlaceType>
-<!-- ===== PLATFORM (5 Haltekanten); boardingDevice = TO_BE_COMPLETED everywhere: no AccessVehicleEquipment ===== -->
-<quays>
-<Quay id="ch:1:sloid:5213:1:1" version="1">
-<AccessibilityAssessment id="ch:1:sloid:5213:1:1:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>1</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:5213:2:2" version="1">
-<AccessibilityAssessment id="ch:1:sloid:5213:2:2:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>2</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:5213:2:3" version="1">
-<AccessibilityAssessment id="ch:1:sloid:5213:2:3:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>3</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:5213:3:4" version="1">
-<AccessibilityAssessment id="ch:1:sloid:5213:3:4:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>4</PublicCode>
-</Quay>
-<Quay id="ch:1:sloid:5213:3:6" version="1">
-<AccessibilityAssessment id="ch:1:sloid:5213:3:6:aa" version="1">
-<MobilityImpairedAccess>unknown</MobilityImpairedAccess>
-<limitations>
-<AccessibilityLimitation>
-<WheelchairAccess>unknown</WheelchairAccess>
-<LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
-</AccessibilityLimitation>
-</limitations>
-</AccessibilityAssessment>
-<PublicCode>6</PublicCode>
-</Quay>
-</quays>
-</StopPlace>
-</stopPlaces>
-</SiteFrame>
-</frames>
-</CompositeFrame>
-</dataObjects>
+  <PublicationTimestamp>2026-09-16T03:00:00+02:00</PublicationTimestamp>
+  <ParticipantRef>ch:1:atlas</ParticipantRef>
+  <Description>ERSAD Accessibility Export - Vollexport / Snapshot</Description>
+  <dataObjects>
+    <CompositeFrame id="ch:1:CompositeFrame:ERSAD:20260916" version="1">
+      <frames>
+        <SiteFrame id="ch:1:SiteFrame:ERSAD:20260916" version="1">
+          <stopPlaces>
+            <!-- ==================== STATION 1: Burgdorf (8508005) ==================== -->
+            <StopPlace id="ch:1:sloid:8005" version="1">
+              <Name>Burgdorf</Name>
+              <PrivateCode type="didok">8508005</PrivateCode>
+              <Centroid>
+                <Location>
+                  <Longitude>7.62169447355</Longitude>
+                  <Latitude>47.06070072639</Latitude>
+                </Location>
+              </Centroid>
+              <!-- accessibility = NO_ACCESS (actual-date-wheelchair-accessibility, STOP_POINT) -->
+              <AccessibilityAssessment id="ch:1:sloid:8005:aa" version="1">
+                <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                <limitations>
+                  <AccessibilityLimitation>
+                    <WheelchairAccess>true</WheelchairAccess>
+                    <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                    <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                    <VisualSignsAvailable>true</VisualSignsAvailable>
+                  </AccessibilityLimitation>
+                </limitations>
+              </AccessibilityAssessment>
+              <facilities>
+                <SiteFacilitySet id="ch:1:sloid:8005:facilities" version="1">
+                  <AccessibilityInfoFacilityList>visualDisplays audioInformation</AccessibilityInfoFacilityList>
+                  <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SiteFacilitySet>
+              </facilities>
+              <!-- ===== TOILET ===== -->
+              <placeEquipments>
+                <SanitaryEquipment id="ch:1:sloid:8005:269286" version="1">
+                  <Name>Toilette</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:8005:269286:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SanitaryEquipment>
+              </placeEquipments>
+              <TransportMode>rail</TransportMode>
+              <StopPlaceType>railStation</StopPlaceType>
+              <!-- ===== PLATFORM (6 Haltekanten); boardingDevice = TO_BE_COMPLETED everywhere: no AccessVehicleEquipment ===== -->
+              <quays>
+                <Quay id="ch:1:sloid:8005:1:1" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:1:1:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:1:1:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>1</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:8005:1:11" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:1:11:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:1:11:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>11</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:8005:2:2" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:2:2:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:2:2:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>2</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:8005:2:3" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:2:3:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:2:3:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>3</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:8005:3:4" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:3:4:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:3:4:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>4</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:8005:3:5" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:8005:3:5:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:8005:3:5:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>5</PublicCode>
+                </Quay>
+              </quays>
+            </StopPlace>
+            <!-- ==================== STATION 2: Yverdon-les-Bains (8504200) ==================== -->
+            <StopPlace id="ch:1:sloid:4200" version="1">
+              <Name>Yverdon-les-Bains</Name>
+              <PrivateCode type="didok">8504200</PrivateCode>
+              <Centroid>
+                <Location>
+                  <Longitude>6.64094400151</Longitude>
+                  <Latitude>46.78154518698</Latitude>
+                </Location>
+              </Centroid>
+              <!-- accessibility = PRE_REGISTRATION (Zugang nur mit Voranmeldung) -->
+              <AccessibilityAssessment id="ch:1:sloid:4200:aa" version="1">
+                <MobilityImpairedAccess>partial</MobilityImpairedAccess>
+                <limitations>
+                  <AccessibilityLimitation>
+                    <WheelchairAccess>partial</WheelchairAccess>
+                    <LevelAccessIntoVehicle>partial</LevelAccessIntoVehicle>
+                    <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                    <VisualSignsAvailable>true</VisualSignsAvailable>
+                  </AccessibilityLimitation>
+                </limitations>
+              </AccessibilityAssessment>
+              <facilities>
+                <SiteFacilitySet id="ch:1:sloid:4200:facilities" version="1">
+                  <AccessibilityInfoFacilityList>visualDisplays audioInformation</AccessibilityInfoFacilityList>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SiteFacilitySet>
+              </facilities>
+              <!-- ===== TOILET ===== -->
+              <placeEquipments>
+                <AccessVehicleEquipment id="ch:1:sloid:4200:0:619346:access" version="1">
+                  <Ramp>true</Ramp>
+                </AccessVehicleEquipment>
+                <SanitaryEquipment id="ch:1:sloid:4200:628513" version="1">
+                  <Name>Toilette</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:4200:628513:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SanitaryEquipment>
+              </placeEquipments>
+              <localServices>
+                <AssistanceService id="ch:1:sloid:4200:assistance" version="1">
+                  <AssistanceAvailability>availableIfBooked</AssistanceAvailability>
+                </AssistanceService>
+                <AssistanceBookingService id="ch:1:sloid:4200:assistancebooking" version="1">
+                  <WheelchairBookingRequired>true</WheelchairBookingRequired>
+                  <VehicleMode>rail</VehicleMode>
+                </AssistanceBookingService>
+              </localServices>
+              <TransportMode>rail</TransportMode>
+              <StopPlaceType>railStation</StopPlaceType>
+              <!-- ===== PLATFORM (6 Haltekanten) ===== -->
+              <quays>
+                <Quay id="ch:1:sloid:4200:1:1" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:1:1:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                    <Comment>Der Ein- / Ausstieg ist bei entsprechenden Fahrzeugen barrierefrei moeglich. Bitte beachten Sie die Information im Fahrplan und melden Sie sich noetigenfalls bis spaetestens 1 Stunde vor Abfahrt unter swisspass.ch/handicap oder beim Contact Center Handicap taeglich 5.00-24.00 Uhr, Telefon 0800 007 102.</Comment>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:4200:1:1:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>1</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:4200:2:2" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:2:2:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:4200:2:2:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>2</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:4200:2:3" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:2:3:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:4200:2:3:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>3</PublicCode>
+                </Quay>
+                <!-- boardingDevice = RAMPS: AccessVehicleEquipment on the StopPlace (C7) -->
+                <Quay id="ch:1:sloid:4200:0:619346" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:0:619346:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:4200:0:619346:facilities" version="1">
+                      <MobilityFacilityList>tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                </Quay>
+                <!-- boardingDevice = NOT_APPLICABLE: kein AccessVehicleEquipment -->
+                <Quay id="ch:1:sloid:4200:0:534539" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:0:534539:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </Quay>
+                <Quay id="ch:1:sloid:4200:0:814902" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:4200:0:814902:aa" version="1">
+                    <MobilityImpairedAccess>unknown</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>unknown</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                </Quay>
+              </quays>
+            </StopPlace>
+            <!-- ==================== STATION 3: Bellinzona (8505213) ==================== -->
+            <StopPlace id="ch:1:sloid:5213" version="1">
+              <Name>Bellinzona</Name>
+              <PrivateCode type="didok">8505213</PrivateCode>
+              <Centroid>
+                <Location>
+                  <Longitude>9.02951851227</Longitude>
+                  <Latitude>46.19543179221</Latitude>
+                </Location>
+              </Centroid>
+              <!-- accessibility = PRE_REGISTRATION -->
+              <AccessibilityAssessment id="ch:1:sloid:5213:aa" version="1">
+                <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                <limitations>
+                  <AccessibilityLimitation>
+                    <WheelchairAccess>true</WheelchairAccess>
+                    <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                    <AudibleSignalsAvailable>true</AudibleSignalsAvailable>
+                    <VisualSignsAvailable>true</VisualSignsAvailable>
+                  </AccessibilityLimitation>
+                </limitations>
+              </AccessibilityAssessment>
+              <facilities>
+                <SiteFacilitySet id="ch:1:sloid:5213:facilities" version="1">
+                  <AccessibilityInfoFacilityList>visualDisplays audioInformation</AccessibilityInfoFacilityList>
+                  <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SiteFacilitySet>
+              </facilities>
+              <!-- ===== TOILET ===== -->
+              <placeEquipments>
+                <SanitaryEquipment id="ch:1:sloid:5213:308649" version="1">
+                  <Name>Toilette</Name>
+                  <AccessibilityAssessment id="ch:1:sloid:5213:308649:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <SanitaryFacilityList>toilet wheelchairAccessToilet</SanitaryFacilityList>
+                </SanitaryEquipment>
+              </placeEquipments>
+              <localServices>
+                <AssistanceService id="ch:1:sloid:5213:assistance" version="1">
+                  <AssistanceAvailability>availableIfBooked</AssistanceAvailability>
+                </AssistanceService>
+                <AssistanceBookingService id="ch:1:sloid:5213:assistancebooking" version="1">
+                  <WheelchairBookingRequired>true</WheelchairBookingRequired>
+                  <VehicleMode>rail</VehicleMode>
+                </AssistanceBookingService>
+              </localServices>
+              <TransportMode>rail</TransportMode>
+              <StopPlaceType>railStation</StopPlaceType>
+              <!-- ===== PLATFORM (5 Haltekanten); boardingDevice = TO_BE_COMPLETED everywhere: no AccessVehicleEquipment ===== -->
+              <quays>
+                <Quay id="ch:1:sloid:5213:1:1" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:5213:1:1:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:5213:1:1:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>1</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:5213:2:2" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:5213:2:2:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:5213:2:2:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>2</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:5213:2:3" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:5213:2:3:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:5213:2:3:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>3</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:5213:3:4" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:5213:3:4:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:5213:3:4:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>4</PublicCode>
+                </Quay>
+                <Quay id="ch:1:sloid:5213:3:6" version="1">
+                  <AccessibilityAssessment id="ch:1:sloid:5213:3:6:aa" version="1">
+                    <MobilityImpairedAccess>true</MobilityImpairedAccess>
+                    <limitations>
+                      <AccessibilityLimitation>
+                        <WheelchairAccess>true</WheelchairAccess>
+                        <LevelAccessIntoVehicle>true</LevelAccessIntoVehicle>
+                      </AccessibilityLimitation>
+                    </limitations>
+                  </AccessibilityAssessment>
+                  <facilities>
+                    <SiteFacilitySet id="ch:1:sloid:5213:3:6:facilities" version="1">
+                      <MobilityFacilityList>stepFreeAccess tactilePlatformEdges</MobilityFacilityList>
+                    </SiteFacilitySet>
+                  </facilities>
+                  <PublicCode>6</PublicCode>
+                </Quay>
+              </quays>
+            </StopPlace>
+          </stopPlaces>
+        </SiteFrame>
+      </frames>
+    </CompositeFrame>
+  </dataObjects>
 </PublicationDelivery>

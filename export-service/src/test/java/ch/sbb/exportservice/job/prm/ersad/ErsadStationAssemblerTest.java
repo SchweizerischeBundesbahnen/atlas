@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
+import ch.sbb.atlas.api.prm.enumeration.BasicAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BoardingDeviceAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.LevelAccessWheelchairAttributeType;
@@ -202,6 +203,54 @@ class ErsadStationAssemblerTest {
             assertThat(quay.version()).isEqualTo("2024-05-17T13:45:12");
           });
         });
+  }
+
+  @Test
+  void shouldDeriveQuayWheelchairAccessPerPlatformAndMapAudioVisual() {
+    // Given
+    StopPointVersion stopPoint = stopPoint("ch:1:sloid:8500100", 8500100);
+    ServicePointVersion servicePoint = servicePoint("ch:1:sloid:8500100", "Tavannes", 2596624.4, 1222062.1);
+    PlatformVersion platform = PlatformVersion.builder()
+        .sloid("ch:1:sloid:8500100:0:3")
+        .version(0)
+        .editionDate(LocalDateTime.of(2024, 5, 17, 13, 45, 12))
+        .parentServicePointSloid("ch:1:sloid:8500100")
+        .dynamicAudio(BasicAttributeType.YES)
+        .dynamicVisual(BasicAttributeType.NO)
+        .build();
+    RelationVersion relation = RelationVersion.builder()
+        .sloid("ch:1:sloid:8500100:0:3")
+        .parentServicePointSloid("ch:1:sloid:8500100")
+        .version(0)
+        .editionDate(LocalDateTime.of(2024, 5, 17, 13, 45, 12))
+        .build();
+    LocalDate exportDate = LocalDate.of(2026, Month.SEPTEMBER, 16);
+    when(accessibilityDeriver.derive(any(), any(), any(), any())).thenReturn(NetexTriState.UNKNOWN);
+    when(accessibilityDeriver.derivePlatform(any(), any(), any(), any(), any())).thenReturn(NetexTriState.FALSE);
+
+    // When
+    List<ErsadStation> stations = assembler.assembleStations(
+        Map.of(stopPoint.getSloid(), stopPoint),
+        Map.of(servicePoint.getSloid(), servicePoint),
+        Map.of("ch:1:sloid:8500100", List.of(platform)),
+        Map.of(),
+        Map.of(),
+        Map.of(),
+        Map.of("ch:1:sloid:8500100", List.of(relation)),
+        Map.of(),
+        exportDate);
+
+    // Then
+    verify(accessibilityDeriver).derivePlatform(stopPoint, "ch:1:sloid:8500100:0:3", List.of(platform),
+        List.of(relation), exportDate);
+    assertThat(stations).singleElement().satisfies(station -> {
+      assertThat(station.assistance().assistanceService()).isEqualTo(stopPoint.getAssistanceService());
+      assertThat(station.quays()).singleElement().satisfies(quay -> {
+        assertThat(quay.wheelchairAccess()).isEqualTo(NetexTriState.FALSE);
+        assertThat(quay.dynamicAudio()).isEqualTo(BasicAttributeType.YES);
+        assertThat(quay.dynamicVisual()).isEqualTo(BasicAttributeType.NO);
+      });
+    });
   }
 
   @Test

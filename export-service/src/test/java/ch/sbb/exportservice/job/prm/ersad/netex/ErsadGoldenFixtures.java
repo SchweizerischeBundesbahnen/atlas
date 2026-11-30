@@ -2,6 +2,7 @@ package ch.sbb.exportservice.job.prm.ersad.netex;
 
 import static ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType.YES;
 
+import ch.sbb.atlas.api.prm.enumeration.BasicAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BoardingDeviceAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.ContactPointType;
@@ -36,6 +37,7 @@ class ErsadGoldenFixtures {
       + "1 Stunde vor Abfahrt unter swisspass.ch/handicap oder beim Contact Center Handicap taeglich 5.00-24.00 Uhr, "
       + "Telefon 0800 007 102.";
 
+  /** Example data of documentation/stories/ersad-uc09-accessibility-xml-changes.md. */
   static ErsadStation tavannes() {
     String sloid = "ch:1:sloid:100";
 
@@ -45,20 +47,24 @@ class ErsadGoldenFixtures {
         "https://www.sbb.ch/bahnhof/tavannes",
         List.of("TRAIN"),
         NetexTriState.TRUE,
-        new ErsadAssistance(StandardAttributeType.YES, "Bedingungen Hilfestellung (assistanceCondition)", null,
-            BooleanOptionalAttributeType.TO_BE_COMPLETED, StandardAttributeType.TO_BE_COMPLETED, null),
-        new ErsadStationEquipment(StandardAttributeType.YES, StandardAttributeType.TO_BE_COMPLETED,
-            StandardAttributeType.YES, YES, StandardAttributeType.TO_BE_COMPLETED, StandardAttributeType.YES),
+        new ErsadAssistance(StandardAttributeType.YES, "Bitte 1 Stunde vor Abfahrt anmelden.",
+            StandardAttributeType.YES, YES, StandardAttributeType.TO_BE_COMPLETED, null),
+        new ErsadStationEquipment(StandardAttributeType.YES, StandardAttributeType.YES,
+            StandardAttributeType.YES, YES, StandardAttributeType.YES, StandardAttributeType.NO),
         List.of(
-            new ErsadQuay(sloid + ":0:3", "3", BoardingDeviceAttributeType.NO,
-                "Hinweise zum Zugang (adviceAccessInfo)", YES, LevelAccessWheelchairAttributeType.NO, null,
-                BooleanOptionalAttributeType.TO_BE_COMPLETED, "1"),
-            new ErsadQuay(sloid + ":0:2", "2", BoardingDeviceAttributeType.TO_BE_COMPLETED, null,
-                BooleanOptionalAttributeType.NO, LevelAccessWheelchairAttributeType.TO_BE_COMPLETED, null, null, "1"),
-            new ErsadQuay(sloid + ":0:782050", null, BoardingDeviceAttributeType.NOT_APPLICABLE, null,
-                BooleanOptionalAttributeType.TO_BE_COMPLETED, LevelAccessWheelchairAttributeType.YES, null, null, "1"),
-            new ErsadQuay(sloid + ":0:636655", null, BoardingDeviceAttributeType.NOT_APPLICABLE, null,
-                BooleanOptionalAttributeType.TO_BE_COMPLETED, LevelAccessWheelchairAttributeType.YES, null, null, "1")),
+            new ErsadQuay(sloid + ":0:3", "3", BoardingDeviceAttributeType.RAMPS,
+                "Rampe beim Zugpersonal verlangen", YES, LevelAccessWheelchairAttributeType.YES_WITH_STAFF_ASSISTANCE,
+                null, BooleanOptionalAttributeType.NO, NetexTriState.TRUE, BasicAttributeType.YES, BasicAttributeType.YES,
+                "1"),
+            new ErsadQuay(sloid + ":0:2", "2", BoardingDeviceAttributeType.NOT_APPLICABLE, null,
+                BooleanOptionalAttributeType.NO, LevelAccessWheelchairAttributeType.NOT_APPLICABLE, null, YES,
+                NetexTriState.FALSE, BasicAttributeType.NO, BasicAttributeType.NO, "1"),
+            new ErsadQuay(sloid + ":0:782050", null, BoardingDeviceAttributeType.NO, null,
+                YES, LevelAccessWheelchairAttributeType.YES, 20.0, BooleanOptionalAttributeType.NO,
+                NetexTriState.TRUE, BasicAttributeType.YES, BasicAttributeType.YES, "1"),
+            new ErsadQuay(sloid + ":0:636655", null, BoardingDeviceAttributeType.TO_BE_COMPLETED, null,
+                BooleanOptionalAttributeType.NO, LevelAccessWheelchairAttributeType.TO_BE_COMPLETED, null, null,
+                NetexTriState.UNKNOWN, BasicAttributeType.NO, BasicAttributeType.TO_BE_COMPLETED, "1")),
         List.of(
             new ErsadContactPoint(sloid + ":1234", ContactPointType.TICKET_COUNTER, "Billettschalter",
                 "Mo-Fr 07:00-18:30", StandardAttributeType.YES, StandardAttributeType.YES, "1"),
@@ -67,13 +73,26 @@ class ErsadGoldenFixtures {
         List.of(new ErsadToilet(sloid + ":617340", "Toilette", StandardAttributeType.YES, "1")),
         List.of(new ErsadParking(sloid + ":parking:1", "Parkplatz Bahnhof", YES, YES, "1")),
         List.of(
-            new ErsadPathLink(sloid + ":ref:1", sloid + ":0:3", ReferencePointElementType.PLATFORM,
-                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.YES, StandardAttributeType.YES, "1"),
-            new ErsadPathLink(sloid + ":ref:1", sloid + ":617340", ReferencePointElementType.TOILET,
-                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.TO_BE_COMPLETED,
-                StandardAttributeType.TO_BE_COMPLETED, "1")),
+            pathLink(sloid + ":ref:1", sloid + ":0:3", ReferencePointElementType.PLATFORM,
+                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.YES),
+            pathLink(sloid + ":ref:1", sloid + ":617340", ReferencePointElementType.TOILET,
+                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.YES),
+            pathLink(sloid + ":ref:1", sloid + ":0:782050", ReferencePointElementType.PLATFORM,
+                StepFreeAccessAttributeType.YES_WITH_LIFT, TactileVisualAttributeType.YES),
+            pathLink(sloid + ":ref:2", sloid + ":0:636655", ReferencePointElementType.PLATFORM,
+                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.NO),
+            pathLink(sloid + ":ref:2", sloid + ":0:2", ReferencePointElementType.PLATFORM,
+                StepFreeAccessAttributeType.NO, TactileVisualAttributeType.NO),
+            pathLink(sloid + ":ref:2", sloid + ":parking:1", ReferencePointElementType.PARKING_LOT,
+                StepFreeAccessAttributeType.YES, TactileVisualAttributeType.NO)),
         "1",
-        List.of(new ErsadReferencePoint(sloid + ":ref:1", "Haupteingang", "1")));
+        List.of(new ErsadReferencePoint(sloid + ":ref:1", "Haupteingang", "1"),
+            new ErsadReferencePoint(sloid + ":ref:2", "Eingang Parkplatz", "1")));
+  }
+
+  private static ErsadPathLink pathLink(String from, String to, ReferencePointElementType type,
+      StepFreeAccessAttributeType stepFree, TactileVisualAttributeType tactile) {
+    return new ErsadPathLink(from, to, type, stepFree, tactile, StandardAttributeType.TO_BE_COMPLETED, "1");
   }
 
   static List<ErsadStation> burgdorfYverdonBellinzona() {
@@ -102,7 +121,7 @@ class ErsadGoldenFixtures {
             heightQuay(sloid + ":2:2", "2", null),
             heightQuay(sloid + ":2:3", "3", null),
             new ErsadQuay(sloid + ":0:619346", null, BoardingDeviceAttributeType.RAMPS, null, YES,
-                LevelAccessWheelchairAttributeType.TO_BE_COMPLETED, null, null, "1"),
+                LevelAccessWheelchairAttributeType.TO_BE_COMPLETED, null, null, NetexTriState.UNKNOWN, null, null, "1"),
             notApplicableQuay(sloid + ":0:534539"),
             notApplicableQuay(sloid + ":0:814902")));
   }
@@ -137,12 +156,13 @@ class ErsadGoldenFixtures {
 
   private static ErsadQuay heightQuay(String sloid, String designation, String advice) {
     return new ErsadQuay(sloid, designation, BoardingDeviceAttributeType.TO_BE_COMPLETED, advice, YES,
-        LevelAccessWheelchairAttributeType.YES, 0.55, BooleanOptionalAttributeType.NO,
-        "1");
+        LevelAccessWheelchairAttributeType.YES, 0.55, BooleanOptionalAttributeType.NO, NetexTriState.TRUE,
+        BasicAttributeType.TO_BE_COMPLETED, BasicAttributeType.TO_BE_COMPLETED, "1");
   }
 
   private static ErsadQuay notApplicableQuay(String sloid) {
     return new ErsadQuay(sloid, null, BoardingDeviceAttributeType.NOT_APPLICABLE, null,
-        BooleanOptionalAttributeType.NO, LevelAccessWheelchairAttributeType.NOT_APPLICABLE, null, null, "1");
+        BooleanOptionalAttributeType.NO, LevelAccessWheelchairAttributeType.NOT_APPLICABLE, null, null,
+        NetexTriState.UNKNOWN, null, null, "1");
   }
 }

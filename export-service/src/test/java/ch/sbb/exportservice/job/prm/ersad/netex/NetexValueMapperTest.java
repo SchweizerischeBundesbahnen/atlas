@@ -2,6 +2,7 @@ package ch.sbb.exportservice.job.prm.ersad.netex;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.sbb.atlas.api.prm.enumeration.BasicAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BoardingDeviceAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.ContactPointType;
@@ -9,9 +10,10 @@ import ch.sbb.atlas.api.prm.enumeration.LevelAccessWheelchairAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.StandardAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.StepFreeAccessAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.TactileVisualAttributeType;
-import ch.sbb.atlas.api.prm.enumeration.VehicleAccessAttributeType;
 import ch.sbb.atlas.servicepoint.enumeration.MeanOfTransport;
 import ch.sbb.exportservice.job.prm.ersad.model.NetexTriState;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,10 +80,11 @@ class NetexValueMapperTest {
     assertThat(NetexValueMapper.limitation((LevelAccessWheelchairAttributeType) null)).isEmpty();
     assertThat(NetexValueMapper.limitation((StepFreeAccessAttributeType) null)).isEmpty();
     assertThat(NetexValueMapper.limitation((TactileVisualAttributeType) null)).isEmpty();
-    assertThat(NetexValueMapper.limitation((VehicleAccessAttributeType) null)).isEmpty();
+    assertThat(NetexValueMapper.limitation((BasicAttributeType) null)).isEmpty();
     assertThat(NetexValueMapper.ramp(null)).isEmpty();
     assertThat(NetexValueMapper.hoist(null)).isEmpty();
-    assertThat(NetexValueMapper.assistanceAvailability(null)).isEmpty();
+    assertThat(NetexValueMapper.assistanceAvailability(null, null)).isEmpty();
+    assertThat(NetexValueMapper.wheelchairBookingRequired(null)).isEmpty();
     assertThat(NetexValueMapper.sanitaryFacilityList(null)).contains("toilet");
     assertThat(NetexValueMapper.ticketOffice(null)).isEmpty();
     assertThat(NetexValueMapper.triState(null)).isEmpty();
@@ -99,7 +102,17 @@ class NetexValueMapperTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"YES,true", "YES_WITH_STAFF_ASSISTANCE,partial", "NO,false", "TO_BE_COMPLETED,", "NOT_APPLICABLE,"})
+  @CsvSource({"YES,true", "NO,false", "TO_BE_COMPLETED,", "NOT_APPLICABLE,"})
+  void shouldMapEveryBasicAttributeType(BasicAttributeType value, String literal) {
+    // Given / When
+    Optional<String> result = NetexValueMapper.limitation(value);
+
+    // Then
+    assertThat(result).isEqualTo(expected(literal));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"YES,true", "YES_WITH_STAFF_ASSISTANCE,false", "NO,false", "TO_BE_COMPLETED,", "NOT_APPLICABLE,"})
   void shouldMapEveryLevelAccessWheelchairAttributeType(LevelAccessWheelchairAttributeType value, String literal) {
     // Given / When
     Optional<String> result = NetexValueMapper.limitation(value);
@@ -122,18 +135,6 @@ class NetexValueMapperTest {
   @CsvSource({"YES,true", "WITH_REMOTE_CONTROL,true", "PARTIALLY,partial", "NO,false", "TO_BE_COMPLETED,",
       "NOT_APPLICABLE,"})
   void shouldMapEveryTactileVisualAttributeType(TactileVisualAttributeType value, String literal) {
-    // Given / When
-    Optional<String> result = NetexValueMapper.limitation(value);
-
-    // Then
-    assertThat(result).isEqualTo(expected(literal));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"PLATFORM_ACCESS_WITHOUT_ASSISTANCE,true", "PLATFORM_ACCESS_WITH_ASSISTANCE,partial",
-      "PLATFORM_ACCESS_WITH_ASSISTANCE_WHEN_NOTIFIED,partial", "PLATFORM_NOT_WHEELCHAIR_ACCESSIBLE,false",
-      "TO_BE_COMPLETED,"})
-  void shouldMapEveryVehicleAccessAttributeType(VehicleAccessAttributeType value, String literal) {
     // Given / When
     Optional<String> result = NetexValueMapper.limitation(value);
 
@@ -182,14 +183,61 @@ class NetexValueMapperTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"YES,availableIfBooked", "PARTIALLY,availableAtCertainTimes", "NO,none", "TO_BE_COMPLETED,",
-      "NOT_APPLICABLE,"})
-  void shouldMapAssistanceAvailability(StandardAttributeType value, String literal) {
+  @CsvSource({
+      "YES,,availableIfBooked", "YES,NO,availableIfBooked", "PARTIALLY,YES,availableIfBooked",
+      "NO,YES,available", ",YES,available", "TO_BE_COMPLETED,YES,available",
+      "NO,PARTIALLY,availableAtCertainTimes", "NOT_APPLICABLE,PARTIALLY,availableAtCertainTimes",
+      "NO,NO,", "NO,,", ",,", "TO_BE_COMPLETED,TO_BE_COMPLETED,"})
+  void shouldMapAssistanceAvailabilityWithoutNone(StandardAttributeType availability, StandardAttributeType service,
+      String literal) {
     // Given / When
-    Optional<String> result = NetexValueMapper.assistanceAvailability(value);
+    Optional<String> result = NetexValueMapper.assistanceAvailability(availability, service);
 
     // Then
     assertThat(result).isEqualTo(expected(literal));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"YES,true", "PARTIALLY,true", "NO,false", "TO_BE_COMPLETED,", "NOT_APPLICABLE,", ","})
+  void shouldMapWheelchairBookingRequired(StandardAttributeType availability, String literal) {
+    // Given / When
+    Optional<String> result = NetexValueMapper.wheelchairBookingRequired(availability);
+
+    // Then
+    assertThat(result).isEqualTo(expected(literal));
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+      "true,true|true",
+      "false,false|false",
+      "unknown,unknown|unknown",
+      "true,false|partial",
+      "true,unknown|partial",
+      "true,|partial",
+      ",|unknown",
+      "partial,partial|partial",
+      "true|true"})
+  void shouldAggregateDr2(String values, String literal) {
+    // Given
+    List<Optional<String>> input = Arrays.stream(values.split(",", -1))
+        .map(value -> Optional.of(value).filter(v -> !v.isEmpty()))
+        .toList();
+
+    // When
+    Optional<String> result = NetexValueMapper.aggregate(input);
+
+    // Then
+    assertThat(result).isEqualTo(expected(literal));
+  }
+
+  @Test
+  void shouldAggregateNothingToEmpty() {
+    // Given / When
+    Optional<String> result = NetexValueMapper.aggregate(List.of());
+
+    // Then
+    assertThat(result).isEmpty();
   }
 
   @ParameterizedTest

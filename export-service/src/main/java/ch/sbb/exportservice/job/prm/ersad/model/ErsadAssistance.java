@@ -6,7 +6,7 @@ import ch.sbb.atlas.api.prm.enumeration.StandardAttributeType;
 public record ErsadAssistance(
     StandardAttributeType assistanceAvailability,
     String assistanceCondition,
-    String assistanceService,
+    StandardAttributeType assistanceService,
     BooleanOptionalAttributeType assistanceRequestFulfilled,
     StandardAttributeType alternativeTransport,
     String alternativeTransportCondition) {

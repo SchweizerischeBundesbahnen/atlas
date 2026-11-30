@@ -23,11 +23,19 @@ public class WheelchairBasedErsadAccessibilityDeriver implements ErsadAccessibil
     return toNetex(WheelchairAccessibility.calculateStopPointOnDate(requestOnDate));
   }
 
+  @Override
+  public NetexTriState derivePlatform(StopPointVersion stopPoint, String platformSloid,
+      List<PlatformVersion> platformVersions, List<RelationVersion> relations, LocalDate date) {
+    AccessibilityRequest requestOnDate = AccessibilityRequestFactory.forPlatform(List.of(stopPoint), platformSloid,
+            platformVersions, relations)
+        .getRequestOnDate(date);
+    return toNetex(WheelchairAccessibility.calculatePlatformOnDate(requestOnDate));
+  }
+
   public static NetexTriState toNetex(WheelchairAccessibilityState state) {
     return switch (state) {
-      case AUTONOMY -> NetexTriState.TRUE;
-      case RAMP_USE, PRE_REGISTRATION, SHUTTLE -> NetexTriState.PARTIAL;
-      case NO_ACCESS -> NetexTriState.FALSE;
+      case AUTONOMY, RAMP_USE, PRE_REGISTRATION -> NetexTriState.TRUE;
+      case SHUTTLE, NO_ACCESS -> NetexTriState.FALSE;
       case NO_INFO -> NetexTriState.UNKNOWN;
     };
   }
