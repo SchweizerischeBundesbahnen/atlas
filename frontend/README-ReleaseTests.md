@@ -51,7 +51,7 @@ Hint: The transportCompany export-test only consist of 1 downloadGZip()-call, be
 
 These are standard CRU(D)-tests. To create a subline a line is needed.
 
-`LineV3CRU.cy.ts` covers the V3 write API (`/line-directory/v3/lines/versions`): create LINE → read → update → create CONCESSION member (SUBLINE, `referencedLineSlnid`, own `concessionType`) → read → update.
+`LineV3CRU.cy.ts` covers the V3 write API (`/line-directory/v3/lines/versions`): create LINE → read → update → create CONCESSION member (SUBLINE, `referencedLineSlnid`, own `concessionType`) → read → update. It then covers the V3 internal API (`/line-directory/v3/internal/lines`): find both lines in the overview (one entry per slnid, filtered by the scenario's business organisation, `typeRestrictions` and `swissLineNumber`) → revoke the LINE and check that the referencing line is revoked as well.
 
 ### Person-with-reduced-mobility API-Tests
 

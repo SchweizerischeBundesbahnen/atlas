@@ -42,6 +42,9 @@ public interface LineVersionV3Repository
   @Query("select v from line_version_v3 v where v.referencedLineSlnid = :slnid order by v.validFrom, v.slnid")
   List<LineVersionV3> findAllByReferencedLineSlnid(@Param("slnid") String slnid);
 
+  @Query("select distinct v.slnid from line_version_v3 v where v.referencedLineSlnid = :slnid order by v.slnid")
+  List<String> findReferencingSlnids(@Param("slnid") String slnid);
+
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Transactional
   @Query("update line_version_v3 v set v.version = (v.version + 1) where v.slnid = :slnid")

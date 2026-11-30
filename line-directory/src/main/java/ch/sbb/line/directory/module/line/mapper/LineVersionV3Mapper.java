@@ -4,6 +4,7 @@ import ch.sbb.atlas.api.lidi.CreateLineVersionModelV3;
 import ch.sbb.atlas.api.lidi.LineVersionModelV3;
 import ch.sbb.atlas.api.lidi.ReferencedLineModelV3;
 import ch.sbb.atlas.api.lidi.UpdateLineVersionModelV3;
+import ch.sbb.line.directory.module.line.entity.LineOverviewV3;
 import ch.sbb.line.directory.module.line.entity.LineVersionV3;
 import lombok.experimental.UtilityClass;
 
@@ -40,6 +41,39 @@ public class LineVersionV3Mapper {
         .editionDate(version.getEditionDate())
         .editor(version.getEditor())
         .etagVersion(version.getVersion())
+        .build();
+  }
+
+  public static LineVersionModelV3 toModel(LineOverviewV3 line, LineVersionV3 parent) {
+    return LineVersionModelV3.builder()
+        .id(line.getId())
+        .slnid(line.getSlnid())
+        .number(line.getNumber())
+        .shortNumber(line.getShortNumber())
+        .description(line.getDescription())
+        .longName(line.getLongName())
+        .swissLineNumber(line.getSwissLineNumber())
+        .linienId(line.getLinienId())
+        .lineCategory(line.getLineCategory())
+        .businessOrganisation(line.getBusinessOrganisation())
+        .meansOfTransport(line.getMeansOfTransport())
+        .transportRight(line.getTransportRight())
+        .offerCategory(line.getOfferCategory())
+        .financing(line.getFinancing())
+        .cablewayInstallationNumber(line.getCablewayInstallationNumber())
+        .cablewayInstallationType(line.getCablewayInstallationType())
+        .cablewayInstallationName(line.getCablewayInstallationName())
+        .comment(line.getComment())
+        .fotComment(line.getFotComment())
+        .referencedLine(toReferencedLine(parent))
+        .validFrom(line.getValidFrom())
+        .validTo(line.getValidTo())
+        .status(line.getStatus())
+        .creationDate(line.getCreationDate())
+        .creator(line.getCreator())
+        .editionDate(line.getEditionDate())
+        .editor(line.getEditor())
+        .etagVersion(line.getVersion())
         .build();
   }
 

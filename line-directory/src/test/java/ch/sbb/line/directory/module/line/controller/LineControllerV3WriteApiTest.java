@@ -1,5 +1,6 @@
 package ch.sbb.line.directory.module.line.controller;
 
+import static ch.sbb.line.directory.module.line.LineVersionV3TestData.updateModelOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -843,27 +844,6 @@ class LineControllerV3WriteApiTest extends BaseControllerApiTest {
         .meansOfTransport(Set.of(LineMeanOfTransport.BUS))
         .validFrom(LocalDate.of(2026, 1, 1))
         .validTo(LocalDate.of(2026, 12, 31));
-  }
-
-  private static UpdateLineVersionModelV3.UpdateLineVersionModelV3Builder<?, ?> updateModelOf(LineVersionV3 version) {
-    return UpdateLineVersionModelV3.builder()
-        .etagVersion(version.getVersion())
-        .description(version.getDescription())
-        .longName(version.getLongName())
-        .number(version.getNumber())
-        .offerCategory(version.getOfferCategory())
-        .shortNumber(version.getShortNumber())
-        .swissLineNumber(version.getSwissLineNumber())
-        .transportRight(version.getTransportRight())
-        .linienId(version.getLinienId())
-        .businessOrganisation(version.getBusinessOrganisation())
-        .meansOfTransport(version.getMeansOfTransport())
-        .financing(version.getFinancing())
-        .cablewayInstallationNumber(version.getCablewayInstallationNumber())
-        .cablewayInstallationType(version.getCablewayInstallationType())
-        .cablewayInstallationName(version.getCablewayInstallationName())
-        .validFrom(version.getValidFrom())
-        .validTo(version.getValidTo());
   }
 
 }

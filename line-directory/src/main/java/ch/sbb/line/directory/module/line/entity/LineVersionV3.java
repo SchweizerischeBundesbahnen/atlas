@@ -9,6 +9,7 @@ import ch.sbb.atlas.api.lidi.enumaration.v3.LineCategory;
 import ch.sbb.atlas.api.model.BusinessOrganisationAssociated;
 import ch.sbb.atlas.model.entity.BaseVersion;
 import ch.sbb.atlas.model.entity.BusinessIdGeneration;
+import ch.sbb.atlas.revoke.Revokable;
 import ch.sbb.atlas.versionable.AtlasVersionable;
 import ch.sbb.atlas.versionable.AtlasVersionableProperty;
 import ch.sbb.atlas.versionable.Versionable;
@@ -48,7 +49,7 @@ import lombok.experimental.SuperBuilder;
 @FieldNameConstants
 @Entity(name = "line_version_v3")
 @AtlasVersionable
-public class LineVersionV3 extends BaseVersion implements BusinessOrganisationAssociated, Versionable {
+public class LineVersionV3 extends BaseVersion implements BusinessOrganisationAssociated, Versionable, Revokable {
 
   private static final String VERSION_SEQ = "line_version_v3_seq";
 

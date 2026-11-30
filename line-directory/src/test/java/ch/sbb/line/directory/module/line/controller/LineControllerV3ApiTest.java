@@ -43,27 +43,15 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
   }
 
   @Test
-  void shouldReturnContainerShapeWithoutAuthentication() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(1)))
-        .andExpect(jsonPath("$.totalCount", is(1)));
-  }
-
-  @Test
   void shouldNotExposeTypeNorReferencedLineWhenReferencedLineSlnidIsNull() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
 
     //when && then
-    mvc.perform(get(VERSIONS_URL))
+    mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.PARENT_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects[0].type").doesNotExist())
-        .andExpect(jsonPath("$.objects[0].referencedLine", is(nullValue())));
+        .andExpect(jsonPath("$[0].type").doesNotExist())
+        .andExpect(jsonPath("$[0].referencedLine", is(nullValue())));
   }
 
   @Test
@@ -85,104 +73,10 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().comment("TU comment").fotComment("BAV comment").build());
 
     //when && then
-    mvc.perform(get(VERSIONS_URL))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects[0].comment", is("TU comment")))
-        .andExpect(jsonPath("$.objects[0].fotComment", is("BAV comment")));
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.PARENT_SLNID))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].comment", is("TU comment")))
         .andExpect(jsonPath("$[0].fotComment", is("BAV comment")));
-  }
-
-  @Test
-  void shouldReturnEmptyContainerWhenTableIsEmpty() throws Exception {
-    mvc.perform(get(VERSIONS_URL))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(0)))
-        .andExpect(jsonPath("$.totalCount", is(0)));
-  }
-
-  @Test
-  void shouldReturnFirstPageOfThreeRows() throws Exception {
-    //given
-    saveThreeLineVersions();
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL + "?page=0&size=2"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(2)))
-        .andExpect(jsonPath("$.totalCount", is(3)));
-  }
-
-  @Test
-  void shouldReturnEmptyObjectsOnOutOfRangePage() throws Exception {
-    //given
-    saveThreeLineVersions();
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL + "?page=5&size=2"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(0)))
-        .andExpect(jsonPath("$.totalCount", is(3)));
-  }
-
-  @Test
-  void shouldFilterBySwissLineNumber() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().swissLineNumber("90.583").build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
-        .slnid("ch:1:slnid:2000001")
-        .swissLineNumber("IC61")
-        .build());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL + "?swissLineNumber=90.583"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.totalCount", is(1)))
-        .andExpect(jsonPath("$.objects[0].swissLineNumber", is("90.583")));
-  }
-
-  @Test
-  void shouldFilterByStatusRestrictions() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().status(Status.VALIDATED).build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder()
-        .slnid("ch:1:slnid:2000001")
-        .status(Status.REVOKED)
-        .build());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL + "?statusRestrictions=VALIDATED"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.totalCount", is(1)))
-        .andExpect(jsonPath("$.objects[0].status", is(Status.VALIDATED.name())));
-  }
-
-  @Test
-  void shouldFilterByTypeRestrictions() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.referencingLine());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL + "?typeRestrictions=REFERENCING_LINE"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.totalCount", is(1)))
-        .andExpect(jsonPath("$.objects[0].referencedLine.lineSlnid", is(LineVersionV3TestData.PARENT_SLNID)));
-  }
-
-  @Test
-  void shouldRejectUnknownEnumRequestParam() throws Exception {
-    mvc.perform(get(VERSIONS_URL + "?statusRestrictions=NOT_AN_ENUM"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.status", is(HttpStatus.BAD_REQUEST.value())));
-  }
-
-  @Test
-  void shouldRejectMalformedDateRequestParam() throws Exception {
-    mvc.perform(get(VERSIONS_URL + "?validOn=31-12-2026"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.status", is(HttpStatus.BAD_REQUEST.value())));
   }
 
   @Test
@@ -257,10 +151,10 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
 
     //when && then
-    mvc.perform(get(VERSIONS_URL))
+    mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.PARENT_SLNID))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects[0].lineVersionWorkflows").doesNotExist())
-        .andExpect(jsonPath("$.objects[0].shortNumber", is("583")));
+        .andExpect(jsonPath("$[0].lineVersionWorkflows").doesNotExist())
+        .andExpect(jsonPath("$[0].shortNumber", is("583")));
   }
 
   @Test
@@ -309,18 +203,6 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
 
   @Test
   @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
-  void shouldGetLineVersionsAsUnauthorized() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(1)));
-  }
-
-  @Test
-  @WithMockJwtAuthentication(role = MockRole.UNAUTHORIZED)
   void shouldGetLineVersionsBySlnidAsUnauthorized() throws Exception {
     //given
     lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
@@ -329,24 +211,6 @@ class LineControllerV3ApiTest extends BaseControllerApiTest {
     mvc.perform(get(VERSIONS_URL + "/" + LineVersionV3TestData.PARENT_SLNID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$", hasSize(1)));
-  }
-
-  @Test
-  @WithMockJwtAuthentication(role = MockRole.STANDARD)
-  void shouldGetLineVersionsAsStandardUser() throws Exception {
-    //given
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.line());
-
-    //when && then
-    mvc.perform(get(VERSIONS_URL))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.objects", hasSize(1)));
-  }
-
-  private void saveThreeLineVersions() {
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().slnid("ch:1:slnid:3000001").build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().slnid("ch:1:slnid:3000002").build());
-    lineVersionV3Repository.saveAndFlush(LineVersionV3TestData.lineBuilder().slnid("ch:1:slnid:3000003").build());
   }
 
 }

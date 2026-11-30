@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 class LineApiV3Test {
@@ -100,14 +99,17 @@ class LineApiV3Test {
   @Test
   void shouldAllowUnauthorizedClientsWithoutLimitationsOnReadEndpoints() throws Exception {
     // Given
-    Method paged = LineApiV3.class.getMethod("getLineVersions", Pageable.class, LineVersionV3RequestParams.class);
     Method bySlnid = LineApiV3.class.getMethod("getLineVersionsV3", String.class);
 
     // When / Then
-    assertThat(paged.getAnnotation(UnauthorizedAllowed.class).limitations()).isEqualTo(FurtherLimitations.NONE);
     assertThat(bySlnid.getAnnotation(UnauthorizedAllowed.class).limitations()).isEqualTo(FurtherLimitations.NONE);
-    assertThat(paged.getAnnotation(AuthorizedOnly.class)).isNull();
     assertThat(bySlnid.getAnnotation(AuthorizedOnly.class)).isNull();
+  }
+
+  @Test
+  void shouldNotExposePagedLineVersionsInPublicApi() {
+    // The paged overview lives in LineApiInternalV3
+    assertThat(Arrays.stream(LineApiV3.class.getDeclaredMethods()).map(Method::getName)).doesNotContain("getLineVersions");
   }
 
   @Test
