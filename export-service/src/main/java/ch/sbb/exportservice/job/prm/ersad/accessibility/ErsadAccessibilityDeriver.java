@@ -11,4 +11,7 @@ public interface ErsadAccessibilityDeriver {
 
   NetexTriState derive(StopPointVersion stopPoint, List<PlatformVersion> platforms,
       List<RelationVersion> relations, LocalDate date);
+
+  NetexTriState derivePlatform(StopPointVersion stopPoint, String platformSloid, List<PlatformVersion> platformVersions,
+      List<RelationVersion> relations, LocalDate date);
 }

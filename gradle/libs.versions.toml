@@ -38,6 +38,7 @@ mockito-inline = { group = "org.mockito", name = "mockito-inline", version = "5.
 tika-core = { group = "org.apache.tika", name = "tika-core", version = "4.2.0" }
 greenmail-junit5 = { group = "com.icegreen", name = "greenmail-junit5", version = "2.1.15" }
 s3mock-testcontainers = { group = "com.adobe.testing", name = "s3mock-testcontainers", version = "5.2.3" }
+netex2-java-model = { group = "org.entur", name = "netex2-java-model", version = "3.0.0" }
 microsoft-graph = { group = "com.microsoft.graph", name = "microsoft-graph", version = "6.72.0" }
 azure-identity = { group = "com.azure", name = "azure-identity", version = "1.19.0" }
 

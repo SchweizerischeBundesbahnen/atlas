@@ -75,6 +75,21 @@ public final class NetexConstants {
   public static final String COMMENT = "Comment";
   public static final String WHEELCHAIR_ACCESS = "WheelchairAccess";
   public static final String LEVEL_ACCESS_INTO_VEHICLE = "LevelAccessIntoVehicle";
+  public static final String VISUAL_SIGNS_AVAILABLE = "VisualSignsAvailable";
+  public static final String FACILITIES = "facilities";
+  public static final String SITE_FACILITY_SET = "SiteFacilitySet";
+  public static final String ACCESSIBILITY_INFO_FACILITY_LIST = "AccessibilityInfoFacilityList";
+  public static final String MOBILITY_FACILITY_LIST = "MobilityFacilityList";
+  public static final String TICKETING_FACILITY_LIST = "TicketingFacilityList";
+  public static final String PARKING_FACILITY_LIST = "ParkingFacilityList";
+  public static final String TICKET_COUNTER = "TicketCounter";
+  public static final String LOW_COUNTER_ACCESS = "LowCounterAccess";
+  public static final String TACTILE_INTERFACE_AVAILABLE = "TactileInterfaceAvailable";
+  public static final String ASSISTANCE_BOOKING_SERVICE = "AssistanceBookingService";
+  public static final String WHEELCHAIR_BOOKING_REQUIRED = "WheelchairBookingRequired";
+  public static final String VEHICLE_MODE = "VehicleMode";
+  public static final String DROPPED_KERB_OUTSIDE = "DroppedKerbOutside";
+  public static final String DROP_OFF_POINT_CLOSE = "DropOffPointClose";
 
   // XML attribute names
   public static final String ATTR_ID = "id";
@@ -87,10 +102,23 @@ public final class NetexConstants {
   public static final String FALSE = "false";
   public static final String PARTIAL = "partial";
   public static final String UNKNOWN = "unknown";
-  public static final String NONE = "none";
+  public static final String AVAILABLE = "available";
   public static final String AVAILABLE_AT_CERTAIN_TIMES = "availableAtCertainTimes";
   public static final String AVAILABLE_IF_BOOKED = "availableIfBooked";
   public static final String BOARDING_ASSISTANCE = "boardingAssistance";
+  public static final String PERSONAL_ASSISTANCE = "personalAssistance";
+  public static final String WHEELCHAIR_ASSISTANCE = "wheelchairAssistance";
+  public static final String VISUAL_DISPLAYS = "visualDisplays";
+  public static final String AUDIO_INFORMATION = "audioInformation";
+  /** NeTEx v2.0 XSD spelling; the Swiss profile text says {@code suitableForWheelchair}. */
+  public static final String SUITABLE_FOR_WHEELCHAIRS = "suitableForWheelchairs";
+  public static final String STEP_FREE_ACCESS_FACILITY = "stepFreeAccess";
+  public static final String TACTILE_PLATFORM_EDGES = "tactilePlatformEdges";
+  public static final String TOILET = "toilet";
+  public static final String WHEELCHAIR_ACCESS_TOILET = "wheelchairAccessToilet";
+  public static final String TICKET_MACHINES_FACILITY = "ticketMachines";
+  public static final String TICKET_OFFICE_FACILITY = "ticketOffice";
+  public static final String CAR_PARK = "carPark";
   public static final String RAIL_STATION = "railStation";
   public static final String DIDOK = "didok";
   public static final String PARKING_USER_TYPE_REGISTERED_DISABLED = "registeredDisabled";
@@ -131,6 +159,8 @@ public final class NetexConstants {
   public static final String ID_SUFFIX_ASSISTANCE = ":assistance";
   public static final String ID_SUFFIX_TICKETING = ":ticketing";
   public static final String ID_SUFFIX_ACCESS = ":access";
+  public static final String ID_SUFFIX_FACILITIES = ":facilities";
+  public static final String ID_SUFFIX_ASSISTANCE_BOOKING = ":assistancebooking";
   public static final String ID_SUFFIX_PARKING_AREA = ":parkingArea";
   public static final String ID_SUFFIX_PARKING_PROPERTIES = ":parkingProperties";
   public static final String ID_SUFFIX_PATH_LINK = ":pathLink:";

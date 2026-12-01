@@ -39,9 +39,9 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
   static Stream<Arguments> stateMapping() {
     return Stream.of(
         Arguments.of(WheelchairAccessibilityState.AUTONOMY, NetexTriState.TRUE),
-        Arguments.of(WheelchairAccessibilityState.RAMP_USE, NetexTriState.PARTIAL),
-        Arguments.of(WheelchairAccessibilityState.PRE_REGISTRATION, NetexTriState.PARTIAL),
-        Arguments.of(WheelchairAccessibilityState.SHUTTLE, NetexTriState.PARTIAL),
+        Arguments.of(WheelchairAccessibilityState.RAMP_USE, NetexTriState.TRUE),
+        Arguments.of(WheelchairAccessibilityState.PRE_REGISTRATION, NetexTriState.TRUE),
+        Arguments.of(WheelchairAccessibilityState.SHUTTLE, NetexTriState.FALSE),
         Arguments.of(WheelchairAccessibilityState.NO_ACCESS, NetexTriState.FALSE),
         Arguments.of(WheelchairAccessibilityState.NO_INFO, NetexTriState.UNKNOWN));
   }
@@ -82,7 +82,7 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
   }
 
   @Test
-  void shouldReturnPartialWhenOnePlatformNeedsRamp() {
+  void shouldReturnTrueWhenOnePlatformNeedsRamp() {
     // Given
     List<PlatformVersion> platforms = List.of(autonomyPlatform(PLATFORM_1_SLOID).build(),
         autonomyPlatform(PLATFORM_2_SLOID)
@@ -93,7 +93,7 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
         EXPORT_DATE);
 
     // Then
-    assertThat(result).isEqualTo(NetexTriState.PARTIAL);
+    assertThat(result).isEqualTo(NetexTriState.TRUE);
   }
 
   @Test
@@ -112,7 +112,7 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
   }
 
   @Test
-  void shouldReturnPartialWhenAnyPlatformHasShuttleEvenIfOtherHasNoAccess() {
+  void shouldReturnFalseWhenAnyPlatformHasShuttleEvenIfOtherHasNoAccess() {
     // Given
     List<PlatformVersion> platforms = List.of(
         autonomyPlatform(PLATFORM_1_SLOID).levelAccessWheelchair(LevelAccessWheelchairAttributeType.NO).build(),
@@ -123,7 +123,7 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
         EXPORT_DATE);
 
     // Then
-    assertThat(result).isEqualTo(NetexTriState.PARTIAL);
+    assertThat(result).isEqualTo(NetexTriState.FALSE);
   }
 
   @Test
@@ -189,6 +189,70 @@ class WheelchairBasedErsadAccessibilityDeriverTest {
 
     // Then
     assertThat(wheelchairExportState).isEqualTo(WheelchairAccessibilityState.RAMP_USE);
+    assertThat(result).isEqualTo(WheelchairBasedErsadAccessibilityDeriver.toNetex(wheelchairExportState));
+  }
+
+  @Test
+  void shouldDerivePlatformTrueWhenRampUse() {
+    // Given
+    List<PlatformVersion> platforms = List.of(autonomyPlatform(PLATFORM_1_SLOID)
+        .levelAccessWheelchair(LevelAccessWheelchairAttributeType.YES_WITH_STAFF_ASSISTANCE).build());
+
+    // When
+    NetexTriState result = deriver.derivePlatform(trainStopPoint().build(), PLATFORM_1_SLOID, platforms,
+        stepFreeRelationsFor(platforms), EXPORT_DATE);
+
+    // Then
+    assertThat(result).isEqualTo(NetexTriState.TRUE);
+  }
+
+  @Test
+  void shouldDerivePlatformFalseWhenShuttle() {
+    // Given
+    List<PlatformVersion> platforms = List.of(autonomyPlatform(PLATFORM_1_SLOID)
+        .shuttle(BooleanOptionalAttributeType.YES).build());
+
+    // When
+    NetexTriState result = deriver.derivePlatform(trainStopPoint().build(), PLATFORM_1_SLOID, platforms,
+        stepFreeRelationsFor(platforms), EXPORT_DATE);
+
+    // Then
+    assertThat(result).isEqualTo(NetexTriState.FALSE);
+  }
+
+  @Test
+  void shouldDerivePlatformOnlyFromRelationsToThatPlatform() {
+    // Given
+    List<PlatformVersion> platform1 = List.of(autonomyPlatform(PLATFORM_1_SLOID).build());
+    List<PlatformVersion> platform2 = List.of(autonomyPlatform(PLATFORM_2_SLOID).build());
+
+    // When
+    NetexTriState withOwnRelation = deriver.derivePlatform(trainStopPoint().build(), PLATFORM_1_SLOID, platform1,
+        stepFreeRelationsFor(platform1), EXPORT_DATE);
+    NetexTriState withOtherRelation = deriver.derivePlatform(trainStopPoint().build(), PLATFORM_1_SLOID, platform1,
+        stepFreeRelationsFor(platform2), EXPORT_DATE);
+
+    // Then
+    assertThat(withOwnRelation).isEqualTo(NetexTriState.TRUE);
+    assertThat(withOtherRelation).isNotEqualTo(NetexTriState.TRUE);
+  }
+
+  @Test
+  void shouldDerivePlatformLikeWheelchairExport() {
+    // Given
+    StopPointVersion stopPoint = trainStopPoint().build();
+    List<PlatformVersion> platforms = List.of(autonomyPlatform(PLATFORM_1_SLOID)
+        .levelAccessWheelchair(LevelAccessWheelchairAttributeType.NO).build());
+    List<RelationVersion> relations = stepFreeRelationsFor(platforms);
+    WheelchairAccessibilityState wheelchairExportState = WheelchairAccessibility.calculatePlatform(
+            AccessibilityRequestFactory.forPlatform(List.of(stopPoint), PLATFORM_1_SLOID, platforms, relations),
+            new AccessibilityFilter(EXPORT_DATE, 1))
+        .getAccessibilityInfos().getFirst().getAccessibilityState();
+
+    // When
+    NetexTriState result = deriver.derivePlatform(stopPoint, PLATFORM_1_SLOID, platforms, relations, EXPORT_DATE);
+
+    // Then
     assertThat(result).isEqualTo(WheelchairBasedErsadAccessibilityDeriver.toNetex(wheelchairExportState));
   }
 

@@ -66,7 +66,8 @@ tavannes-8500100.xml:
 - Removed `TicketingService` (openingHours is free text, not structured DayType/Timeband).
 - Removed `NumberOfMachines` (ATLAS only has a boolean).
 - Removed `entrances`/`StopPlaceEntrance` (reference points are not in the ERSAD model; they only
-  appear as `SitePathLink` `PlaceRef`s).
+  appear as `SitePathLink` `PlaceRef`s). *Superseded by the UC09 revision (C10): every reference
+  point is a `StopPlaceEntrance` again.*
 - `ParkingArea` id is `<parkingSloid>:parkingArea` (`ch:1:sloid:100:parking:1:parkingArea`),
   i.e. §0.2 suffix on the entity's own sloid; the station-level id would collide for several parkings.
 
@@ -80,7 +81,9 @@ XSD order); all `TicketingEquipment` before all `SanitaryEquipment` in `placeEqu
 ## Handoff plan §8 business decisions (this revision)
 
 - **§8.4** Quay `AccessVehicleEquipment` id suffix renamed `:boarding` → `:access` everywhere.
-- **§8.3 (known limitation, no longer exported)** Removed Quay `TactileGuidingStrips` (was sourced
+- **§8.3 (known limitation, no longer exported; partly superseded by the UC09 revision:**
+  `contrastingAreas` → Quay `MobilityFacilityList` `tactilePlatformEdges`, `dynamicOpticSystem` →
+  StopPlace `VisualSignsAvailable`**)** Removed Quay `TactileGuidingStrips` (was sourced
   from platform `contrastingAreas`), PathLink `VisualSignsAvailable` (was sourced from
   `contrastingAreas`), and StopPlace `VisualSignsAvailable` (was sourced from `visualInfo`).
   PathLink `tactileVisualMarks` → `TactileGuidanceAvailable` is kept (see XSD renames below).
@@ -91,13 +94,16 @@ XSD order); all `TicketingEquipment` before all `SanitaryEquipment` in `placeEqu
   (`TicketingEquipment` in `placeEquipments`). `LocalService` has no `AccessibilityAssessment` or
   `InductionLoops`, so the information desk's accessibility/induction-loop data (if any) cannot be
   represented and is dropped — flagged as a data-loss limitation.
-- **§8.1** Platform `boardingDevice` now maps to real `AccessVehicleEquipmentBoardingGroup`
+- **§8.1** *(Placement superseded by the UC09 revision, C7: `AccessVehicleEquipment` is on the
+  StopPlace.)* Platform `boardingDevice` now maps to real `AccessVehicleEquipmentBoardingGroup`
   elements (`netex_framework/netex_reusableComponents/netex_equipmentVehiclePassenger_version.xsd`):
   `Hoist` (`LIFTS`→true, `NO`→false, else omitted) then `Ramp` (`RAMPS`→true, `NO`→false, else
   omitted), written only if `Hoist` or `Ramp` is present. The non-existent `RampAvailable` and
   `BoardingHeightAdjustment` elements were removed. Platform `levelAccessWheelchair` now maps to
   the Quay `AccessibilityAssessment` limitation `LevelAccessIntoVehicle` instead (same
   true/false/omit mapping as the removed `RampAvailable`/`BoardingHeightAdjustment` booleans).
+  UC09: `Hoist`/`Ramp` `true` is dropped when any quay of the station has `WheelchairAccess`
+  `false`; that is why Tavannes (shuttle quay `:0:2`) has no `:0:3:access` element.
 
 ## xmllint schema-validity fixes (`NeTEx_publication.xsd`, v2.0)
 
@@ -134,6 +140,30 @@ report `validates`. Fixes applied to the writers and golden files:
   triggered the NeTEx keyref check against places not present in this delivery (the toilet/ref
   point placeholders), which then failed; omitting `version` on these refs satisfies NeTEx keyref
   semantics for external references.
+
+## UC09 revision (Swiss NeTEx profile, use case 09 "Accessibility")
+
+Both files were regenerated from the writer after implementing
+`documentation/stories/ersad-uc09-accessibility-xml-changes.md` (DR-1…DR-8, changes C1…C10); every
+change is listed in the header comment of `tavannes-8500100.xml`. Summary:
+
+- Every Quay has an `AccessibilityAssessment` (C2); the StopPlace one aggregates quays and relations
+  per DR-2 (all equal → that value, otherwise `partial`) and gains `StepFreeAccess`,
+  `LevelAccessIntoVehicle`, `VisualSignsAvailable`, `TactileGuidanceAvailable` (C1).
+  `MobilityImpairedAccess` = DR-2 over Wheelchair/StepFree/Tactile/Visual (supersedes the
+  "copy of `WheelchairAccess`" rule above for StopPlace, Quay and StopPlaceEntrance; SanitaryEquipment
+  and SitePathLink keep it).
+- `facilities/SiteFacilitySet` on StopPlace (C3) and Quay (C4), written only when non-empty.
+- Station `TicketingEquipment` `:ticketing` and counter `TicketingEquipment` accessibility (C5/C6).
+- `AccessVehicleEquipment` `<quay>:access` moved to StopPlace `placeEquipments`, before
+  `SanitaryEquipment` (C7).
+- `AssistanceService` facility list/availability (C8) and new `AssistanceBookingService`
+  `:assistancebooking` (C9).
+- Every reference point is a `StopPlaceEntrance` with an `AccessibilityAssessment` from its relations
+  (C10).
+
+DR-4: `ErsadNetexFileWriterTest.shouldBeValidAgainstNetexXsd` validates both fixtures against the
+NeTEx v2.0 XSD (`org.entur:netex2-java-model`, test scope), replacing the manual `xmllint` check.
 
 ## WP7 adaptation: `Longitude`/`Latitude` corrected to real `CoordinateTransformer` output
 

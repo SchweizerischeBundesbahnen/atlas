@@ -15,18 +15,18 @@ class ErsadModelTest {
   void shouldExposeImmutableQuayList() {
     // Given
     List<ErsadQuay> mutableQuays = new ArrayList<>();
-    mutableQuays.add(new ErsadQuay("ch:1:sloid:100:0:3", "3", null, null, null, null, null, null, "1"));
+    mutableQuays.add(new ErsadQuay("ch:1:sloid:100:0:3", "3", null, null, null, null, null, null, null, null, null, "1"));
     ErsadStation station = new ErsadStation(
         "ch:1:sloid:100", 8500100, "Tavannes", 7.20164538962, 47.21984466031,
         null, null, null, null, null, null,
         mutableQuays, null, null, null, null, "1");
 
     // When
-    mutableQuays.add(new ErsadQuay("ch:1:sloid:100:0:4", "4", null, null, null, null, null, null, "1"));
+    mutableQuays.add(new ErsadQuay("ch:1:sloid:100:0:4", "4", null, null, null, null, null, null, null, null, null, "1"));
 
     // Then
     assertThat(station.quays()).hasSize(1);
-    ErsadQuay ersadQuay = new ErsadQuay("x", "x", null, null, null, null, null, null, "1");
+    ErsadQuay ersadQuay = new ErsadQuay("x", "x", null, null, null, null, null, null, null, null, null, "1");
     assertThatThrownBy(() -> station.quays().add(ersadQuay))
         .isInstanceOf(UnsupportedOperationException.class);
   }

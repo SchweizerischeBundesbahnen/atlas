@@ -1,10 +1,10 @@
 package ch.sbb.exportservice.job.prm.ersad.netex;
 
+import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.AVAILABLE;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.AVAILABLE_AT_CERTAIN_TIMES;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.AVAILABLE_IF_BOOKED;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.COORDINATE_SCALE;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.FALSE;
-import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.NONE;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.PARTIAL;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.SANITARY_FACILITY_TOILET;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.SANITARY_FACILITY_TOILET_WHEELCHAIR_ACCESSIBLE;
@@ -17,7 +17,9 @@ import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.TRANSPORT_
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.TRANSPORT_MODE_TRAM;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.TRANSPORT_MODE_WATER;
 import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.TRUE;
+import static ch.sbb.exportservice.job.prm.ersad.model.NetexConstants.UNKNOWN;
 
+import ch.sbb.atlas.api.prm.enumeration.BasicAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BoardingDeviceAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.ContactPointType;
@@ -25,18 +27,31 @@ import ch.sbb.atlas.api.prm.enumeration.LevelAccessWheelchairAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.StandardAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.StepFreeAccessAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.TactileVisualAttributeType;
-import ch.sbb.atlas.api.prm.enumeration.VehicleAccessAttributeType;
 import ch.sbb.atlas.servicepoint.enumeration.MeanOfTransport;
 import ch.sbb.exportservice.job.prm.ersad.model.NetexTriState;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class NetexValueMapper {
+
+  public static Optional<String> limitation(BasicAttributeType value) {
+    if (value == null) {
+      return Optional.empty();
+    }
+    return switch (value) {
+      case YES -> Optional.of(TRUE);
+      case NO -> Optional.of(FALSE);
+      case TO_BE_COMPLETED, NOT_APPLICABLE -> Optional.empty();
+    };
+  }
 
   public static Optional<String> limitation(StandardAttributeType value) {
     if (value == null) {
@@ -67,8 +82,7 @@ public class NetexValueMapper {
     }
     return switch (value) {
       case YES -> Optional.of(TRUE);
-      case YES_WITH_STAFF_ASSISTANCE -> Optional.of(PARTIAL);
-      case NO -> Optional.of(FALSE);
+      case YES_WITH_STAFF_ASSISTANCE, NO -> Optional.of(FALSE);
       case TO_BE_COMPLETED, NOT_APPLICABLE -> Optional.empty();
     };
   }
@@ -93,18 +107,6 @@ public class NetexValueMapper {
       case PARTIALLY -> Optional.of(PARTIAL);
       case NO -> Optional.of(FALSE);
       case TO_BE_COMPLETED, NOT_APPLICABLE -> Optional.empty();
-    };
-  }
-
-  public static Optional<String> limitation(VehicleAccessAttributeType value) {
-    if (value == null) {
-      return Optional.empty();
-    }
-    return switch (value) {
-      case PLATFORM_ACCESS_WITHOUT_ASSISTANCE -> Optional.of(TRUE);
-      case PLATFORM_ACCESS_WITH_ASSISTANCE, PLATFORM_ACCESS_WITH_ASSISTANCE_WHEN_NOTIFIED -> Optional.of(PARTIAL);
-      case PLATFORM_NOT_WHEELCHAIR_ACCESSIBLE -> Optional.of(FALSE);
-      case TO_BE_COMPLETED -> Optional.empty();
     };
   }
 
@@ -139,16 +141,38 @@ public class NetexValueMapper {
     };
   }
 
-  public static Optional<String> assistanceAvailability(StandardAttributeType value) {
-    if (value == null) {
+  /** The Swiss profile does not allow {@code none}, so assistance without any offer is omitted. */
+  public static Optional<String> assistanceAvailability(StandardAttributeType availability,
+      StandardAttributeType service) {
+    if (isYesOrPartially(availability)) {
+      return Optional.of(AVAILABLE_IF_BOOKED);
+    }
+    if (service == StandardAttributeType.YES) {
+      return Optional.of(AVAILABLE);
+    }
+    if (service == StandardAttributeType.PARTIALLY) {
+      return Optional.of(AVAILABLE_AT_CERTAIN_TIMES);
+    }
+    return Optional.empty();
+  }
+
+  public static Optional<String> wheelchairBookingRequired(StandardAttributeType availability) {
+    if (isYesOrPartially(availability)) {
+      return Optional.of(TRUE);
+    }
+    return availability == StandardAttributeType.NO ? Optional.of(FALSE) : Optional.empty();
+  }
+
+  public static boolean isYesOrPartially(StandardAttributeType value) {
+    return value == StandardAttributeType.YES || value == StandardAttributeType.PARTIALLY;
+  }
+
+  public static Optional<String> aggregate(List<Optional<String>> values) {
+    if (values.isEmpty()) {
       return Optional.empty();
     }
-    return switch (value) {
-      case YES -> Optional.of(AVAILABLE_IF_BOOKED);
-      case PARTIALLY -> Optional.of(AVAILABLE_AT_CERTAIN_TIMES);
-      case NO -> Optional.of(NONE);
-      case TO_BE_COMPLETED, NOT_APPLICABLE -> Optional.empty();
-    };
+    Set<String> distinct = values.stream().map(value -> value.orElse(UNKNOWN)).collect(Collectors.toSet());
+    return Optional.of(distinct.size() == 1 ? distinct.iterator().next() : PARTIAL);
   }
 
   public static Optional<String> sanitaryFacilityList(StandardAttributeType wheelchairToilet) {

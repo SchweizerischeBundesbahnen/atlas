@@ -16,6 +16,7 @@ import ch.sbb.exportservice.job.prm.ersad.model.ErsadReferencePoint;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadStation;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadStationEquipment;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadToilet;
+import ch.sbb.exportservice.job.prm.ersad.model.NetexTriState;
 import ch.sbb.exportservice.job.prm.parkinglot.entity.ParkingLotVersion;
 import ch.sbb.exportservice.job.prm.platform.entity.PlatformVersion;
 import ch.sbb.exportservice.job.prm.referencepoint.entity.ReferencePointVersion;
@@ -125,7 +126,9 @@ public class ErsadStationAssembler {
         toAssistance(stopPoint),
         toEquipment(stopPoint),
         mapSorted(platforms, PlatformVersion::getSloid,
-            platform -> toQuay(platform, trafficPointDesignations.get(platform.getSloid()))),
+            platform -> toQuay(platform, trafficPointDesignations.get(platform.getSloid()),
+                accessibilityDeriver.derivePlatform(stopPoint, platform.getSloid(), List.of(platform), relations,
+                    exportDate))),
         contactPoints,
         mapSorted(toiletsByParentSloid.getOrDefault(sloid, List.of()), ToiletVersion::getSloid,
             ErsadStationAssembler::toToilet),
@@ -153,7 +156,7 @@ public class ErsadStationAssembler {
     return new ErsadAssistance(
         stopPoint.getAssistanceAvailability(),
         stopPoint.getAssistanceCondition(),
-        stopPoint.getAssistanceService() == null ? null : stopPoint.getAssistanceService().name(),
+        stopPoint.getAssistanceService(),
         stopPoint.getAssistanceRequestFulfilled(),
         stopPoint.getAlternativeTransport(),
         stopPoint.getAlternativeTransportCondition());
@@ -169,7 +172,7 @@ public class ErsadStationAssembler {
         stopPoint.getAudioTicketMachine());
   }
 
-  private static ErsadQuay toQuay(PlatformVersion platform, String designation) {
+  private static ErsadQuay toQuay(PlatformVersion platform, String designation, NetexTriState wheelchairAccess) {
     return new ErsadQuay(
         platform.getSloid(),
         designation,
@@ -179,6 +182,9 @@ public class ErsadStationAssembler {
         platform.getLevelAccessWheelchair(),
         platform.getSuperelevation(),
         platform.getShuttle(),
+        wheelchairAccess,
+        platform.getDynamicAudio(),
+        platform.getDynamicVisual(),
         netexVersion(platform));
   }
 
