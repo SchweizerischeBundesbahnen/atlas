@@ -2,6 +2,7 @@ package ch.sbb.exportservice.job.prm.ersad.netex;
 
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadPathLink;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 
@@ -21,10 +22,10 @@ class PathLinkAggregates {
   }
 
   static List<ErsadPathLink> to(List<ErsadPathLink> pathLinks, String targetSloid) {
-    return pathLinks.stream().filter(pathLink -> targetSloid.equals(pathLink.targetSloid())).toList();
+    return pathLinks.stream().filter(pathLink -> Objects.equals(targetSloid, pathLink.targetSloid())).toList();
   }
 
   static List<ErsadPathLink> from(List<ErsadPathLink> pathLinks, String referencePointSloid) {
-    return pathLinks.stream().filter(pathLink -> referencePointSloid.equals(pathLink.referencePointSloid())).toList();
+    return pathLinks.stream().filter(pathLink -> Objects.equals(referencePointSloid, pathLink.referencePointSloid())).toList();
   }
 }
