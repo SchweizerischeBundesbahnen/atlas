@@ -94,6 +94,7 @@ import ch.sbb.exportservice.job.prm.ersad.model.ErsadReferencePoint;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadStation;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadStationEquipment;
 import ch.sbb.exportservice.job.prm.ersad.model.ErsadToilet;
+import ch.sbb.exportservice.job.prm.ersad.model.NetexTriState;
 import ch.sbb.exportservice.job.prm.ersad.netex.XmlWriterSupport.FacilityList;
 import ch.sbb.exportservice.job.prm.ersad.netex.XmlWriterSupport.Limitation;
 import java.util.ArrayList;
@@ -364,8 +365,10 @@ public class StopPlaceXmlWriter {
     ErsadStationEquipment equipment = station.equipment();
     Optional<String> ticketMachines = equipment == null
         ? Optional.empty() : NetexValueMapper.limitation(equipment.ticketMachine());
+    boolean allowBoardingAidTrue = station.quays().stream()
+        .noneMatch(quay -> quay.wheelchairAccess() == NetexTriState.FALSE);
     List<ErsadQuay> quaysWithAccessVehicleEquipment = station.quays().stream()
-        .filter(StopPlaceXmlWriter::hasAccessVehicleEquipment)
+        .filter(quay -> hasAccessVehicleEquipment(quay, allowBoardingAidTrue))
         .toList();
     if (ticketMachines.isEmpty() && ticketCounters.isEmpty() && quaysWithAccessVehicleEquipment.isEmpty()
         && station.toilets().isEmpty()) {
@@ -382,7 +385,7 @@ public class StopPlaceXmlWriter {
       xml.endElement();
     }
     ticketCounters.forEach(this::writeTicketingEquipment);
-    quaysWithAccessVehicleEquipment.forEach(this::writeAccessVehicleEquipment);
+    quaysWithAccessVehicleEquipment.forEach(quay -> writeAccessVehicleEquipment(quay, allowBoardingAidTrue));
     station.toilets().forEach(this::writeSanitaryEquipment);
     xml.endElement();
   }
@@ -398,17 +401,25 @@ public class StopPlaceXmlWriter {
     xml.endElement();
   }
 
-  private static boolean hasAccessVehicleEquipment(ErsadQuay quay) {
-    return XmlWriterSupport.anyPresent(List.of(NetexValueMapper.hoist(quay.boardingDevice()),
-        NetexValueMapper.ramp(quay.boardingDevice())));
+  private static boolean hasAccessVehicleEquipment(ErsadQuay quay, boolean allowTrue) {
+    return XmlWriterSupport.anyPresent(List.of(hoist(quay, allowTrue), ramp(quay, allowTrue)));
   }
 
   /** Written on the StopPlace (C7); the id {@code <quaySloid>:access} keeps the link to the quay. */
-  private void writeAccessVehicleEquipment(ErsadQuay quay) {
+  private void writeAccessVehicleEquipment(ErsadQuay quay, boolean allowTrue) {
     xml.startElement(ACCESS_VEHICLE_EQUIPMENT, quay.sloid() + ID_SUFFIX_ACCESS, quay.version());
-    xml.optionalElement(HOIST, NetexValueMapper.hoist(quay.boardingDevice()));
-    xml.optionalElement(RAMP, NetexValueMapper.ramp(quay.boardingDevice()));
+    xml.optionalElement(HOIST, hoist(quay, allowTrue));
+    xml.optionalElement(RAMP, ramp(quay, allowTrue));
     xml.endElement();
+  }
+
+  /** UC09: Hoist/Ramp may not be {@code true} on the StopPlace if a quay is not wheelchair accessible. */
+  private static Optional<String> hoist(ErsadQuay quay, boolean allowTrue) {
+    return NetexValueMapper.hoist(quay.boardingDevice()).filter(value -> allowTrue || !TRUE.equals(value));
+  }
+
+  private static Optional<String> ramp(ErsadQuay quay, boolean allowTrue) {
+    return NetexValueMapper.ramp(quay.boardingDevice()).filter(value -> allowTrue || !TRUE.equals(value));
   }
 
   private void writeSanitaryEquipment(ErsadToilet toilet) {

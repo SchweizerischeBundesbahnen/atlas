@@ -223,9 +223,6 @@
                   <InductionLoops>true</InductionLoops>
                   <WheelchairSuitable>true</WheelchairSuitable>
                 </TicketingEquipment>
-                <AccessVehicleEquipment id="ch:1:sloid:100:0:3:access" version="1">
-                  <Ramp>true</Ramp>
-                </AccessVehicleEquipment>
                 <AccessVehicleEquipment id="ch:1:sloid:100:0:782050:access" version="1">
                   <Hoist>false</Hoist>
                   <Ramp>false</Ramp>

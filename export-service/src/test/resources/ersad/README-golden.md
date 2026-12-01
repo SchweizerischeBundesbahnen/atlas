@@ -102,6 +102,8 @@ XSD order); all `TicketingEquipment` before all `SanitaryEquipment` in `placeEqu
   `BoardingHeightAdjustment` elements were removed. Platform `levelAccessWheelchair` now maps to
   the Quay `AccessibilityAssessment` limitation `LevelAccessIntoVehicle` instead (same
   true/false/omit mapping as the removed `RampAvailable`/`BoardingHeightAdjustment` booleans).
+  UC09: `Hoist`/`Ramp` `true` is dropped when any quay of the station has `WheelchairAccess`
+  `false`; that is why Tavannes (shuttle quay `:0:2`) has no `:0:3:access` element.
 
 ## xmllint schema-validity fixes (`NeTEx_publication.xsd`, v2.0)
 

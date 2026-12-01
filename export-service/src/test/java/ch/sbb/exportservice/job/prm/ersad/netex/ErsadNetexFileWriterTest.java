@@ -3,6 +3,7 @@ package ch.sbb.exportservice.job.prm.ersad.netex;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import ch.sbb.atlas.api.prm.enumeration.BoardingDeviceAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.BooleanOptionalAttributeType;
 import ch.sbb.atlas.api.prm.enumeration.ReferencePointElementType;
 import ch.sbb.atlas.api.prm.enumeration.StandardAttributeType;
@@ -318,7 +319,10 @@ class ErsadNetexFileWriterTest {
   @Test
   void shouldWriteAccessVehicleEquipmentOnStopPlaceBeforeSanitaryEquipment() throws Exception {
     // Given
-    ErsadStation station = ErsadGoldenFixtures.tavannes();
+    ErsadStation tavannes = ErsadGoldenFixtures.tavannes();
+    ErsadStation station = withQuays(tavannes, tavannes.quays().stream()
+        .map(quay -> withWheelchairAccess(quay, NetexTriState.TRUE))
+        .toList());
 
     // When
     String xml = flat(Files.readString(write(List.of(station)), StandardCharsets.UTF_8));
@@ -331,6 +335,29 @@ class ErsadNetexFileWriterTest {
             + "<AccessVehicleEquipment id=\"ch:1:sloid:100:0:782050:access\" version=\"1\"><Hoist>false</Hoist>"
             + "<Ramp>false</Ramp></AccessVehicleEquipment><SanitaryEquipment ")
         .doesNotContainPattern("<Quay [^>]*>(?:(?!</Quay>).)*<placeEquipments>");
+  }
+
+  @Test
+  void shouldNotWriteRampOrHoistTrueWhenAQuayIsNotWheelchairAccessible() throws Exception {
+    // Given quay :0:2 is not wheelchair accessible and quay :0:3 has a ramp
+    ErsadStation tavannes = ErsadGoldenFixtures.tavannes();
+    ErsadQuay liftQuay = new ErsadQuay("ch:1:sloid:100:0:9", "9", BoardingDeviceAttributeType.LIFTS, null,
+        BooleanOptionalAttributeType.NO, null, null, null, NetexTriState.TRUE, null, null, "1");
+    List<ErsadQuay> quays = new ArrayList<>(tavannes.quays());
+    quays.add(liftQuay);
+    ErsadStation station = withQuays(tavannes, quays);
+
+    // When
+    String xml = flat(Files.readString(write(List.of(station)), StandardCharsets.UTF_8));
+
+    // Then
+    assertThat(xml)
+        .doesNotContain("<Ramp>true</Ramp>")
+        .doesNotContain("<Hoist>true</Hoist>")
+        .doesNotContain("ch:1:sloid:100:0:3:access")
+        .doesNotContain("ch:1:sloid:100:0:9:access")
+        .contains("<AccessVehicleEquipment id=\"ch:1:sloid:100:0:782050:access\" version=\"1\"><Hoist>false</Hoist>"
+            + "<Ramp>false</Ramp></AccessVehicleEquipment>");
   }
 
   @Test
