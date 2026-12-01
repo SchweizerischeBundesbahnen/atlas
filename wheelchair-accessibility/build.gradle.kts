@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1682.0"
+version = "2.1683.0"
 
 dependencies {
     implementation(project(":base-atlas"))

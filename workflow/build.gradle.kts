@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "ch.sbb.atlas"
-version = "2.1682.0"
+version = "2.1683.0"
 
 description = "Atlas Workflow Service"
 
