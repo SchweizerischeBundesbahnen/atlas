@@ -30,7 +30,7 @@
     "type": "git",
     "url": "git+https://code.sbb.ch/scm/ki_atlas/atlas.git"
   },
-  "version": "2.1685.0",
+  "version": "2.1686.0",
   "files": [
     "dist/*"
   ],
